@@ -1,4 +1,4 @@
-import { keysWithPrefix, readRaw, removeRaw, writeRaw } from './storage';
+import { keysWithPrefix, namespaced, readRaw, removeRaw, writeRaw } from './storage';
 import { resolveQuestionId } from '../drills/colregs/idAliases';
 
 // The answer ledger.
@@ -134,6 +134,13 @@ function coerce(raw: unknown): Progress {
 // MAX_BACKUPS are kept, oldest removed first. If the backup cannot be written,
 // the ledger is NOT overwritten: the answer is lost for this session, the
 // history is not.
+
+// Cross-tab: every write re-reads storage first (recordAnswer), and the app
+// re-reads the ledger when another tab changes it. `key === null` is a
+// storage.clear() from elsewhere.
+export function isLedgerStorageEvent(e: StorageEvent): boolean {
+  return e.key === null || e.key === namespaced(STORAGE_KEY);
+}
 
 export const BACKUP_PREFIX = `${STORAGE_KEY}:backup:`;
 export const MAX_BACKUPS = 3;

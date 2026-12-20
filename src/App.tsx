@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChartFrame, TrailStep } from './components/ChartFrame';
 import { AboutScreen } from './components/AboutScreen';
 import { CategoryDetail } from './components/CategoryDetail';
@@ -11,7 +11,7 @@ import { SessionPlan } from './lib/session';
 import { DrillStart, GameMode } from './types';
 import { PrefsProvider, usePrefs } from './lib/prefs';
 import { themeName } from './lib/theme';
-import { Progress, clearProgress, readProgress } from './lib/progress';
+import { Progress, clearProgress, isLedgerStorageEvent, readProgress } from './lib/progress';
 import { SaveNotice } from './components/SaveNotice';
 
 // One route at a time, and the drill route carries the syllabus category the
@@ -33,6 +33,17 @@ function Shell() {
   const { prefs, savePrefs } = usePrefs();
   const [route, setRoute] = useState<Route>({ screen: 'hub' });
   const [progress, setProgress] = useState<Progress>(readProgress);
+  // Another open tab recorded answers (or reset): pick them up now, so this
+  // tab's bars are current. Writes are safe either way - recordAnswer always
+  // re-reads storage just before it writes.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (isLedgerStorageEvent(e)) setProgress(readProgress());
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   // Bumped every time a run is launched from a category screen - see runKey.
   const [runNonce, setRunNonce] = useState(0);
 
