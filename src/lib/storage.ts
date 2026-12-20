@@ -9,7 +9,7 @@
 
 const NAMESPACE = 'nauticalmaster';
 
-function namespaced(key: string): string {
+export function namespaced(key: string): string {
   return `${NAMESPACE}:${key}`;
 }
 
@@ -36,13 +36,66 @@ export function readJSON<T>(key: string, fallback: T): T {
   }
 }
 
-export function writeJSON(key: string, value: unknown): void {
+// Returns whether the value was stored. Callers that only want best effort
+// (prefs, best scores) can ignore it; the progress ledger reports a failure.
+export function writeJSON(key: string, value: unknown): boolean {
   try {
     const storage = getStorage();
-    if (!storage) return;
+    if (!storage) return false;
     storage.setItem(namespaced(key), JSON.stringify(value));
+    return true;
   } catch {
-    // Quota exceeded or storage disabled - drop the write silently.
+    // Quota exceeded or storage disabled.
+    return false;
+  }
+}
+
+// Raw access for the progress ledger, which must see an unparseable value
+// (to back it up) rather than have it read as absent. `undefined` means
+// storage itself is unavailable; `null` means nothing is stored.
+export function readRaw(key: string): string | null | undefined {
+  try {
+    const storage = getStorage();
+    if (!storage) return undefined;
+    return storage.getItem(namespaced(key));
+  } catch {
+    return undefined;
+  }
+}
+
+export function writeRaw(key: string, value: string): boolean {
+  try {
+    const storage = getStorage();
+    if (!storage) return false;
+    storage.setItem(namespaced(key), value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function removeRaw(key: string): void {
+  try {
+    getStorage()?.removeItem(namespaced(key));
+  } catch {
+    // Nothing to do.
+  }
+}
+
+// Un-namespaced keys that start with `prefix`.
+export function keysWithPrefix(prefix: string): string[] {
+  try {
+    const storage = getStorage();
+    if (!storage) return [];
+    const full = namespaced(prefix);
+    const out: string[] = [];
+    for (let i = 0; i < storage.length; i += 1) {
+      const k = storage.key(i);
+      if (k && k.startsWith(full)) out.push(k.slice(NAMESPACE.length + 1));
+    }
+    return out;
+  } catch {
+    return [];
   }
 }
 

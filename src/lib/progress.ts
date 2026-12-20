@@ -1,4 +1,4 @@
-import { readJSON, writeJSON } from './storage';
+import { readRaw, writeRaw } from './storage';
 
 // The answer ledger.
 //
@@ -92,12 +92,84 @@ function coerce(raw: unknown): Progress {
   return { cats, items, days };
 }
 
+// ── Versions and migrations ──────────────────────────────────────────────
+//
+// The stored ledger carries `version`. A ledger with none is version 0 (every
+// ledger written before 2026-12-19). On read, MIGRATIONS[v] takes a version-v
+// ledger to v+1, each in order, once; the result is written back stamped with
+// LEDGER_VERSION, and the stored version only advances if that write
+// succeeds. A failed write leaves the old ledger and its old version in
+// place, so the same migrations run again next time from the same input -
+// every migration must therefore be a pure function of the raw ledger.
+//
+// To add a migration: append a function to MIGRATIONS (never edit or reorder
+// a shipped one), bump LEDGER_VERSION to MIGRATIONS.length, and add a test
+// that seeds the previous version. Migrations see the RAW parsed object, before
+// coerce(), so they must tolerate anything.
+
+export type RawLedger = Record<string, unknown>;
+
+export const MIGRATIONS: ReadonlyArray<(ledger: RawLedger) => RawLedger> = [
+  // 0 -> 1: introduces the version field; the shape is unchanged.
+  (ledger) => ledger,
+];
+
+export const LEDGER_VERSION = MIGRATIONS.length;
+
+function storedVersion(raw: RawLedger): number {
+  const v = raw.version;
+  return Number.isSafeInteger(v) && (v as number) >= 0 ? (v as number) : 0;
+}
+
+export function migrate(raw: RawLedger): RawLedger {
+  let cur = raw;
+  for (let v = storedVersion(raw); v < LEDGER_VERSION; v += 1) cur = MIGRATIONS[v](cur);
+  return cur;
+}
+
+interface Loaded {
+  progress: Progress;
+  // The stored string exactly as read; null when nothing is stored, undefined
+  // when storage itself is unavailable.
+  raw: string | null | undefined;
+  version: number;
+}
+
+function load(): Loaded {
+  const raw = readRaw(STORAGE_KEY);
+  if (raw === null || raw === undefined) return { progress: EMPTY, raw, version: LEDGER_VERSION };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { progress: EMPTY, raw, version: 0 };
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    return { progress: EMPTY, raw, version: 0 };
+  }
+  const obj = parsed as RawLedger;
+  return { progress: coerce(migrate(obj)), raw, version: storedVersion(obj) };
+}
+
+function serialise(p: Progress): string {
+  return JSON.stringify({ version: LEDGER_VERSION, cats: p.cats, items: p.items, days: p.days });
+}
+
+// Writes `next` over whatever `loaded` read. Returns whether it was stored.
+function persist(next: Progress): boolean {
+  return writeRaw(STORAGE_KEY, serialise(next));
+}
+
 export function readProgress(): Progress {
-  return coerce(readJSON<unknown>(STORAGE_KEY, EMPTY));
+  const loaded = load();
+  // An older ledger is written back migrated, once; if the write fails the
+  // stored version stays where it was and this runs again next time.
+  if (typeof loaded.raw === 'string' && loaded.version < LEDGER_VERSION) persist(loaded.progress);
+  return loaded.progress;
 }
 
 export function clearProgress(): void {
-  writeJSON(STORAGE_KEY, EMPTY);
+  persist(EMPTY);
 }
 
 function isoDay(ms: number): string {
@@ -119,7 +191,9 @@ export function recordAnswer(
   itemId: string | null = null,
   now = Date.now()
 ): Progress {
-  const prev = readProgress();
+  // Re-read immediately before writing, never from a cached copy: another tab
+  // may have recorded answers since this one last looked (see ledgerSafety).
+  const prev = load().progress;
   const cur = prev.cats[categoryId] ?? { answered: 0, correct: 0, last: 0 };
   const items = { ...prev.items };
   if (itemId) {
@@ -149,7 +223,7 @@ export function recordAnswer(
     next.days = [...next.days, today].slice(-400);
   }
 
-  writeJSON(STORAGE_KEY, next);
+  persist(next);
   return next;
 }
 
