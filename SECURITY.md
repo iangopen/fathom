@@ -9,7 +9,9 @@ localStorage on their own device).
 Please report security problems **privately** through GitHub:
 **Security → Report a vulnerability** on
 [iangopen/fathom](https://github.com/iangopen/fathom/security/advisories/new).
-Please don't open a public issue for a security problem.
+Please don't open a public issue for a security problem. If that button is
+not there, open an issue titled "Security contact request" with no details,
+and the maintainer will reply with a private way to send them.
 
 Useful things to include: what you found, the steps to reproduce it, and the
 page or file involved. You should get a reply within a week.
