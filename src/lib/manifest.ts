@@ -30,7 +30,7 @@ export function installManifest(): void {
     if (!document.querySelector('meta[name="theme-color"]')) {
       const meta = document.createElement('meta');
       meta.name = 'theme-color';
-      meta.content = '#0f172a';
+      meta.content = '#0a1736';
       document.head.appendChild(meta);
     }
   } catch {
