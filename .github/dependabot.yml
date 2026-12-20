@@ -1,0 +1,34 @@
+# Dependabot version updates. Minor and patch bumps arrive grouped, one PR per
+# ecosystem per week. Majors for the build core are ignored here because each
+# gets its own deliberate session (audit F-13); security updates still arrive
+# for them through Dependabot alerts / security updates.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: vite
+        update-types: [version-update:semver-major]
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      - dependency-name: tailwindcss
+        # Pinned exactly at 3.4.17 on purpose (see CLAUDE.md, Stack).
+        update-types: [version-update:semver-major, version-update:semver-minor, version-update:semver-patch]
+      - dependency-name: "@vitejs/plugin-react"
+        update-types: [version-update:semver-major]
+
+  # Keeps the SHA-pinned actions in .github/workflows current; Dependabot
+  # rewrites the SHA and the version comment together.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions-minor-and-patch:
+        update-types: [minor, patch]
