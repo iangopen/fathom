@@ -1,6 +1,26 @@
 # Fathom
 
 **Latest audit: `docs/audit-2026-11.md` (2026-11-16)** - findings F-01..F-20, opportunities and the proposed fix order. Read it before starting work.
+**Latest security review: `docs/security-2026-12.md` (2026-12-19)** - findings S-01..S-15, incl. the GitHub settings left for the owner.
+
+## Security rules
+- **CSP.** index.html carries a Content-Security-Policy meta tag (and
+  `referrer: no-referrer`). Scripts are `'self'` only, plus one sha256 for
+  @vitejs/plugin-react's dev refresh preamble (if a plugin-react bump breaks
+  `npm run dev` with a CSP error, recompute that hash). Fonts are allowed from
+  fonts.googleapis.com / fonts.gstatic.com and nothing else is. **Any new
+  external origin (a font, image, script, fetch, iframe, form) must be added to
+  the CSP in the same change**, or it is silently blocked in production. Check
+  with a `securitypolicyviolation` listener on `npm run preview`. Editing that
+  meta tag is the standing exception to "index.html is finalized".
+- **Actions are pinned to full commit SHAs** with the version in a comment
+  (`uses: actions/checkout@<sha> # v7.0.1`). Never pin to a tag. Dependabot's
+  github-actions updates bump both. Top-level workflow permissions are
+  `contents: read`; only the `deploy` job has `contents: write`, and it uses no
+  npm cache.
+- Stored data is hostile input: `coerce()` in progress.ts skips `__proto__` /
+  `constructor` / `prototype` keys and impossible counts;
+  `storageHostile.test.tsx` pins it.
 
 Vite + React + TypeScript app deployed to GitHub Pages at:
 https://iangopen.github.io/fathom/
@@ -536,17 +556,17 @@ sw.js and manifest.json were not touched.
 
 ## Deployment
 Pushing to main deploys automatically - see .github/workflows/ci.yml, which
-runs tsc, build and test on every push and then runs this same `deploy` script
-on main only. The workflow calls the npm script rather than restating the
+runs tsc, build and test on every push (job `build`, Node 24) and then a
+separate `deploy` job runs this same `deploy` script on main only. The workflow calls the npm script rather than restating the
 gh-pages flags, so the --remove fix below lives in exactly one place. Running
 `npm run deploy` by hand still works but is no longer necessary.
 
 **Workflow pins (2026-10-27, commit c135f8a, run 40455816421):** the job runs on
 `ubuntu-24.04` (not `ubuntu-latest`, which moves to Ubuntu 26.04 between
-2026-10-19 and 2026-11-19; bump it deliberately), Node 22, `npm ci`,
-`actions/checkout@v7` and `actions/setup-node@v7` (Node 24 action runtime). The
-job has a concurrency group: `pages` on main, `ci-<ref>` elsewhere, with
-`cancel-in-progress: false`, so gh-pages pushes never overlap or get cancelled
+2026-10-19 and 2026-11-19; bump it deliberately), Node 24 (since 2026-12-19), `npm ci`,
+`actions/checkout` v7.0.1 and `actions/setup-node` v7.2.0, SHA-pinned since
+2026-12-19 (see Security rules). The `build` job's concurrency group is
+`ci-<ref>`, the `deploy` job's is `pages`, both `cancel-in-progress: false`, so gh-pages pushes never overlap or get cancelled
 mid-push. checkout v6+ no longer leaves credentials in `.git/config`; the deploy
 step never relied on that (it puts `GITHUB_TOKEN` in the origin URL).
 Verified on that run: 0 annotations, image ubuntu-24.04, 18 files / 1171 tests,
@@ -581,16 +601,17 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
   installTitle() in src/lib/title.ts still sets the title at runtime, as a
   backstop.
   A third (2026-10-16) added the Open Graph and Twitter tags after <title>; see
-  "Link preview card".
+  "Link preview card". A fourth (2026-12-19, security review) added the CSP
+  and referrer meta tags after the viewport tag; see Security rules.
   - The font removal was checked on `npm run preview` in headless Chrome over
     CDP: the Space Grotesk stylesheet request is gone, no Space Grotesk face
     was ever downloaded, and the computed font-family of every element, the
     loaded faces and the platform fonts rendered for the headings, body and
     cards were identical before and after.
-- Dependencies: `npm audit --omit=dev` is clean (0). The full audit lists 8
-  (1 low, 4 moderate, 3 high; vite <=6.4.3, undici and others, 2026-11-16),
-  all in the dev and build toolchain - nothing a user's browser loads. See
-  audit F-10.
+- Dependencies: `npm audit` and `npm audit --omit=dev` are both clean (0) since
+  2026-12-19 (security review S-01). Dependabot (`.github/dependabot.yml`)
+  proposes grouped minor/patch bumps weekly and ignores the majors that get
+  their own sessions.
 - **License.** The code is MIT (`LICENSE`, holder "Ian Gopen" since a79bb61,
   matching git `user.name`; package.json `license` is `MIT`). **Open:**
   package.json still has no `author` field. The photographs are NOT under it: they keep their own PD / CC
@@ -599,9 +620,9 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
   the 6 cross-listed, 6 sections, 18 cards). Recount when the bank changes.
-- Tests: 18 files / 1171 tests (2026-10-13, after the Describe toggle). Plain `npm test`, no flags, on
+- Tests: 19 files / 1184 tests (2026-12-19, after the security review). Plain `npm test`, no flags, on
   any Node from 22 up.
-- **Node versions.** CI runs Node 22; `.nvmrc` says 22 and `engines` says
+- **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on
   Windows, with the npm script itself running on each version).
   - **Why `src/__tests__/setup/jsdomStorage.ts` exists:** from Node 25, Node
@@ -634,8 +655,8 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - Account renamed to `iangopen` (Sept 2026). Homepage field, README
   badge/link and this file all use it now; live site is
   https://iangopen.github.io/fathom/. Old-account strings still exist in git
-  history only (left alone on purpose). The MacBook clone's `origin` still
-  points at `iangopenbusinessai-lab/nauticalmaster` (GitHub redirects it; audit F-20).
+  history only (left alone on purpose). The MacBook clone's `origin` is
+  `https://github.com/iangopen/fathom.git` (fixed 2026-12-19, F-20).
 - `.claude/settings.local.json` is untracked and gitignored; it was removed from
   tracking earlier (c588140). It is still in history but only held an npm/npx
   permission allowlist, no secrets. History was not rewritten.
