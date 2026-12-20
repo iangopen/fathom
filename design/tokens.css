@@ -1,0 +1,80 @@
+/* Fathom — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --navy: #152f70;
+  --gold: #fdb515;
+  --gold-deep: #b07a00;
+  --page: #0a1736;
+  --surface: var(--navy);
+  --surface-inset: #0f2459;
+  --ink: #f5f7fc;
+  --heading: #ffffff;
+  --muted: #c3cfe8;
+  --outline: #8a93a8;
+  --selected: var(--gold);
+  --on-selected: var(--navy);
+  --button: var(--gold);
+  --on-button: var(--navy);
+  --focus: var(--gold);
+  --track: #0c1d4a;
+  --progress: var(--gold);
+  --quiz-ready: #8fb4ff;
+  --correct: #7ee2a1;
+  --wrong: #ff9b8f;
+  --chart-line: var(--gold);
+  --map-shadow: #030918;
+  --map-light: #2a4787;
+  --map-filter: #071330;
+  --shadow-card: 0 18px 40px -18px rgba(0,0,0,0.45);
+}
+[data-theme="light"] {
+  --page: #eef2fa;
+  --surface: #ffffff;
+  --surface-inset: #eef2fa;
+  --ink: #0f1f47;
+  --heading: var(--navy);
+  --muted: #4a5880;
+  --selected: var(--navy);
+  --on-selected: #ffffff;
+  --focus: var(--navy);
+  --track: #e3e8f3;
+  --progress: var(--gold-deep);
+  --quiz-ready: #2f5bd3;
+  --correct: #1d7a45;
+  --wrong: #b3261e;
+  --chart-line: var(--gold-deep);
+  --map-shadow: #9fb2d6;
+  --map-light: #f3f6fc;
+  --map-filter: var(--navy);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 10px;
+  --space-4: 14px;
+  --space-5: 16px;
+  --space-6: 20px;
+  --space-7: 28px;
+  --radius-badge: 5px;
+  --radius-control: 8px;
+  --radius-card: 11px;
+  --radius-pill: 999px;
+  --outline-width: 2px;
+  --map-strength: 0.85;
+  --chart-lines: 0.75;
+  --map-filter-strength: 0.2;
+  --font-title: "Inter Tight", system-ui, sans-serif;
+  --font-sans: "Source Sans 3", system-ui, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-mono: "Source Code Pro", ui-monospace, monospace;
+}
+.wordmark { font-family: var(--font-title); font-size: 56px; line-height: 1; font-weight: 600; letter-spacing: -0.02em; }
+.screen-title { font-family: var(--font-title); font-size: 27px; line-height: 1.22; font-weight: 600; }
+.feedback-title { font-family: var(--font-title); font-size: 19px; line-height: 1.2; font-weight: 600; }
+.section-title { font-family: var(--font-title); font-size: 18px; line-height: 1.2; font-weight: 600; }
+.answer { font-family: var(--font-sans); font-size: 15.5px; line-height: 1.3; font-weight: 500; }
+.body { font-family: var(--font-sans); font-size: 16px; line-height: 1.55; font-weight: 400; }
+.button { font-family: var(--font-sans); font-size: 16px; line-height: 1.2; font-weight: 700; }
+.label { font-family: var(--font-sans); font-size: 13px; line-height: 1.4; font-weight: 500; }
+.explanation { font-family: var(--font-serif); font-size: 15px; line-height: 1.6; font-weight: 400; }
+.citation { font-family: var(--font-mono); font-size: 12px; line-height: 1.4; font-weight: 500; }
+.counter { font-family: var(--font-mono); font-size: 13px; line-height: 1.2; font-weight: 500; }
