@@ -1,4 +1,5 @@
 import { readRaw, writeRaw } from './storage';
+import { resolveQuestionId } from '../drills/colregs/idAliases';
 
 // The answer ledger.
 //
@@ -112,9 +113,52 @@ export type RawLedger = Record<string, unknown>;
 export const MIGRATIONS: ReadonlyArray<(ledger: RawLedger) => RawLedger> = [
   // 0 -> 1: introduces the version field; the shape is unchanged.
   (ledger) => ledger,
+  // 1 -> 2: history on retired question ids moves onto their replacements
+  // (ID_ALIASES in drills/colregs/idAliases; audit F-01).
+  (ledger) => mergeAliasedItems(ledger),
 ];
 
 export const LEDGER_VERSION = MIGRATIONS.length;
+
+function lastOf(v: unknown): number {
+  const last = (v as { last?: unknown } | undefined)?.last;
+  return typeof last === 'number' && Number.isFinite(last) ? last : 0;
+}
+
+// Folds each retired id's tally into the id that replaced it: answered and
+// correct summed, the later last-seen time kept if either carries one. A
+// record that is not a well-formed tally, or whose target is not, is left
+// under its own id untouched - never dropped. Pure and idempotent: it is
+// migration 2, and load() also runs it on every read, so a record written
+// under a retired id after the migration (an old tab, a downgrade, an alias
+// added later) is folded in too.
+export function mergeAliasedItems(ledger: RawLedger): RawLedger {
+  const src = ledger.items;
+  if (typeof src !== 'object' || src === null || Array.isArray(src)) return ledger;
+  const entries = Object.entries(src as Record<string, unknown>).filter(([id]) => !UNSAFE_KEYS.has(id));
+  if (!entries.some(([id]) => resolveQuestionId(id) !== id)) return ledger;
+  const out: Record<string, unknown> = {};
+  for (const [id, v] of entries) if (resolveQuestionId(id) === id) out[id] = v;
+  for (const [id, v] of entries) {
+    const target = resolveQuestionId(id);
+    if (target === id) continue;
+    const cur: unknown = out[target];
+    const base: ItemProgress | null =
+      cur === undefined ? { answered: 0, correct: 0 } : isItemProgress(cur) ? cur : null;
+    if (isItemProgress(v) && base) {
+      const merged: ItemProgress & { last?: number } = {
+        answered: base.answered + v.answered,
+        correct: base.correct + v.correct,
+      };
+      const last = Math.max(lastOf(v), lastOf(cur));
+      if (last > 0) merged.last = last;
+      out[target] = merged;
+    } else {
+      out[id] = v;
+    }
+  }
+  return { ...ledger, items: out };
+}
 
 function storedVersion(raw: RawLedger): number {
   const v = raw.version;
@@ -148,7 +192,7 @@ function load(): Loaded {
     return { progress: EMPTY, raw, version: 0 };
   }
   const obj = parsed as RawLedger;
-  return { progress: coerce(migrate(obj)), raw, version: storedVersion(obj) };
+  return { progress: coerce(mergeAliasedItems(migrate(obj))), raw, version: storedVersion(obj) };
 }
 
 function serialise(p: Progress): string {
