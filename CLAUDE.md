@@ -144,10 +144,53 @@ the deck, so the count, the drill and the weak-spot list all follow.
 - A ledger written before the per-item grain existed reads back with an empty
   `items` and its category figures intact - `coerce()` handles it, and
   `src/__tests__/ledger.test.ts` pins that.
+- Audit status: F-01, F-08 and F-09 are **resolved** (2026-12-19), see below.
 - `weakSpots()` is the report: lowest accuracy first, an item needs
   `WEAK_MIN_ATTEMPTS` answers before it can appear, and anything answered right
   every time is never listed. `isWeakItem()` is the stricter queue filter -
   missed more often than got right - used by "focus on weak spots".
+- **The ledger is versioned (2026-12-19; audit F-08 resolved).** The stored
+  object is `{version, cats, items, days}`; a ledger with no `version` is
+  version 0. `LEDGER_VERSION` is `MIGRATIONS.length` (2 now: 0->1 adds the
+  field, 1->2 merges retired ids). On read, `migrate()` runs `MIGRATIONS[v]`
+  for each version from the stored one up, in order, once; the migrated
+  ledger is written back, and the stored version advances only if that write
+  succeeds. **To add a migration:** append a pure function of the raw parsed
+  object to `MIGRATIONS` (never edit or reorder a shipped one - it must
+  tolerate anything, because it runs before `coerce()`), and add a test that
+  seeds the previous version. `ledgerVersion.test.ts` pins the runner.
+- **Retiring a question id needs an alias (audit F-01 resolved).**
+  `src/drills/colregs/idAliases.ts` maps each retired id to the question that
+  replaced it; `mergeAliasedItems` folds its tally in (answered and correct
+  summed, the later last-seen kept, a record it cannot merge safely left
+  under its own id). It is migration 2 and also runs on every read, so a
+  straggling write under a retired id is folded in too.
+  `src/drills/colregs/knownQuestionIds.ts` lists every id that has ever been
+  in the bank (327, from git history) and is **append-only**:
+  `knownIds.test.ts` fails CI if a bank id is missing from it, or if a known
+  id is neither in the bank nor aliased, or if an alias does not resolve to
+  the bank. So: a new question means a new line in the known list; a retired
+  one means an alias in the same change. The seven aliases today:
+  ds-02->vt-01, ds-05->vt-02, ds-06->vt-03, ds-09->vt-04, ds-11->ds-04,
+  ds-14->ds-01, ds-15->vt-05, each checked from the question text before and
+  after be5f07e (the commit that removed them; 0816455 was its docs).
+- **No silent loss (audit F-09 resolved).** Before a stored ledger is
+  replaced by one that does not carry all of it (unparseable, partly
+  dropped or repaired, or another version), its raw string is copied to
+  `charttable:progress:backup:<ISO time>`; at most three are kept, and if the
+  backup cannot be written the ledger is not overwritten. A read never
+  replaces an unparseable ledger; only the next answer does, after the
+  backup. Well-formed records for unknown ids are kept; a sound tally with a
+  broken `last` is repaired to 0; hostile keys and impossible counts are still
+  rejected (S-07). A failed save is reported (`ledgerSaveFailed`,
+  `subscribeLedgerSave`), and `SaveNotice` shows one calm line, once per page
+  session, in existing classes only. `clearProgress` (Settings -> Reset) takes
+  no backup: it says it cannot be undone. `ledgerLoss.test.tsx` and
+  `ledgerSafety.test.ts` (the audit's simulation, committed failing first) pin it.
+- **Two tabs.** `recordAnswer` always re-reads storage immediately before it
+  writes - never cache the ledger in a module - and App re-reads on a
+  `storage` event for the ledger key (or a clear).
+  `ledgerTwoTabs.test.tsx` simulates a second tab.
 - `src/lib/session.ts` holds `SessionPlan` (count / per-question timer / weak
   spots) and `planQueue()`, the single place a run's questions are chosen.
   **`DEFAULT_PLAN` must always mean "behave exactly as before":** with it,
@@ -620,7 +663,7 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
   the 6 cross-listed, 6 sections, 18 cards). Recount when the bank changes.
-- Tests: 19 files / 1184 tests (2026-12-19, after the security review). Plain `npm test`, no flags, on
+- Tests: 24 files / 1216 tests (2026-12-19, after the ledger-safety session). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on
