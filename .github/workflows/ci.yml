@@ -3,34 +3,39 @@ name: CI
 # Every push, except the ones this workflow makes itself: the deploy step
 # below pushes to gh-pages, and that branch holds the built site with no
 # package.json, so running the job there would fail on npm ci forever.
+# No pull_request / pull_request_target triggers: nothing here runs code
+# from a fork, and no event text (titles, branch names) is put in a run step.
 on:
   push:
     branches-ignore:
       - gh-pages
 
-# gh-pages pushes the built site to the gh-pages branch from inside the job,
-# using the GITHUB_TOKEN, which the deploy step puts in the origin URL itself
-# (checkout v6+ no longer leaves credentials in .git/config).
+# Least privilege: every job reads only. The deploy job alone is granted
+# contents: write, because it pushes the built site to gh-pages.
 permissions:
-  contents: write
+  contents: read
+
+# Third-party actions are pinned to full commit SHAs, version in the comment,
+# so a moved or compromised tag cannot change what runs with the token.
+# Dependabot (github-actions ecosystem) proposes the bumps.
 
 jobs:
   build:
     # Pinned, not ubuntu-latest, so a new default image can't change the deploy
     # by surprise. Bumping it is a deliberate step (see CLAUDE.md, Deployment).
     runs-on: ubuntu-24.04
-    # Deploys to gh-pages serialise and are never cancelled mid-push. Other
-    # branches get their own group so they don't queue behind (or evict) main.
     concurrency:
-      group: ${{ github.ref == 'refs/heads/main' && 'pages' || format('ci-{0}', github.ref) }}
+      group: ci-${{ github.ref }}
       cancel-in-progress: false
 
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 22
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
           cache: npm
 
       - run: npm ci
@@ -41,10 +46,34 @@ jobs:
 
       - run: npm test
 
-      # Everything below runs only on main, and only because every step above
-      # passed - a failed check anywhere fails the job and nothing publishes.
+  deploy:
+    # Only on main, and only after every check in build passed.
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    # Deploys to gh-pages serialise and are never cancelled mid-push.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No dependency cache in the job that holds a write token: it installs
+      # from the lockfile fresh, so a poisoned cache entry cannot reach it.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - run: npm ci
+
+      - run: npm run build
+
       - name: Configure git for gh-pages
-        if: github.ref == 'refs/heads/main'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -52,15 +81,12 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # gh-pages does not push from this checkout - it makes its own clone
           # of origin under node_modules/.cache, and that clone does NOT inherit
-          # the credentials actions/checkout leaves in .git/config, so it prompts
-          # for a username and dies. Putting the token in the remote URL is what
-          # the clone actually picks up. Actions masks the token in logs.
-          git remote set-url origin             "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          # checkout's credentials, so the token goes in the remote URL, which
+          # the clone picks up. Actions masks the token in logs.
+          git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 
       # Reuses the deploy script from package.json rather than restating the
       # gh-pages flags here. That script carries a --remove glob that clears
-      # stray dotfiles off the branch; duplicating it inline would be one more
-      # place for that fix to rot. See the Deployment section of claude.md.
+      # stray dotfiles off the branch. See the Deployment section of CLAUDE.md.
       - name: Deploy to gh-pages
-        if: github.ref == 'refs/heads/main'
         run: npm run deploy
