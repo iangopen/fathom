@@ -12,6 +12,7 @@ import { DrillStart, GameMode } from './types';
 import { PrefsProvider, usePrefs } from './lib/prefs';
 import { themeName } from './lib/theme';
 import { Progress, clearProgress, readProgress } from './lib/progress';
+import { SaveNotice } from './components/SaveNotice';
 
 // One route at a time, and the drill route carries the syllabus category the
 // hub card was for, so a drill opens on that category instead of on its own
@@ -285,6 +286,7 @@ function Shell() {
       current={current}
       trail={trail}
     >
+      <SaveNotice />
       {body}
     </ChartFrame>
   );

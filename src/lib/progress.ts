@@ -1,4 +1,4 @@
-import { readRaw, writeRaw } from './storage';
+import { keysWithPrefix, readRaw, removeRaw, writeRaw } from './storage';
 import { resolveQuestionId } from '../drills/colregs/idAliases';
 
 // The answer ledger.
@@ -74,23 +74,106 @@ const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 // crashing a render deep in the hub. A ledger written before per-item tallies
 // existed simply has no `items` key, and reads back with an empty one - the
 // category figures it does carry survive untouched.
-function coerce(raw: unknown): Progress {
-  if (typeof raw !== 'object' || raw === null) return EMPTY;
+//
+// Records for ids the app does not recognise are KEPT if well-formed: a
+// downgrade, or an alias added later, can still recover them. A category tally
+// whose counts are sound but whose `last` is missing or broken is repaired to
+// last: 0 rather than dropped. Hostile or impossible values are still rejected
+// (S-07). `lossy` says whether anything stored was dropped or repaired, so the
+// writer backs the raw value up before replacing it (F-09).
+function coerceReporting(raw: unknown): { progress: Progress; lossy: boolean } {
+  if (typeof raw !== 'object' || raw === null) return { progress: EMPTY, lossy: raw !== null };
   const r = raw as Record<string, unknown>;
+  let lossy = false;
   const cats: Record<string, CategoryProgress> = {};
   if (typeof r.cats === 'object' && r.cats !== null) {
     for (const [id, value] of Object.entries(r.cats as Record<string, unknown>)) {
-      if (!UNSAFE_KEYS.has(id) && isCategoryProgress(value)) cats[id] = value;
+      if (UNSAFE_KEYS.has(id)) {
+        lossy = true;
+      } else if (isCategoryProgress(value)) {
+        cats[id] = value;
+      } else if (typeof value === 'object' && value !== null && isTally(value as Record<string, unknown>)) {
+        const v = value as { answered: number; correct: number };
+        cats[id] = { answered: v.answered, correct: v.correct, last: 0 };
+        lossy = true;
+      } else {
+        lossy = true;
+      }
     }
+  } else if (r.cats !== undefined) {
+    lossy = true;
   }
   const items: Record<string, ItemProgress> = {};
   if (typeof r.items === 'object' && r.items !== null) {
     for (const [id, value] of Object.entries(r.items as Record<string, unknown>)) {
       if (!UNSAFE_KEYS.has(id) && isItemProgress(value)) items[id] = value;
+      else lossy = true;
     }
+  } else if (r.items !== undefined) {
+    lossy = true;
   }
-  const days = Array.isArray(r.days) ? r.days.filter((d): d is string => typeof d === 'string') : [];
-  return { cats, items, days };
+  let days: string[] = [];
+  if (Array.isArray(r.days)) {
+    days = r.days.filter((d): d is string => typeof d === 'string');
+    if (days.length !== r.days.length) lossy = true;
+  } else if (r.days !== undefined) {
+    lossy = true;
+  }
+  return { progress: { cats, items, days }, lossy };
+}
+
+function coerce(raw: unknown): Progress {
+  return coerceReporting(raw).progress;
+}
+
+// ── Backups and save failures (F-09) ─────────────────────────────────────
+//
+// Before a stored ledger is replaced by one that does not carry all of it -
+// unparseable, partly dropped or repaired, or an older/newer version - its raw
+// string is copied to `charttable:progress:backup:<ISO time>`. At most
+// MAX_BACKUPS are kept, oldest removed first. If the backup cannot be written,
+// the ledger is NOT overwritten: the answer is lost for this session, the
+// history is not.
+
+export const BACKUP_PREFIX = `${STORAGE_KEY}:backup:`;
+export const MAX_BACKUPS = 3;
+
+function backupKeys(): string[] {
+  return keysWithPrefix(BACKUP_PREFIX).sort();
+}
+
+function backup(raw: string, now: number): boolean {
+  const keys = backupKeys();
+  const newest = keys[keys.length - 1];
+  if (newest && readRaw(newest) === raw) return true;
+  let key = `${BACKUP_PREFIX}${new Date(now).toISOString()}`;
+  for (let n = 1; keys.includes(key); n += 1) key = `${BACKUP_PREFIX}${new Date(now).toISOString()}-${n}`;
+  if (!writeRaw(key, raw)) return false;
+  const all = backupKeys();
+  for (const old of all.slice(0, Math.max(0, all.length - MAX_BACKUPS))) removeRaw(old);
+  return true;
+}
+
+// Whether the last attempt to save the ledger failed (quota, blocked
+// storage). The app shows a calm notice, once per session, while it is true.
+let saveFailed = false;
+const saveListeners = new Set<(failed: boolean) => void>();
+
+export function ledgerSaveFailed(): boolean {
+  return saveFailed;
+}
+
+export function subscribeLedgerSave(fn: (failed: boolean) => void): () => void {
+  saveListeners.add(fn);
+  return () => {
+    saveListeners.delete(fn);
+  };
+}
+
+function reportSave(ok: boolean): void {
+  if (saveFailed === !ok) return;
+  saveFailed = !ok;
+  for (const fn of saveListeners) fn(saveFailed);
 }
 
 // ── Versions and migrations ──────────────────────────────────────────────
@@ -177,43 +260,63 @@ interface Loaded {
   // when storage itself is unavailable.
   raw: string | null | undefined;
   version: number;
+  // Whether `progress` leaves out or changes anything in `raw`.
+  lossy: boolean;
 }
 
 function load(): Loaded {
   const raw = readRaw(STORAGE_KEY);
-  if (raw === null || raw === undefined) return { progress: EMPTY, raw, version: LEDGER_VERSION };
+  if (raw === null || raw === undefined) {
+    return { progress: EMPTY, raw, version: LEDGER_VERSION, lossy: false };
+  }
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    return { progress: EMPTY, raw, version: 0 };
+    // Unparseable: nothing to migrate, so a read leaves it alone (version
+    // reads as current). The next answer backs it up, then replaces it.
+    return { progress: EMPTY, raw, version: LEDGER_VERSION, lossy: true };
   }
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    return { progress: EMPTY, raw, version: 0 };
+    return { progress: EMPTY, raw, version: LEDGER_VERSION, lossy: true };
   }
   const obj = parsed as RawLedger;
-  return { progress: coerce(mergeAliasedItems(migrate(obj))), raw, version: storedVersion(obj) };
+  const { progress, lossy } = coerceReporting(mergeAliasedItems(migrate(obj)));
+  return { progress, raw, version: storedVersion(obj), lossy };
 }
 
 function serialise(p: Progress): string {
   return JSON.stringify({ version: LEDGER_VERSION, cats: p.cats, items: p.items, days: p.days });
 }
 
-// Writes `next` over whatever `loaded` read. Returns whether it was stored.
-function persist(next: Progress): boolean {
-  return writeRaw(STORAGE_KEY, serialise(next));
+// Writes `next` over whatever `loaded` read, backing that up first when the
+// new ledger would not carry all of it. Returns whether it was stored, and
+// reports the outcome for the save-failure notice.
+function persist(next: Progress, loaded: Loaded | null, now = Date.now()): boolean {
+  const needsBackup =
+    loaded !== null &&
+    typeof loaded.raw === 'string' &&
+    (loaded.lossy || loaded.version !== LEDGER_VERSION);
+  if (needsBackup && !backup(loaded.raw as string, now)) {
+    reportSave(false);
+    return false;
+  }
+  const ok = writeRaw(STORAGE_KEY, serialise(next));
+  reportSave(ok);
+  return ok;
 }
 
 export function readProgress(): Progress {
   const loaded = load();
   // An older ledger is written back migrated, once; if the write fails the
   // stored version stays where it was and this runs again next time.
-  if (typeof loaded.raw === 'string' && loaded.version < LEDGER_VERSION) persist(loaded.progress);
+  if (typeof loaded.raw === 'string' && loaded.version < LEDGER_VERSION) persist(loaded.progress, loaded);
   return loaded.progress;
 }
 
+// A deliberate reset ("Cannot be undone" in Settings): no backup is taken.
 export function clearProgress(): void {
-  persist(EMPTY);
+  persist(EMPTY, null);
 }
 
 function isoDay(ms: number): string {
@@ -237,7 +340,8 @@ export function recordAnswer(
 ): Progress {
   // Re-read immediately before writing, never from a cached copy: another tab
   // may have recorded answers since this one last looked (see ledgerSafety).
-  const prev = load().progress;
+  const loaded = load();
+  const prev = loaded.progress;
   const cur = prev.cats[categoryId] ?? { answered: 0, correct: 0, last: 0 };
   const items = { ...prev.items };
   if (itemId) {
@@ -267,7 +371,7 @@ export function recordAnswer(
     next.days = [...next.days, today].slice(-400);
   }
 
-  persist(next);
+  persist(next, loaded, now);
   return next;
 }
 
