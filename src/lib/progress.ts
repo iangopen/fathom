@@ -41,21 +41,33 @@ export interface Progress {
 
 const EMPTY: Progress = { cats: {}, items: {}, days: [] };
 
+// A tally is only trusted if its counts could have been written by
+// recordAnswer: whole, non-negative, and never more right than answered.
+function isTally(c: Record<string, unknown>): boolean {
+  const { answered, correct } = c;
+  return (
+    Number.isSafeInteger(answered) &&
+    Number.isSafeInteger(correct) &&
+    (correct as number) >= 0 &&
+    (correct as number) <= (answered as number)
+  );
+}
+
 function isCategoryProgress(v: unknown): v is CategoryProgress {
   if (typeof v !== 'object' || v === null) return false;
   const c = v as Record<string, unknown>;
-  return (
-    typeof c.answered === 'number' &&
-    typeof c.correct === 'number' &&
-    typeof c.last === 'number'
-  );
+  return isTally(c) && typeof c.last === 'number' && Number.isFinite(c.last);
 }
 
 function isItemProgress(v: unknown): v is ItemProgress {
   if (typeof v !== 'object' || v === null) return false;
-  const c = v as Record<string, unknown>;
-  return typeof c.answered === 'number' && typeof c.correct === 'number';
+  return isTally(v as Record<string, unknown>);
 }
+
+// JSON.parse makes "__proto__" an ordinary own key, but assigning it back
+// onto a plain object replaces that object's prototype. Stored data is
+// hand-editable, so these keys are never copied (security report S-07).
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 // Hand-edited or older-shaped storage reads as "no progress" rather than
 // crashing a render deep in the hub. A ledger written before per-item tallies
@@ -67,13 +79,13 @@ function coerce(raw: unknown): Progress {
   const cats: Record<string, CategoryProgress> = {};
   if (typeof r.cats === 'object' && r.cats !== null) {
     for (const [id, value] of Object.entries(r.cats as Record<string, unknown>)) {
-      if (isCategoryProgress(value)) cats[id] = value;
+      if (!UNSAFE_KEYS.has(id) && isCategoryProgress(value)) cats[id] = value;
     }
   }
   const items: Record<string, ItemProgress> = {};
   if (typeof r.items === 'object' && r.items !== null) {
     for (const [id, value] of Object.entries(r.items as Record<string, unknown>)) {
-      if (isItemProgress(value)) items[id] = value;
+      if (!UNSAFE_KEYS.has(id) && isItemProgress(value)) items[id] = value;
     }
   }
   const days = Array.isArray(r.days) ? r.days.filter((d): d is string => typeof d === 'string') : [];
