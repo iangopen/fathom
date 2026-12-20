@@ -17,19 +17,19 @@
   },
   "dependencies": {
     "lucide-react": "^0.554.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@vitejs/plugin-react": "^5.0.0",
-    "axe-core": "^4.14.0",
+    "axe-core": "^4.14.1",
     "gh-pages": "^6.3.0",
     "jsdom": "^29.1.1",
-    "postcss": "^8.5.29",
+    "postcss": "^8.5.35",
     "tailwindcss": "3.4.17",
-    "typescript": "~5.8.2",
+    "typescript": "~5.9.3",
     "vite": "^6.2.0",
     "vitest": "^4.1.11"
   }
