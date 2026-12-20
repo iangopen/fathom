@@ -231,37 +231,137 @@ the deck, so the count, the drill and the weak-spot list all follow.
   not decks.
 
 ## Design system
-The chart table: parchment and navy ink by day, brass on navy at the night helm.
+Islander navy and Berkeley gold, a world chart under every screen. Night helm
+(dark) is the default; Day is the alternative. **`design/` is the reference**
+(committed 7aa18ac: README.md is the brand book, tokens.json / tokens.css both
+themes, components/bundle.css plus a README per component, assets/). It is
+never edited; the app copies from it. Restyled to it 2026-12-20; screenshots of
+every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
 
-- `src/lib/theme.ts` holds both palettes as CSS custom properties (`--ct-bg`,
-  `--ct-ink`, `--ct-brass`, `--ct-stbd`, `--ct-port`, `--ct-line`, …). They are
-  custom properties rather than Tailwind classes because they switch with the
-  theme at runtime, and the palette was never put in a Tailwind config (there
-  is one now, `tailwind.config.js`, but it holds no theme).
-- `ChartFrame` puts those properties on its root and ships the one stylesheet
-  everything draws from: `.ct-solid` / `.ct-ghost` / `.ct-link` buttons,
-  `.ct-card`, `.ct-option`, `.ct-rule` (the dashed rope divider), `.ct-quizbody`
-  and `.ct-rosebody` layouts, and `.ct-instrument`. Hover states live there as
-  real CSS because inline styles cannot express `:hover`.
-- The soundings row along the top edge is chart texture, declared in
-  ChartFrame.
-- `.ct-instrument` is the dark panel the diagrams sit on. The rose and the
-  lights are drawn in white and signal colours and would vanish on the
-  parchment, so that panel stays navy in both themes and reads as a lit
-  instrument standing on the chart table.
-- Fonts (Big Shoulders Stencil, Fraunces, IBM Plex Sans, IBM Plex Mono) are
-  injected at runtime by `src/lib/fonts.ts`; every consumer declares a full
-  fallback stack.
-- **`STENCIL` is the FATHOM wordmark and nothing else.** Every heading that
-  used to be stencilled - section headers, screen titles, card titles - is
-  `DISPLAY` (Fraunces), set through the `.ct-display` class. Screen titles are
-  sentence case now: the uppercase and the wide letterspacing were there to
-  suit a condensed stencil. `renderSmoke.test.tsx` pins the wordmark to the
-  stencil face so a later sweep cannot take it too.
+- **Tokens live in `src/lib/theme.ts`** as CSS custom properties: `THEMES` (the
+  two palettes, values from tokens.json) and `STATIC_VARS` (radius, space,
+  shadow, outline width, background opacities, the four font stacks).
+  ChartFrame spreads both on its root. They are custom properties rather than
+  Tailwind classes because they switch with the theme at runtime; the Tailwind
+  config holds no theme. `DEFAULT_PREFS.theme` is still `dark`.
+- **Token map.** Old `--ct-*` names were kept wherever a token maps onto one,
+  so components read one set of variables:
+
+  | Property | Token | Night | Day |
+  |---|---|---|---|
+  | `--ct-bg` | page | #0a1736 | #eef2fa |
+  | `--ct-panel` | surface | #152f70 | #ffffff |
+  | `--ct-inset` (new) | surface-inset | #0f2459 | #eef2fa |
+  | `--ct-ink` | ink | #f5f7fc | #0f1f47 |
+  | `--ct-heading` (new) | heading | #ffffff | #152f70 |
+  | `--ct-muted` | muted | #c3cfe8 | #4a5880 |
+  | `--ct-line` | outline | #8a93a8 | #8a93a8 |
+  | `--ct-stbd` / `--ct-port` | correct / wrong | #7ee2a1 / #ff9b8f | #1d7a45 / #b3261e |
+  | `--ct-brass` | chart-line | #fdb515 | #b07a00 |
+  | `--ct-selected` / `--ct-on-selected` (new) | selected | gold / navy | navy / #fff |
+  | `--ct-button` / `--ct-on-button` (new) | button | gold / navy | gold / navy |
+  | `--ct-focus` (new) | focus | gold | navy |
+  | `--ct-track` / `--ct-progress` (new) | track / progress | #0c1d4a / gold | #e3e8f3 / #b07a00 |
+  | `--ct-quiz-ready` (new, unused yet) | quiz-ready | #8fb4ff | #2f5bd3 |
+  | `--ct-map-shadow` / `-light` / `-filter` (new) | map tokens | | |
+  | `--ct-wordmark` (new) | the wordmark's word fill | #f5f7fc | #152f70 |
+  | `--ct-navy` / `--ct-gold` (new) | navy / gold | | |
+
+  `--ct-grid` is retired (the SVG grid replaced it). **`--ct-brass` is
+  chart-line: drawn accents only** (the grid, the rose, the wordmark wheel,
+  card chevrons), never text: gold is 1.8:1 on white. Everything that used to
+  be brass text is `--ct-heading` now. Parchment is gone.
+- **Type** (`DISPLAY` / `SANS` / `SERIF` / `MONO` in theme.ts, injected by
+  `src/lib/fonts.ts`, each with a full fallback stack): Inter Tight 600 for
+  screen titles, prompts, section and feedback titles (`.ct-title` 27px,
+  `.ct-section-title` 18px, `.ct-display`); Source Sans 3 400-700 for body,
+  answers, buttons and labels (`.ct-label` 13px muted, sentence case, no
+  tracking); Source Serif 4 400 for explanations (`.ct-explanation`); Source
+  Code Pro 500 for rule citations (`.ct-cite` chip) and counters
+  (`.ct-counter`). Only those weights are requested. Big Shoulders Stencil,
+  Fraunces and IBM Plex are gone.
+- **The wordmark rule (replaces the STENCIL rule): the logo is an SVG, never
+  live text.** `src/components/Wordmark.tsx` carries the geometry of
+  design/assets/fathom-wordmark-on-dark.svg and -on-light.svg, copied, not
+  redrawn (the two files differ only in fills). The word fills
+  `--ct-wordmark`, the wheel `--ct-brass`, so one inline drawing follows the
+  theme with no second request. Its mask id and title id come from `useId`
+  (stripped to `[A-Za-z0-9_-]`), so two wordmarks on a page cannot clash.
+  It is `role="img"` named by `<title>Fathom</title>`. The masthead button has
+  no `aria-label`: its name is computed from content ("Fathom COLREGs &
+  Seamanship"), which closes F-11. `renderSmoke.test.tsx` pins all of it,
+  including no retired face anywhere.
+- **The chart background** (`src/components/ChartBackground.tsx`, first child
+  of `.ct-root`, `position: fixed`, `z-index: -1` inside an isolated root,
+  `aria-hidden`, `pointer-events: none`):
+  1. the page colour on `.ct-root`, so first paint is the plain page;
+  2. `src/assets/world-grey.webp` (copied from design/, 2400x1200, 149,672 B,
+     emitted hashed by Vite) as an SVG `<image decoding="async">`, run through
+     an inline SVG filter (grey, then a duotone table from map-shadow to
+     map-light, computed per theme), at map-strength 0.85;
+  3. a map-filter rect at 0.2;
+  4. a 10-degree grid (35 meridians, 17 parallels, 1px non-scaling hairlines
+     in `--ct-brass`) and the compass rose (design/assets/compass-rose.svg as
+     inline SVG in currentColor) fixed bottom right at 146px, both at 0.75.
+  Map and grid share one 360x180 viewBox with `slice`, so grid lines sit on
+  real meridians however the window crops. **No CSS background-image and no
+  `data:` URI anywhere** (the CSP's img-src is `'self'`); the soundings row and
+  the ruled CSS gradient are gone.
+- **Surfaces.** Text sits on a surface, never straight on the map: a screen's
+  header and prose are in a `.ct-panel` (surface, radius-card 11px,
+  shadow-card), card grids sit on the chart. The only things on the map itself
+  are the masthead and the trail, which use ink rather than muted for that
+  reason. `.ct-card` is a tile: surface, radius 11, shadow-card, a transparent
+  2px border that turns `--ct-selected` on hover. Figure boxes inside a card
+  use `--ct-inset` at radius 8.
+- **Controls** follow design/components/bundle.css: `.ct-solid` is the one
+  gold main action per view (52px, radius 8, Source Sans 700, flat, no
+  shadow), `.ct-ghost` the secondary (2px outline). Settings and run-setup
+  toggles are `.ct-toggle` (44px, radius 8, 2px outline; "on" is
+  selected/on-selected, "danger" is wrong). (Not `.ct-chip`: that name
+  belonged to the retired masthead theme toggle and a test still guards it.)
+  Progress is `.ct-bar` 12px / `.ct-bar-thin` 8px, track plus progress, pill
+  radius, keeping `role="img"` and its `aria-label`. One outline colour,
+  `--ct-line`, at 2px everywhere.
+- **Answer options** (`ScenarioCard`): 2px outline, radius 8, surface fill,
+  Source Sans 500 15.5px; state is a class (`is-picked`, `is-correct`,
+  `is-wrong`), never inline colour. The letter is a soft keycap `.ct-key`
+  badge, **`aria-hidden`**, so the option is named by its answer and its state
+  words alone (the letter used to be in the name). textContent, the live
+  region and every leak guard read what they read before.
+- **The two-column rule: answers go two-up only when every option is at most
+  `TWO_COLUMN_MAX_CHARS` (24) characters AND the options column is at least
+  520px wide.** `fitsTwoColumns()` in ScenarioCard adds `.ct-two`; a CSS
+  container query on `.ct-opts-wrap` applies the two columns only from 520px,
+  where each 255px column holds 24 characters of 15.5px Source Sans beside the
+  badge. Anything longer, or narrower, is a list. It is deterministic (nothing
+  is measured after render) and DOM order never changes. renderSmoke pins the
+  character half.
+- **Feedback** (colregs and compass): `.ct-feedbackbox` with a tone border at
+  45% and a 10% tone tint (not the bundle's 13%: at 13% the Day green heading
+  is 4.48:1), the verdict in Inter Tight 19px in the tone, the explanation in
+  Source Serif 4, and the citation as a `.ct-cite` chip under it (it used to
+  sit in the heading).
+- **Focus ring: one rule, 3px solid `--ct-focus` (gold at night, navy by
+  day), 2px offset**, on options, buttons, toggles, cards, links, crumbs, the
+  masthead button and the tabindex -1 headings. Inside the instrument it is
+  fixed gold. Compass points keep their literal Tailwind ring (diagram).
+- **`.ct-instrument` stays navy in both themes** (#0f2459, the night
+  surface-inset, radius 11), because the diagrams are drawn in white and
+  signal colours. Everything inside it (label, `.ct-credit`, `.ct-describe`,
+  the description text) uses fixed night values: muted #c3cfe8, gold #fdb515,
+  ink #f5f7fc.
+  - **Temporary:** `.ct-instrument .text-slate-500 { color: #c3cfe8 }` in
+    ChartFrame lifts the diagrams' 10px captions (Tailwind `text-slate-500`,
+    3.7:1) for F-03 without touching the diagram files. Delete it in the
+    diagrams' own session.
 - The sheet is responsive: 760px, stepping to 960 / 1180 / 1280 at 1024 /
   1440 / 1800. Card grids (`.ct-cardgrid`) gain columns with it; prose caps
-  itself at `.ct-measure`, and the quiz and rose bodies cap at 1000px so a
-  wide window makes the diagram bigger rather than the option text longer.
+  itself at `.ct-measure`, and the quiz and rose bodies cap at 1000px.
+- Not done yet, in design/ but out of scope for the restyle: the competition
+  switch, the "Quiz ready" / mastery-quiz card states (`--ct-quiz-ready` is
+  defined, unused), sounds, the copy changes the brand book's voice section
+  implies, and the drill diagrams themselves.
 
 ## Chart Table
 `src/drills/charttable/` was a standalone drill that carried this design. The
@@ -329,10 +429,14 @@ shared by both drills through `src/lib/answerA11y.tsx`:
   The control panel (prompt, then feedback and Next) is first in the DOM and
   the rose is drawn first by `.ct-rosebody > .ct-instrument { order: -1 }`, so
   Tab goes prompt -> points.
-- **Focus ring**: one 2px brass outline on `:focus-visible` for options,
-  buttons and the focused headings (ChartFrame); compass points use literal
-  Tailwind `focus-visible:ring-2 focus-visible:ring-amber-300` classes, on
-  the navy instrument in both themes.
+- **Focus ring**: one 3px outline in `--ct-focus` (gold at night, navy by
+  day) with a 2px offset on `:focus-visible` for options, buttons and the
+  focused headings (ChartFrame); fixed gold on the navy instrument. Compass
+  points use literal Tailwind `focus-visible:ring-2
+  focus-visible:ring-amber-300` classes, on the navy instrument in both themes.
+  Checked 2026-12-20 on `npm run preview`: prompt -> Tab -> Describe -> Tab ->
+  first option -> Enter leaves focus on `h3.ct-feedback` with a 3px gold ring
+  at 2px offset (`docs/screenshots/restyle-2026-12/dark-keyboard-focus.png`).
 
 **Accessible names must not leak answers.** Alt text, `aria-label` and
 `title` on anything shown before an answer describe the FRAME, never the
@@ -348,8 +452,17 @@ visuals drawn before an answer (2026-10-09, dk-13 now held back) carrying a word
 itself; and axe-core (16 rules evaluated) finding zero violations on an
 unanswered and an answered colregs, photo and compass question. axe cannot
 judge colour contrast in jsdom; it reports it as incomplete, not passed.
-In a real browser (2026-11-16 audit, F-03/F-04) axe does find contrast,
+In a real browser (2026-11-16 audit, F-03/F-04) axe found contrast,
 `landmark-one-main`, `region` and `page-has-heading-one` violations.
+**F-03 resolved (2026-12-20):** axe-core 4 in headless Chrome on `npm run
+preview`, hub, answered question, lights question, compass and Settings in
+both themes (10 runs): 7 contrast violations before the restyle (instrument
+label x2, diagram caption x2, compass label x2, the Day Settings chip), 0
+after. Text over the map is reported by axe as incomplete, not passed; it is
+kept off the map by design (see "Surfaces"). **F-11 resolved:** the
+`label-content-name-mismatch` violation on the masthead button, present on
+every run before, is gone. **F-04 still open:** `landmark-one-main`, `region`
+and `page-has-heading-one` are unchanged.
 
 Still open - the last open accessibility item:
 - **A real screen-reader pass by hand** (NVDA or VoiceOver) has not been
@@ -416,8 +529,8 @@ palettes.
 Every drawing with a description has a **Describe** button under it in
 VisualPanel: a real `<button type="button">` with `aria-expanded` and
 `aria-controls`, labelled "Describe" closed and "Hide description" open,
-styled `.ct-describe` in ChartFrame (fixed brass on the navy panel, 44px
-minimum height, its own brass focus ring). It matters most to red-green
+styled `.ct-describe` in ChartFrame (fixed gold on the navy panel, 44px
+minimum height, a fixed gold 3px focus ring). It matters most to red-green
 colour-blind players on the lights questions.
 - **The one-node rule: a description is ONE element.** Describe switches the
   existing `<p>` between `sr-only` and `.ct-describe-text`; it never renders
@@ -595,6 +708,8 @@ not a dependency. To change the card, redo it the same way. index.html holds
 the og: and twitter: tags (absolute URLs, LinkedIn ignores relative ones).
 sw.js and manifest.json were not touched.
 - **Open:** refresh LinkedIn's cache at linkedin.com/post-inspector.
+- **Open (2026-12-20):** og-image.png is still the chart-table card (stencil
+  FATHOM, brass on #0a1929). Redo it in the design/ palette and wordmark.
 - Resolved (2026-11-02, a79bb61): the licence holder is Ian Gopen (see Notes).
 
 ## Deployment
@@ -663,7 +778,7 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
   the 6 cross-listed, 6 sections, 18 cards). Recount when the bank changes.
-- Tests: 24 files / 1216 tests (2026-12-19, after the ledger-safety session). Plain `npm test`, no flags, on
+- Tests: 24 files / 1219 tests (2026-12-20, after the design-system restyle). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on
