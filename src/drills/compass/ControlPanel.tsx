@@ -1,7 +1,6 @@
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { GameState, GameStats, CompassPoint, GameMode, GameType } from '../../types';
-import { DISPLAY, MONO } from '../../lib/theme';
 
 // The compass drill's screens, in the chart-table idiom. The rose itself is
 // unchanged and is drawn by ../CompassRose; this is the paper around it - the
@@ -36,22 +35,13 @@ interface ControlPanelProps {
   resultRef?: React.Ref<HTMLHeadingElement>;
 }
 
+// The label voice (design/tokens.json "label"): status lines and kickers.
 const metaRow: React.CSSProperties = {
-  fontFamily: MONO,
-  fontSize: 10.5,
-  letterSpacing: '0.14em',
-  textTransform: 'uppercase',
+  fontFamily: 'var(--ct-font-sans)',
+  fontWeight: 500,
+  fontSize: 13,
+  lineHeight: 1.4,
   color: 'var(--ct-muted)',
-};
-
-const heading: React.CSSProperties = {
-  margin: 0,
-  fontFamily: DISPLAY,
-  fontWeight: 600,
-  fontSize: 42,
-  lineHeight: 1.05,
-  letterSpacing: '0.005em',
-  color: 'var(--ct-ink)',
 };
 
 const TYPE_COPY: Record<GameType, { title: string; blurb: string; practice: string }> = {
@@ -93,11 +83,11 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
 
   if (gameState === 'idle') {
     return (
-      <section className="ct-fade" style={{ padding: '28px 0 0' }}>
+      <section className="ct-fade ct-panel" style={{ marginTop: 28 }}>
         <div style={metaRow}>Navigation</div>
-        <h1 style={{ ...heading, marginTop: 14 }}>{copy.title}</h1>
+        <h1 className="ct-title" style={{ marginTop: 8 }}>{copy.title}</h1>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, marginTop: 12, ...metaRow }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, marginTop: 8, ...metaRow }}>
           <span>32 points</span>
           {stats.bestScore > 0 && <span>Best {stats.bestScore}</span>}
         </div>
@@ -105,9 +95,9 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
         <p
           style={{
             maxWidth: '56ch',
-            margin: '20px 0 0',
+            margin: '16px 0 0',
             fontSize: 16,
-            lineHeight: 1.65,
+            lineHeight: 1.55,
             color: 'var(--ct-ink)',
           }}
         >
@@ -131,9 +121,9 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
         <p
           style={{
             maxWidth: '56ch',
-            marginTop: 26,
-            fontSize: 14,
-            lineHeight: 1.6,
+            marginTop: 22,
+            fontSize: 15,
+            lineHeight: 1.55,
             color: 'var(--ct-muted)',
           }}
         >
@@ -146,7 +136,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
 
   if (gameState === 'playing') {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div className="ct-panel" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div
           style={{
             display: 'flex',
@@ -159,27 +149,27 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           <button className="ct-link ct-link-danger" onClick={onQuit}>
             <ArrowLeft size={12} strokeWidth={2} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 5 }} />Abandon
           </button>
-          <span style={{ color: warning ? 'var(--ct-port)' : 'var(--ct-muted)' }}>
+          <span className="ct-counter" style={{ color: warning ? 'var(--ct-port)' : 'var(--ct-muted)' }}>
             {seconds}s
           </span>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 26, ...metaRow, fontSize: 11 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 26, ...metaRow }}>
           <span>
             Score{' '}
-            <strong style={{ color: 'var(--ct-brass)', fontSize: 15 }}>{stats.score}</strong>
+            <strong className="ct-counter ct-figure" style={{ fontSize: 15 }}>{stats.score}</strong>
           </span>
           {examProgress ? (
             <span>
               Q{' '}
-              <strong style={{ color: 'var(--ct-ink)', fontSize: 15 }}>
+              <strong className="ct-counter ct-figure" style={{ fontSize: 15 }}>
                 {examProgress.current}/{examProgress.total}
               </strong>
             </span>
           ) : (
             <span>
               Best{' '}
-              <strong style={{ color: 'var(--ct-ink)', fontSize: 15 }}>{stats.bestScore}</strong>
+              <strong className="ct-counter ct-figure" style={{ fontSize: 15 }}>{stats.bestScore}</strong>
             </span>
           )}
         </div>
@@ -195,14 +185,14 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             <span
               style={{
                 display: 'block',
-                fontFamily: DISPLAY,
+                fontFamily: 'var(--ct-font-title)',
                 fontWeight: 600,
                 fontSize: 54,
                 lineHeight: 1,
-                letterSpacing: '0.05em',
+                letterSpacing: '0.02em',
                 textTransform: 'uppercase',
-                color: 'var(--ct-ink)',
-                marginTop: 10,
+                color: 'var(--ct-heading)',
+                marginTop: 8,
               }}
             >
               {targetPoint.abbr}
@@ -213,7 +203,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                 marginTop: 8,
                 fontSize: 16,
                 lineHeight: 1.5,
-                color: 'var(--ct-brass)',
+                color: 'var(--ct-ink)',
                 maxWidth: '30ch',
               }}
             >
@@ -223,17 +213,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
         )}
 
         {answer && (
-          <div
-            className="ct-fade"
-            style={{
-              borderLeft: `2px solid ${answer.correct ? 'var(--ct-stbd)' : 'var(--ct-port)'}`,
-              padding: '2px 0 2px 16px',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'flex-start',
-              gap: 14,
-            }}
-          >
+          <div className={`ct-fade ct-feedbackbox ${answer.correct ? 'is-correct' : 'is-wrong'}`}>
             {/* Focus lands here after an answer. As in the colregs drill, the
                 verdict is aria-hidden because the live region says it, with
                 the point that was wanted; to assistive tech this is just the
@@ -242,13 +222,6 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
               ref={feedbackRef}
               tabIndex={-1}
               className="ct-feedback"
-              style={{
-                fontFamily: MONO,
-                fontSize: 11,
-                letterSpacing: '0.16em',
-                textTransform: 'uppercase',
-                color: answer.correct ? 'var(--ct-stbd)' : 'var(--ct-port)',
-              }}
             >
               <span aria-hidden="true">
                 {answer.correct ? 'Correct' : answer.timedOut ? 'Time expired' : 'Incorrect'}
@@ -265,7 +238,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   }
 
   return (
-    <section className="ct-fade" style={{ padding: '28px 0 0' }}>
+    <section className="ct-fade ct-panel" style={{ marginTop: 28 }}>
       <div style={metaRow}>
         {gameMode === 'exam' ? 'Exam result' : 'Session ended'} · {copy.title}
       </div>
@@ -273,27 +246,25 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
       <h1
         ref={resultRef}
         tabIndex={-1}
+        className="ct-counter ct-figure"
         style={{
-          ...heading,
-          marginTop: 14,
+          margin: '10px 0 0',
           fontSize: 66,
           lineHeight: 0.9,
-          letterSpacing: '0.05em',
-          color: 'var(--ct-brass)',
         }}
       >
         {stats.score}
       </h1>
 
       <div
-        style={{ display: 'flex', flexWrap: 'wrap', gap: 30, marginTop: 18, ...metaRow, fontSize: 12 }}
+        style={{ display: 'flex', flexWrap: 'wrap', gap: 30, marginTop: 18, ...metaRow }}
       >
         <span>
           {gameMode === 'exam' ? `Correct out of ${examTotal ?? 32}` : 'Points found'}
         </span>
         {stats.bestScore > 0 && (
           <span>
-            Best <strong style={{ color: 'var(--ct-ink)', fontSize: 15 }}>{stats.bestScore}</strong>
+            Best <strong className="ct-counter ct-figure" style={{ fontSize: 15 }}>{stats.bestScore}</strong>
           </span>
         )}
       </div>

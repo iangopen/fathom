@@ -1,6 +1,5 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
-import { MONO } from '../lib/theme';
 import { ChartCategory, SyllabusSection, sections } from '../lib/syllabus';
 import { Progress, overallPct, streakDays, totalAnswered } from '../lib/progress';
 
@@ -46,45 +45,33 @@ function sectionMeta(section: SyllabusSection): string {
   return 'planned';
 }
 
-const statLabel: React.CSSProperties = {
-  fontFamily: MONO,
-  fontSize: 11,
-  letterSpacing: '0.1em',
-  color: 'var(--ct-muted)',
-  textTransform: 'uppercase',
-};
-
-const statValue: React.CSSProperties = { color: 'var(--ct-brass)', fontWeight: 600 };
-
 export const Hub: React.FC<HubProps> = ({ progress, onOpenSection, onOpenDrill }) => {
   const all = sections();
 
   return (
     <>
-      <section style={{ padding: '30px 0 8px' }}>
-        <p
-          className="ct-measure"
-          style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: 'var(--ct-ink)' }}
-        >
+      <section className="ct-panel" style={{ marginTop: 28 }}>
+        <p className="ct-measure ct-body" style={{ margin: 0, fontSize: 17, lineHeight: 1.6 }}>
           Drill the Rules of the Road until they answer before you do. Bearings, lights,
           shapes, signals and seamanship — cited to the rule, every time.
         </p>
 
         <div
-          style={{ display: 'flex', flexWrap: 'wrap', gap: 26, marginTop: 22, ...statLabel }}
+          className="ct-label"
+          style={{ display: 'flex', flexWrap: 'wrap', gap: 26, marginTop: 18 }}
         >
           <span>
-            Mastery <strong style={statValue}>{overallPct(progress)}%</strong>
+            Mastery <strong className="ct-counter ct-figure">{overallPct(progress)}%</strong>
           </span>
           <span>
-            Drilled <strong style={statValue}>{totalAnswered(progress)}</strong>
+            Drilled <strong className="ct-counter ct-figure">{totalAnswered(progress)}</strong>
           </span>
           <span>
-            Streak <strong style={statValue}>{streakDays(progress)} d</strong>
+            Streak <strong className="ct-counter ct-figure">{streakDays(progress)} d</strong>
           </span>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 24 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 22 }}>
           {/* 'all' is the colregs drill's own across-every-topic filter, so this
               is its existing mixed exam rather than a second engine. */}
           <button className="ct-solid" onClick={() => onOpenDrill('colregs', 'all')}>
@@ -94,37 +81,22 @@ export const Hub: React.FC<HubProps> = ({ progress, onOpenSection, onOpenDrill }
             Compass rose
           </button>
         </div>
-      </section>
 
-      <section style={{ padding: '38px 0 0' }}>
+        <div className="ct-rule" style={{ margin: '24px 0 16px' }} />
+
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
-          <h2
-            className="ct-display"
-            style={{
-              margin: 0,
-              fontWeight: 600,
-              fontSize: 26,
-              letterSpacing: '0.01em',
-              color: 'var(--ct-ink)',
-            }}
-          >
+          <h2 className="ct-section-title" style={{ fontSize: 22 }}>
             The syllabus
           </h2>
-          <span
-            style={{
-              fontFamily: MONO,
-              fontSize: 10,
-              letterSpacing: '0.14em',
-              color: 'var(--ct-muted)',
-              textTransform: 'uppercase',
-            }}
-          >
-            {all.length} sections
-          </span>
+          <span className="ct-label">{all.length} sections</span>
         </div>
+      </section>
 
-        <div className="ct-rule" style={{ margin: '12px 0 16px' }} />
-
+      <section style={{ padding: '14px 0 0' }}>
+        {/* Each section is a tile (design/components/TopicCard): surface, card
+            radius, the one shadow, a section-title heading, then the figures
+            the card has always shown - topic count and status, the topics,
+            and the mastery bar. */}
         <div className="ct-cardgrid">
           {all.map((section) => {
             const pct = sectionPct(progress, section.categories);
@@ -143,53 +115,31 @@ export const Hub: React.FC<HubProps> = ({ progress, onOpenSection, onOpenDrill }
                     gap: 10,
                   }}
                 >
-                  <span
-                    className="ct-display"
-                    style={{ fontSize: 19, fontWeight: 600, lineHeight: 1.2 }}
-                  >
-                    {section.name}
-                  </span>
+                  <span className="ct-section-title">{section.name}</span>
                   <ChevronRight
-                    size={16}
-                    strokeWidth={1.8}
+                    size={18}
+                    strokeWidth={2}
                     aria-hidden="true"
                     style={{ flex: 'none', color: 'var(--ct-brass)' }}
                   />
                 </span>
 
-                <span
-                  style={{
-                    fontFamily: MONO,
-                    fontSize: 10,
-                    letterSpacing: '0.14em',
-                    textTransform: 'uppercase',
-                    color: 'var(--ct-brass)',
-                  }}
-                >
+                <span className="ct-label">
                   {section.categories.length}{' '}
                   {section.categories.length === 1 ? 'topic' : 'topics'} ·{' '}
                   {sectionMeta(section)}
                 </span>
 
-                <span
-                  style={{ fontSize: 13.5, lineHeight: 1.5, color: 'var(--ct-muted)' }}
-                >
+                <span style={{ fontSize: 15, lineHeight: 1.45, color: 'var(--ct-ink)' }}>
                   {section.categories.map((c) => c.name).join(', ')}
                 </span>
 
                 <span
-                  style={{ display: 'block', height: 3, background: 'var(--ct-line)' }}
+                  className="ct-bar ct-bar-thin"
                   role="img"
                   aria-label={`Mastery ${pct} percent`}
                 >
-                  <span
-                    style={{
-                      display: 'block',
-                      height: 3,
-                      width: `${pct}%`,
-                      background: 'var(--ct-brass)',
-                    }}
-                  />
+                  <span style={{ width: `${pct}%` }} />
                 </span>
               </button>
             );

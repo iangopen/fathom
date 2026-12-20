@@ -12,7 +12,6 @@ import { shuffle } from '../../lib/shuffle';
 import { ScenarioCard } from './components/ScenarioCard';
 import { VisualPanel, hasVisual } from '../../components/VisualPanel';
 import { AnswerLiveRegion, answerAnnouncement } from '../../lib/answerA11y';
-import { DISPLAY, MONO } from '../../lib/theme';
 import { usePrefs } from '../../lib/prefs';
 import { readProgress, recordAnswer } from '../../lib/progress';
 import { PASS_MARK, categoryBySource } from '../../lib/syllabus';
@@ -473,11 +472,12 @@ function progressIdFor(question: ColregsQuestion): string | null {
   return categoryBySource(question.category)?.id ?? null;
 }
 
+// The label voice (design/tokens.json "label"): status lines and kickers.
 const metaRow: React.CSSProperties = {
-  fontFamily: MONO,
-  fontSize: 10.5,
-  letterSpacing: '0.14em',
-  textTransform: 'uppercase',
+  fontFamily: 'var(--ct-font-sans)',
+  fontWeight: 500,
+  fontSize: 13,
+  lineHeight: 1.4,
   color: 'var(--ct-muted)',
 };
 
@@ -812,42 +812,18 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
 
   if (drillState === 'idle' && menuStep === 'category') {
     return (
-      <section className="ct-fade" style={{ padding: '30px 0 0' }}>
-        <div style={metaRow}>Rules of the road</div>
-        <h1
-          style={{
-            margin: '14px 0 0',
-            fontFamily: DISPLAY,
-            fontWeight: 600,
-            fontSize: 42,
-            lineHeight: 1.05,
-            letterSpacing: '0.005em',
-            color: 'var(--ct-ink)',
-          }}
-        >
-          Collision regulations
-        </h1>
-        <p
-          style={{
-            maxWidth: '52ch',
-            margin: '18px 0 0',
-            fontSize: 16,
-            lineHeight: 1.6,
-            color: 'var(--ct-ink)',
-          }}
-        >
-          Choose a topic to study, or test across all of them.
-        </p>
+      <section className="ct-fade" style={{ padding: '28px 0 0' }}>
+        <div className="ct-panel">
+          <div style={metaRow}>Rules of the road</div>
+          <h1 className="ct-title" style={{ marginTop: 8 }}>
+            Collision regulations
+          </h1>
+          <p className="ct-body" style={{ maxWidth: '52ch', margin: '12px 0 0' }}>
+            Choose a topic to study, or test across all of them.
+          </p>
+        </div>
 
-        <div className="ct-rule" style={{ margin: '26px 0 16px' }} />
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))',
-            gap: 12,
-          }}
-        >
+        <div className="ct-cardgrid" style={{ marginTop: 14 }}>
           {CATEGORY_ORDER.map((cat) => {
             const meta = CATEGORY_META[cat];
             return (
@@ -867,29 +843,14 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
                     gap: 10,
                   }}
                 >
-                  <span className="ct-display" style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.25 }}>
+                  <span className="ct-section-title" style={{ fontSize: 17, lineHeight: 1.25 }}>
                     {meta.label}
                   </span>
-                  <span
-                    style={{
-                      fontFamily: MONO,
-                      fontSize: 10,
-                      letterSpacing: '0.1em',
-                      whiteSpace: 'nowrap',
-                      color: 'var(--ct-brass)',
-                    }}
-                  >
+                  <span className="ct-counter" style={{ whiteSpace: 'nowrap', color: 'var(--ct-heading)' }}>
                     {getPool(cat).length} Q
                   </span>
                 </span>
-                <span
-                  style={{
-                    fontFamily: MONO,
-                    fontSize: 10.5,
-                    color: 'var(--ct-muted)',
-                    letterSpacing: '0.06em',
-                  }}
-                >
+                <span className="ct-label">
                   {meta.sub}
                 </span>
               </button>
@@ -902,7 +863,7 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
 
   if (drillState === 'idle') {
     return (
-      <section className="ct-fade" style={{ padding: '28px 0 0' }}>
+      <section className="ct-fade ct-panel" style={{ marginTop: 28 }}>
         {/* Focused from a hub card, there is no in-drill category list to go
             back to - the hub itself is the way back, and the masthead already
             offers it. */}
@@ -912,21 +873,11 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
           </button>
         )}
 
-        <h1
-          style={{
-            margin: focused ? 0 : '16px 0 0',
-            fontFamily: DISPLAY,
-            fontWeight: 600,
-            fontSize: 42,
-            lineHeight: 1.05,
-            letterSpacing: '0.005em',
-            color: 'var(--ct-ink)',
-          }}
-        >
+        <h1 className="ct-title" style={{ marginTop: focused ? 0 : 16 }}>
           {CATEGORY_META[categoryFilter].label}
         </h1>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, marginTop: 12, ...metaRow }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, marginTop: 8, ...metaRow }}>
           <span>{CATEGORY_META[categoryFilter].sub}</span>
           <span>{pool.length} questions</span>
           {bestScore > 0 && <span>Best {bestScore}</span>}
@@ -946,9 +897,9 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
         <p
           style={{
             maxWidth: '56ch',
-            marginTop: 26,
-            fontSize: 14,
-            lineHeight: 1.6,
+            marginTop: 22,
+            fontSize: 15,
+            lineHeight: 1.55,
             color: 'var(--ct-muted)',
           }}
         >
@@ -966,12 +917,12 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
     const asked = deckTotal - deck.length;
     const pips = deckRun
       ? Array.from({ length: deckTotal }, (_, i) =>
-          i === asked ? 'var(--ct-brass)' : 'var(--ct-line)'
+          i < asked ? 'var(--ct-progress)' : i === asked ? 'var(--ct-heading)' : 'var(--ct-track)'
         )
       : null;
 
     return (
-      <section style={{ padding: '24px 0 0' }}>
+      <section className="ct-panel" style={{ marginTop: 24 }}>
         {/* Mounted, empty, with the question view; only its text changes. */}
         <AnswerLiveRegion message={announcement} />
         <div
@@ -994,6 +945,7 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
                 : `Practice · ${timerLabel(questionMs)} each`}
           </span>
           <span
+            className="ct-counter"
             style={{
               color: questionMs !== null && timerWarning ? 'var(--ct-port)' : 'var(--ct-muted)',
             }}
@@ -1005,7 +957,10 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
         {pips && (
           <div style={{ display: 'flex', gap: 4, margin: '14px 0 0' }} aria-hidden="true">
             {pips.map((color, i) => (
-              <span key={i} style={{ flex: 1, height: 3, background: color }} />
+              <span
+                key={i}
+                style={{ flex: 1, height: 6, borderRadius: 'var(--ct-radius-pill)', background: color }}
+              />
             ))}
           </div>
         )}
@@ -1015,17 +970,16 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
             display: 'flex',
             alignItems: 'baseline',
             gap: 14,
-            marginTop: 26,
+            marginTop: 20,
             ...metaRow,
-            fontSize: 11,
           }}
         >
           {deckRun ? (
-            <span>
+            <span className="ct-counter">
               Q {asked + 1} / {deckTotal}
             </span>
           ) : (
-            <span>Score {score}</span>
+            <span className="ct-counter">Score {score}</span>
           )}
           <span>{CATEGORY_LABELS[current.category]}</span>
         </div>
@@ -1033,14 +987,8 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
         <h2
           ref={promptRef}
           tabIndex={-1}
-          style={{
-            margin: '12px 0 0',
-            fontSize: 26,
-            lineHeight: 1.32,
-            fontWeight: 600,
-            maxWidth: '44ch',
-            color: 'var(--ct-ink)',
-          }}
+          className="ct-title"
+          style={{ marginTop: 8, maxWidth: '44ch' }}
         >
           {current.prompt}
         </h2>
@@ -1092,7 +1040,7 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
     const pass = total > 0 && score / total >= PASS_MARK;
 
     return (
-      <section className="ct-fade" style={{ padding: '28px 0 0' }}>
+      <section className="ct-fade ct-panel" style={{ marginTop: 28 }}>
         <div style={metaRow}>
           {drillMode === 'exam' ? 'Exam result' : 'Practice result'} ·{' '}
           {CATEGORY_META[categoryFilter].label}
@@ -1102,12 +1050,12 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
           ref={resultRef}
           tabIndex={-1}
           style={{
-            margin: '14px 0 0',
-            fontFamily: DISPLAY,
+            margin: '10px 0 0',
+            fontFamily: 'var(--ct-font-title)',
             fontWeight: 600,
-            fontSize: 62,
+            fontSize: 56,
             lineHeight: 1,
-            letterSpacing: '0.005em',
+            letterSpacing: '-0.01em',
             color: pass ? 'var(--ct-stbd)' : 'var(--ct-port)',
           }}
         >
@@ -1121,24 +1069,23 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
             gap: 30,
             marginTop: 18,
             ...metaRow,
-            fontSize: 12,
           }}
         >
           <span>
             Score{' '}
-            <strong style={{ color: 'var(--ct-ink)', fontSize: 15 }}>
+            <strong className="ct-counter ct-figure" style={{ fontSize: 15 }}>
               {score}/{total}
             </strong>
           </span>
           <span>
             Pass mark{' '}
-            <strong style={{ color: 'var(--ct-ink)', fontSize: 15 }}>
+            <strong className="ct-counter ct-figure" style={{ fontSize: 15 }}>
               {Math.round(PASS_MARK * 100)}%
             </strong>
           </span>
           {bestScore > 0 && (
             <span>
-              Best <strong style={{ color: 'var(--ct-ink)', fontSize: 15 }}>{bestScore}</strong>
+              Best <strong className="ct-counter ct-figure" style={{ fontSize: 15 }}>{bestScore}</strong>
             </span>
           )}
         </div>

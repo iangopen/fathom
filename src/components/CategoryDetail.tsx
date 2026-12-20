@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { DISPLAY, MONO } from '../lib/theme';
 import {
   ChartCategory,
   cardMasteryPct,
@@ -38,32 +37,33 @@ interface CategoryDetailProps {
   onStart: (mode: GameMode, plan: SessionPlan) => void;
 }
 
+// A figure box inside the screen's card: surface-inset, control radius.
 const panel: React.CSSProperties = {
-  border: '1px solid var(--ct-line)',
-  borderRadius: 12,
-  background: 'var(--ct-panel)',
+  borderRadius: 'var(--ct-radius-control)',
+  background: 'var(--ct-inset)',
   padding: 16,
 };
 
 const panelLabel: React.CSSProperties = {
-  fontFamily: MONO,
-  fontSize: 10,
-  letterSpacing: '0.16em',
-  textTransform: 'uppercase',
+  fontFamily: 'var(--ct-font-sans)',
+  fontWeight: 500,
+  fontSize: 13,
+  lineHeight: 1.4,
   color: 'var(--ct-muted)',
 };
 
 const panelValue: React.CSSProperties = {
-  fontFamily: MONO,
-  fontSize: 34,
-  fontWeight: 600,
+  fontFamily: 'var(--ct-font-mono)',
+  fontSize: 32,
+  fontWeight: 500,
+  lineHeight: 1.2,
   marginTop: 6,
 };
 
 const noteStyle: React.CSSProperties = {
   maxWidth: '56ch',
-  fontSize: 14,
-  lineHeight: 1.6,
+  fontSize: 15,
+  lineHeight: 1.55,
   color: 'var(--ct-muted)',
   margin: '12px 0 0',
 };
@@ -93,22 +93,11 @@ function Cycle<T>({
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       <span style={{ ...panelLabel, flex: 1 }}>{label}</span>
       <button
+        className="ct-toggle"
+        data-tone={on ? 'on' : 'off'}
         disabled={disabled}
         onClick={() => onChange(choices[(active + 1) % choices.length])}
-        style={{
-          minWidth: 74,
-          padding: '8px 12px',
-          borderRadius: 10,
-          fontFamily: MONO,
-          fontSize: 10.5,
-          letterSpacing: '0.14em',
-          textTransform: 'uppercase',
-          cursor: disabled ? 'default' : 'pointer',
-          opacity: disabled ? 0.45 : 1,
-          background: on ? 'var(--ct-brass)' : 'transparent',
-          border: `1px solid ${on ? 'var(--ct-brass)' : 'var(--ct-line)'}`,
-          color: on ? 'var(--ct-bg)' : 'var(--ct-muted)',
-        }}
+        style={{ minWidth: 74 }}
       >
         {render(value)}
       </button>
@@ -157,40 +146,18 @@ export const CategoryDetail: React.FC<CategoryDetailProps> = ({
     : 'Practice · untimed';
 
   return (
-    <section className="ct-fade" style={{ padding: '28px 0 0' }}>
+    <section className="ct-fade ct-panel" style={{ marginTop: 28 }}>
       {onBack && (
         <button className="ct-link" onClick={onBack}>
           <ArrowLeft size={12} strokeWidth={2} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 5 }} />All categories
         </button>
       )}
 
-      <h1
-        style={{
-          margin: '16px 0 0',
-          fontFamily: DISPLAY,
-          fontWeight: 600,
-          fontSize: 42,
-          lineHeight: 1.05,
-          letterSpacing: '0.005em',
-          color: 'var(--ct-ink)',
-        }}
-      >
+      <h1 className="ct-title" style={{ marginTop: onBack ? 16 : 0 }}>
         {category.name}
       </h1>
 
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 18,
-          marginTop: 12,
-          fontFamily: MONO,
-          fontSize: 10.5,
-          letterSpacing: '0.12em',
-          textTransform: 'uppercase',
-          color: 'var(--ct-muted)',
-        }}
-      >
+      <div className="ct-label" style={{ display: 'flex', flexWrap: 'wrap', gap: 18, marginTop: 8 }}>
         <span>{category.section}</span>
         <span>{category.rule}</span>
         {live && <span>{count} questions</span>}
@@ -201,9 +168,9 @@ export const CategoryDetail: React.FC<CategoryDetailProps> = ({
         style={{
           maxWidth: '56ch',
           fontSize: 16,
-          lineHeight: 1.65,
+          lineHeight: 1.55,
           color: 'var(--ct-ink)',
-          margin: '20px 0 0',
+          margin: '16px 0 0',
         }}
       >
         {category.blurb}
@@ -224,7 +191,7 @@ export const CategoryDetail: React.FC<CategoryDetailProps> = ({
         >
           <div style={panel}>
             <div style={panelLabel}>Mastery</div>
-            <div style={{ ...panelValue, color: 'var(--ct-brass)' }}>
+            <div style={{ ...panelValue, color: 'var(--ct-heading)' }}>
               {cardMasteryPct(progress, category)}%
             </div>
           </div>
@@ -263,13 +230,13 @@ export const CategoryDetail: React.FC<CategoryDetailProps> = ({
                     gap: 14,
                     alignItems: 'baseline',
                     padding: '11px 0',
-                    borderBottom: '1px solid var(--ct-line)',
+                    borderBottom: '1px solid color-mix(in srgb, var(--ct-line) 45%, transparent)',
                   }}
                 >
                   <span
                     style={{
                       flex: 1,
-                      fontSize: 14.5,
+                      fontSize: 15,
                       lineHeight: 1.45,
                       color: 'var(--ct-ink)',
                     }}
@@ -278,9 +245,9 @@ export const CategoryDetail: React.FC<CategoryDetailProps> = ({
                   </span>
                   <span
                     style={{
-                      fontFamily: MONO,
-                      fontSize: 11,
-                      letterSpacing: '0.08em',
+                      fontFamily: 'var(--ct-font-mono)',
+                      fontWeight: 500,
+                      fontSize: 13,
                       whiteSpace: 'nowrap',
                       color: 'var(--ct-port)',
                     }}
@@ -310,9 +277,9 @@ export const CategoryDetail: React.FC<CategoryDetailProps> = ({
         {category.topics.map((topic) => (
           <li
             key={topic}
-            style={{ fontSize: 14.5, lineHeight: 1.5, display: 'flex', gap: 10 }}
+            style={{ fontSize: 15, lineHeight: 1.5, display: 'flex', gap: 10 }}
           >
-            <span style={{ color: 'var(--ct-brass)', fontFamily: MONO, fontSize: 12 }}>
+            <span aria-hidden="true" style={{ color: 'var(--ct-muted)' }}>
               ·
             </span>
             {topic}

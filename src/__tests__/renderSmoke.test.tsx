@@ -12,6 +12,7 @@ import { SectionScreen } from '../components/SectionScreen';
 import { categoryById, sectionByName, sections } from '../lib/syllabus';
 import ColregsDrill from '../drills/colregs';
 import CompassDrill from '../drills/compass';
+import { fitsTwoColumns, TWO_COLUMN_MAX_CHARS } from '../drills/colregs/components/ScenarioCard';
 
 // A shallow guard, not a UI test: it renders the real tree once and asserts
 // the frame and the four syllabus sections are actually on the page. It caught
@@ -23,7 +24,9 @@ describe('app shell renders', () => {
   it('mounts the chart frame and the hub', () => {
     const html = renderToStaticMarkup(<App />);
     expect(html).toContain('ct-root');
-    expect(html).toContain('FATHOM');
+    // The wordmark is an SVG now; its accessible name is its <title>.
+    expect(html).toContain('<title');
+    expect(html).toMatch(/<title[^>]*>Fathom<\/title>/);
     for (const section of SECTION_ORDER) {
       expect(html).toContain(section);
     }
@@ -45,7 +48,7 @@ describe('app shell renders', () => {
     );
     // The dark palette's tokens must reach the root, or every screen inside
     // renders on an unstyled ground.
-    expect(html).toContain('--ct-bg:#0a1929');
+    expect(html).toContain('--ct-bg:#0a1736');
 
     // The hub is a welcome screen now: one card per section, and the count
     // read from the syllabus rather than written into the page.
@@ -62,19 +65,82 @@ describe('app shell renders', () => {
     expect(bars).toHaveLength(sections().length);
   });
 
-  it('keeps the wordmark on the stencil face after the Fraunces swap', () => {
+  // The stencil FATHOM is retired. The wordmark is the design system's logo
+  // (design/assets/fathom-wordmark-on-*.svg) drawn inline, so it follows the
+  // theme, and no retired face may come back with it.
+  it('pins the SVG wordmark in the masthead, named by its visible word', () => {
     const html = renderToStaticMarkup(
       <ChartFrame theme="dark" onGoHub={() => undefined} onGoSettings={() => undefined}>
         <div />
       </ChartFrame>
     );
-    // FATHOM is the one thing still set in Big Shoulders Stencil. Everything
-    // else that used to be - section headers, screen titles, card titles - is
-    // ct-display now.
-    expect(html).toContain('ct-stencil');
-    expect(html).toContain('Big Shoulders Stencil');
-    expect(html).toContain('Fraunces');
-    expect(html).toMatch(/class="ct-stencil"[^>]*>[^<]*FATHOM/);
+    const masthead = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+    const home = masthead.slice(masthead.indexOf('<button'), masthead.indexOf('</button>'));
+
+    // An <svg role="img"> titled "Fathom", inside the button that goes home.
+    expect(home).toMatch(/<svg[^>]*class="ct-wordmark"[^>]*role="img"/);
+    const labelledBy = home.match(/<svg[^>]*aria-labelledby="([^"]+)"/)?.[1];
+    expect(labelledBy).toBeTruthy();
+    expect(home).toContain(`<title id="${labelledBy}">Fathom</title>`);
+    // Wheel cut-away mask, theme-coloured fills, no live-text wordmark.
+    expect(home).toMatch(/<mask id="fathom-wm-cut-[A-Za-z0-9_-]+"/);
+    expect(home).toContain('fill="var(--ct-wordmark)"');
+    expect(home).not.toContain('FATHOM');
+
+    // F-11: the button has no aria-label of its own, so its name is computed
+    // from what it shows - "Fathom" and the line under it.
+    expect(home.slice(0, home.indexOf('>'))).not.toContain('aria-label');
+
+    for (const retired of ['Big Shoulders', 'Fraunces', 'IBM Plex', 'ct-stencil']) {
+      expect(html).not.toContain(retired);
+    }
+  });
+
+  it('gives each wordmark its own mask id, so two on a page cannot clash', () => {
+    const html = renderToStaticMarkup(
+      <>
+        <ChartFrame theme="dark" onGoHub={() => undefined} onGoSettings={() => undefined}>
+          <div />
+        </ChartFrame>
+        <ChartFrame theme="light" onGoHub={() => undefined} onGoSettings={() => undefined}>
+          <div />
+        </ChartFrame>
+      </>
+    );
+    const ids = [...html.matchAll(/<mask id="(fathom-wm-cut-[^"]+)"/g)].map((m) => m[1]);
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(2);
+    for (const id of ids) expect(html).toContain(`mask="url(#${id})"`);
+  });
+
+  it('draws the chart background behind everything, with no data: URI', () => {
+    const html = renderToStaticMarkup(
+      <ChartFrame theme="light" onGoHub={() => undefined} onGoSettings={() => undefined}>
+        <div />
+      </ChartFrame>
+    );
+    // Hidden from assistive tech, and first inside the root.
+    expect(html).toMatch(/<div class="ct-root"><div class="ct-chart" aria-hidden="true">/);
+    // The CSP's img-src is 'self': a data: URI anywhere would be blocked.
+    expect(html).not.toContain('data:');
+    // The map is a file, decoded off the main path; 35 meridians and 17
+    // parallels make the 10-degree grid.
+    expect(html).toMatch(/<image[^>]*href="[^"]*world-grey[^"]*\.webp"/);
+    expect(html).toContain('decoding="async"');
+    expect(html.match(/<line x1="\d+" y1="0" x2="\d+" y2="180"/g) ?? []).toHaveLength(35);
+    expect(html.match(/<line x1="0" y1="\d+" x2="360"/g) ?? []).toHaveLength(17);
+  });
+});
+
+describe('answers go in two columns only when every option fits on one line', () => {
+  it('is two-up only when every option is within the character limit', () => {
+    const at = 'x'.repeat(TWO_COLUMN_MAX_CHARS);
+    const over = 'x'.repeat(TWO_COLUMN_MAX_CHARS + 1);
+    expect(fitsTwoColumns(['Port', 'Starboard', 'Ahead', 'Astern'])).toBe(true);
+    expect(fitsTwoColumns([at, 'Short'])).toBe(true);
+    // One long option keeps the whole set a list.
+    expect(fitsTwoColumns(['Short', over, 'Short'])).toBe(false);
+    expect(fitsTwoColumns(['Only one'])).toBe(false);
   });
 });
 

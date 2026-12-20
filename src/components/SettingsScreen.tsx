@@ -1,6 +1,5 @@
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { DISPLAY, MONO } from '../lib/theme';
 
 export interface SettingRow {
   key: string;
@@ -27,75 +26,21 @@ interface SettingsScreenProps {
   onBack?: () => void;
 }
 
-const groupLabel: React.CSSProperties = {
-  fontFamily: MONO,
-  fontSize: 10,
-  letterSpacing: '0.16em',
-  textTransform: 'uppercase',
-  color: 'var(--ct-muted)',
-};
-
-function controlStyle(tone: SettingRow['tone']): React.CSSProperties {
-  const base: React.CSSProperties = {
-    flex: 'none',
-    minWidth: 86,
-    padding: '9px 12px',
-    borderRadius: 10,
-    fontFamily: MONO,
-    fontSize: 10.5,
-    letterSpacing: '0.14em',
-    textTransform: 'uppercase',
-    cursor: 'pointer',
-  };
-  if (tone === 'on') {
-    return {
-      ...base,
-      background: 'var(--ct-brass)',
-      border: '1px solid var(--ct-brass)',
-      color: 'var(--ct-bg)',
-    };
-  }
-  if (tone === 'danger') {
-    return {
-      ...base,
-      background: 'transparent',
-      border: '1px solid var(--ct-port)',
-      color: 'var(--ct-port)',
-    };
-  }
-  return {
-    ...base,
-    background: 'transparent',
-    border: '1px solid var(--ct-line)',
-    color: 'var(--ct-muted)',
-  };
-}
-
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({ groups, onBack }) => (
-  <section className="ct-fade" style={{ padding: '28px 0 0' }}>
+  <section className="ct-fade ct-panel" style={{ marginTop: 28 }}>
     {onBack && (
       <button className="ct-link" onClick={onBack}>
         <ArrowLeft size={12} strokeWidth={2} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 5 }} />Back
       </button>
     )}
 
-    <h1
-      style={{
-        margin: '16px 0 26px',
-        fontFamily: DISPLAY,
-        fontWeight: 600,
-        fontSize: 42,
-        lineHeight: 1.05,
-        letterSpacing: '0.005em',
-        color: 'var(--ct-ink)',
-      }}
-    >
+    <h1 className="ct-title" style={{ margin: onBack ? '16px 0 22px' : '0 0 22px' }}>
       Settings
     </h1>
 
     {groups.map((group) => (
       <div key={group.name} style={{ marginBottom: 30 }}>
-        <div style={groupLabel}>{group.name}</div>
+        <h2 className="ct-section-title">{group.name}</h2>
         <div className="ct-rule" style={{ margin: '10px 0 0' }} />
 
         {group.rows.map((row) => (
@@ -106,16 +51,16 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ groups, onBack }
               alignItems: 'center',
               gap: 20,
               padding: '16px 0',
-              borderBottom: '1px solid var(--ct-line)',
+              borderBottom: '1px solid color-mix(in srgb, var(--ct-line) 45%, transparent)',
             }}
           >
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 15.5, fontWeight: 500, color: 'var(--ct-ink)' }}>
+              <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--ct-ink)' }}>
                 {row.label}
               </div>
               <div
                 style={{
-                  fontSize: 13.5,
+                  fontSize: 14.5,
                   lineHeight: 1.5,
                   color: 'var(--ct-muted)',
                   marginTop: 3,
@@ -125,7 +70,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ groups, onBack }
                 {row.help}
               </div>
             </div>
-            <button style={controlStyle(row.tone)} onClick={row.onActivate}>
+            {/* One chip shape; the tone picks its colours (ChartFrame .ct-toggle). */}
+            <button className="ct-toggle" data-tone={row.tone} onClick={row.onActivate}>
               {row.ctrlLabel}
             </button>
           </div>
@@ -133,15 +79,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ groups, onBack }
       </div>
     ))}
 
-    <div
-      style={{
-        fontFamily: MONO,
-        fontSize: 10.5,
-        letterSpacing: '0.1em',
-        color: 'var(--ct-muted)',
-        lineHeight: 1.8,
-      }}
-    >
+    <div className="ct-label" style={{ lineHeight: 1.7 }}>
       <div>Rules quoted from COLREGs 1972 as amended.</div>
       <div>Study aid only — not a substitute for the published Rules.</div>
     </div>

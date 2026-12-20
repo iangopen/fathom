@@ -1,5 +1,4 @@
 import React from 'react';
-import { MONO } from '../lib/theme';
 import {
   ChartCategory,
   SyllabusSection,
@@ -38,44 +37,20 @@ export const SectionScreen: React.FC<SectionScreenProps> = ({
 
   return (
     <section className="ct-fade" style={{ padding: '28px 0 0' }}>
-      <h1
-        className="ct-display"
-        style={{
-          margin: 0,
-          fontWeight: 600,
-          fontSize: 42,
-          lineHeight: 1.05,
-          letterSpacing: '0.005em',
-          color: 'var(--ct-ink)',
-        }}
-      >
-        {section.name}
-      </h1>
+      <div className="ct-panel">
+        <h1 className="ct-title">{section.name}</h1>
 
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 18,
-          marginTop: 12,
-          fontFamily: MONO,
-          fontSize: 10.5,
-          letterSpacing: '0.12em',
-          textTransform: 'uppercase',
-          color: 'var(--ct-muted)',
-        }}
-      >
-        <span>
-          {section.categories.length}{' '}
-          {section.categories.length === 1 ? 'topic' : 'topics'}
-        </span>
-        {live > 0 && <span>{live} drillable</span>}
-        {planned > 0 && <span>{planned} planned</span>}
+        <div className="ct-label" style={{ display: 'flex', flexWrap: 'wrap', gap: 18, marginTop: 8 }}>
+          <span>
+            {section.categories.length}{' '}
+            {section.categories.length === 1 ? 'topic' : 'topics'}
+          </span>
+          {live > 0 && <span>{live} drillable</span>}
+          {planned > 0 && <span>{planned} planned</span>}
+        </div>
       </div>
 
-      <div className="ct-rule" style={{ margin: '22px 0 18px' }} />
-
-      <div className="ct-cardgrid">
+      <div className="ct-cardgrid" style={{ marginTop: 14 }}>
         {section.categories.map((cat) => {
           const pct = cardMasteryPct(progress, cat);
           const target = drillTargetFor(cat);
@@ -95,53 +70,35 @@ export const SectionScreen: React.FC<SectionScreenProps> = ({
                   gap: 10,
                 }}
               >
-                <span
-                  className="ct-display"
-                  style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.25 }}
-                >
+                <span className="ct-section-title" style={{ fontSize: 17, lineHeight: 1.25 }}>
                   {cat.name}
                 </span>
                 <span
+                  className="ct-label"
                   style={{
-                    fontFamily: MONO,
-                    fontSize: 10,
-                    letterSpacing: '0.1em',
                     whiteSpace: 'nowrap',
-                    color: target ? 'var(--ct-brass)' : 'var(--ct-muted)',
+                    color: target ? 'var(--ct-heading)' : 'var(--ct-muted)',
+                    fontWeight: target ? 600 : 500,
                   }}
                 >
                   {tagFor(cat)}
                 </span>
               </span>
 
-              <span
-                style={{
-                  fontFamily: MONO,
-                  fontSize: 10.5,
-                  color: 'var(--ct-muted)',
-                  letterSpacing: '0.06em',
-                }}
-              >
+              <span className="ct-counter" style={{ color: 'var(--ct-muted)', fontSize: 12 }}>
                 {cat.rule}
               </span>
 
-              <span style={{ fontSize: 13.5, lineHeight: 1.5, color: 'var(--ct-muted)' }}>
+              <span style={{ fontSize: 15, lineHeight: 1.45, color: 'var(--ct-ink)' }}>
                 {cat.blurb}
               </span>
 
               <span
-                style={{ display: 'block', height: 3, background: 'var(--ct-line)' }}
+                className="ct-bar ct-bar-thin"
                 role="img"
                 aria-label={`Mastery ${pct} percent`}
               >
-                <span
-                  style={{
-                    display: 'block',
-                    height: 3,
-                    width: `${pct}%`,
-                    background: 'var(--ct-brass)',
-                  }}
-                />
+                <span style={{ width: `${pct}%` }} />
               </span>
             </button>
           );

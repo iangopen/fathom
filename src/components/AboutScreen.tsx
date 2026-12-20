@@ -1,5 +1,4 @@
 import React from 'react';
-import { MONO } from '../lib/theme';
 import { sections } from '../lib/syllabus';
 import { IMAGE_CREDITS } from '../lib/imageCredits';
 
@@ -8,17 +7,14 @@ import { IMAGE_CREDITS } from '../lib/imageCredits';
 // written out, so a new section cannot leave this page quietly out of date.
 
 const heading: React.CSSProperties = {
-  margin: '32px 0 0',
-  fontWeight: 600,
-  fontSize: 21,
-  letterSpacing: '0.01em',
-  color: 'var(--ct-ink)',
+  margin: '30px 0 0',
+  fontSize: 20,
 };
 
 const prose: React.CSSProperties = {
   margin: '12px 0 0',
-  fontSize: 15.5,
-  lineHeight: 1.65,
+  fontSize: 16,
+  lineHeight: 1.6,
   color: 'var(--ct-ink)',
 };
 
@@ -26,18 +22,8 @@ export const AboutScreen: React.FC = () => {
   const all = sections();
 
   return (
-    <section className="ct-fade" style={{ padding: '28px 0 0' }}>
-      <h1
-        className="ct-display"
-        style={{
-          margin: 0,
-          fontWeight: 600,
-          fontSize: 42,
-          lineHeight: 1.05,
-          letterSpacing: '0.005em',
-          color: 'var(--ct-ink)',
-        }}
-      >
+    <section className="ct-fade ct-panel" style={{ marginTop: 28 }}>
+      <h1 className="ct-title">
         About Fathom
       </h1>
 
@@ -59,7 +45,7 @@ export const AboutScreen: React.FC = () => {
         now, not just Ship 16.
       </p>
 
-      <h2 className="ct-display" style={heading}>
+      <h2 className="ct-section-title" style={heading}>
         About Sea Scouting
       </h2>
       <p className="ct-measure" style={prose}>
@@ -71,7 +57,7 @@ export const AboutScreen: React.FC = () => {
         skills no app can stand in for.
       </p>
 
-      <h2 className="ct-display" style={heading}>
+      <h2 className="ct-section-title" style={heading}>
         What it covers
       </h2>
       <p className="ct-measure" style={prose}>
@@ -95,7 +81,7 @@ export const AboutScreen: React.FC = () => {
         out by opening it.
       </p>
 
-      <h2 className="ct-display" style={heading}>
+      <h2 className="ct-section-title" style={heading}>
         Where the content comes from
       </h2>
       <p className="ct-measure" style={prose}>
@@ -116,7 +102,7 @@ export const AboutScreen: React.FC = () => {
         in the top bar is the place for it.
       </p>
 
-      <h2 className="ct-display" style={heading} id="credits">
+      <h2 className="ct-section-title" style={heading} id="credits">
         Photo credits
       </h2>
       <p className="ct-measure" style={prose}>
@@ -143,15 +129,7 @@ export const AboutScreen: React.FC = () => {
 
       <div className="ct-rule" style={{ margin: '34px 0 16px' }} />
 
-      <div
-        style={{
-          fontFamily: MONO,
-          fontSize: 10.5,
-          letterSpacing: '0.1em',
-          color: 'var(--ct-muted)',
-          lineHeight: 1.8,
-        }}
-      >
+      <div className="ct-label" style={{ lineHeight: 1.7 }}>
         <div>Rules quoted from COLREGs 1972 as amended.</div>
         <div>Study aid only — not a substitute for the published Rules.</div>
       </div>

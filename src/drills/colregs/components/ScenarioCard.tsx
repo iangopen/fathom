@@ -1,6 +1,5 @@
 import React from 'react';
 import { Check, X } from 'lucide-react';
-import { MONO } from '../../../lib/theme';
 import { ColregsQuestion } from '../constants';
 import { citationOf } from '../../../lib/citation';
 
@@ -33,6 +32,16 @@ interface ScenarioCardProps {
   nextRef?: React.Ref<HTMLButtonElement>;
 }
 
+// Answers go two-up only when every option fits on one line. This is the
+// character half of that rule; the width half is the container query on
+// .ct-opts.ct-two in ChartFrame (two columns only from 520px, where a column
+// holds this many characters of 15.5px Source Sans beside the badge).
+export const TWO_COLUMN_MAX_CHARS = 24;
+
+export function fitsTwoColumns(options: readonly string[]): boolean {
+  return options.length > 1 && options.every((o) => o.length <= TWO_COLUMN_MAX_CHARS);
+}
+
 export const ScenarioCard: React.FC<ScenarioCardProps> = ({
   question,
   options,
@@ -56,141 +65,95 @@ export const ScenarioCard: React.FC<ScenarioCardProps> = ({
   const cite = citationOf(question);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      {options.map((option, i) => {
-        const isPicked = selectedAnswer === option;
-        const isAnswer = option === question.correctAnswer;
+    <div className="ct-opts-wrap">
+      <div className={fitsTwoColumns(options) ? 'ct-opts ct-two' : 'ct-opts'}>
+        {options.map((option, i) => {
+          const isPicked = selectedAnswer === option;
+          const isAnswer = option === question.correctAnswer;
 
-        let background = 'transparent';
-        let border = 'var(--ct-line)';
-        let color = 'var(--ct-ink)';
-        // A drawn tick and cross rather than the ✓ / ✕ characters, which are
-        // rendered by whatever font the platform substitutes and land anywhere
-        // from a dingbat to an emoji. Colourblind mode still adds the word.
-        let mark: React.ReactNode = null;
+          // State is a class, so every colour lives in ChartFrame's sheet.
+          let stateClass = '';
+          // A drawn tick and cross rather than the ✓ / ✕ characters, which are
+          // rendered by whatever font the platform substitutes and land
+          // anywhere from a dingbat to an emoji. Colourblind mode still adds
+          // the word.
+          let mark: React.ReactNode = null;
 
-        if (reveal && isAnswer) {
-          border = 'var(--ct-stbd)';
-          color = 'var(--ct-stbd)';
-          mark = (
-            <>
-              <Check size={14} strokeWidth={2.4} aria-hidden="true" />
-              {colorblind && <span>ok</span>}
-            </>
-          );
-        } else if (reveal && isPicked) {
-          border = 'var(--ct-port)';
-          color = 'var(--ct-port)';
-          mark = (
-            <>
-              <X size={14} strokeWidth={2.4} aria-hidden="true" />
-              {colorblind && <span>no</span>}
-            </>
-          );
-        } else if (isPicked) {
-          // The exam holds the verdict back, so the only state to show is
-          // which one was picked - and a brass border alone is colour alone.
-          border = 'var(--ct-brass)';
-          background = 'var(--ct-panel)';
-          mark = <span>your answer</span>;
-        }
+          if (reveal && isAnswer) {
+            stateClass = ' is-correct';
+            mark = (
+              <>
+                <Check size={14} strokeWidth={2.4} aria-hidden="true" />
+                {colorblind && <span>ok</span>}
+              </>
+            );
+          } else if (reveal && isPicked) {
+            stateClass = ' is-wrong';
+            mark = (
+              <>
+                <X size={14} strokeWidth={2.4} aria-hidden="true" />
+                {colorblind && <span>no</span>}
+              </>
+            );
+          } else if (isPicked) {
+            // The exam holds the verdict back, so the only state to show is
+            // which one was picked - and a coloured border alone is colour
+            // alone.
+            stateClass = ' is-picked';
+            mark = <span>your answer</span>;
+          }
 
-        // The tick and cross are shapes, but they are aria-hidden; this is the
-        // same state in words for assistive tech.
-        const state = reveal
-          ? isAnswer
-            ? isPicked ? 'your answer, correct' : 'correct answer'
-            : isPicked ? 'your answer, incorrect' : ''
-          : '';
+          // The tick and cross are shapes, but they are aria-hidden; this is
+          // the same state in words for assistive tech.
+          const state = reveal
+            ? isAnswer
+              ? isPicked ? 'your answer, correct' : 'correct answer'
+              : isPicked ? 'your answer, incorrect' : ''
+            : '';
 
-        return (
-          // aria-disabled rather than disabled once answered: a disabled
-          // button drops focus to the page, which is where a keyboard user
-          // used to be left. The click is ignored either way.
-          <button
-            key={option}
-            className="ct-option"
-            aria-disabled={isAnswered || undefined}
-            onClick={() => !isAnswered && onSelect(option)}
-            style={{ background, border: `1px solid ${border}`, color }}
-          >
-            <span
-              style={{
-                fontFamily: MONO,
-                fontSize: 12,
-                letterSpacing: '0.1em',
-                paddingTop: 2,
-                opacity: 0.7,
-              }}
+          return (
+            // aria-disabled rather than disabled once answered: a disabled
+            // button drops focus to the page, which is where a keyboard user
+            // used to be left. The click is ignored either way.
+            <button
+              key={option}
+              className={`ct-option${stateClass}`}
+              aria-disabled={isAnswered || undefined}
+              onClick={() => !isAnswered && onSelect(option)}
             >
-              {'ABCD'[i] ?? ''}
-            </span>
-            <span style={{ flex: 1 }}>
-              {option}
-              {state && <span className="sr-only">, {state}</span>}
-            </span>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                fontFamily: MONO,
-                fontSize: 12,
-                paddingTop: 2,
-              }}
-            >
-              {mark}
-            </span>
-          </button>
-        );
-      })}
+              {/* The keycap letter is position, not content: aria-hidden, so
+                  the option is named by its answer and its state alone. */}
+              <span className="ct-key" aria-hidden="true">
+                {'ABCD'[i] ?? ''}
+              </span>
+              <span style={{ flex: 1 }}>
+                {option}
+                {state && <span className="sr-only">, {state}</span>}
+              </span>
+              {mark && <span className="ct-mark">{mark}</span>}
+            </button>
+          );
+        })}
+      </div>
 
       {reveal && (
         <div
-          className="ct-fade"
-          style={{
-            marginTop: 12,
-            borderLeft: `2px solid ${isCorrect ? 'var(--ct-stbd)' : 'var(--ct-port)'}`,
-            padding: '2px 0 2px 16px',
-          }}
+          className={`ct-fade ct-feedbackbox ${isCorrect ? 'is-correct' : 'is-wrong'}`}
+          style={{ marginTop: 6 }}
         >
           {/* Focus lands here after an answer. The verdict is aria-hidden
               because the live region already says it - with the answer - and
               hearing it twice is noise; to assistive tech this is the heading
               of the explanation under it. */}
-          <h3
-            ref={feedbackRef}
-            tabIndex={-1}
-            className="ct-feedback"
-            style={{
-              fontFamily: MONO,
-              fontSize: 11,
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
-              color: isCorrect ? 'var(--ct-stbd)' : 'var(--ct-port)',
-            }}
-          >
+          <h3 ref={feedbackRef} tabIndex={-1} className="ct-feedback">
             <span aria-hidden="true">{isCorrect ? 'Correct' : ranOut ? 'Time expired' : 'Incorrect'}</span>
             <span className="sr-only">Explanation</span>
-            {/* The citation keeps its own case. COLREGS subparagraph letters
-                are lowercase - "Rule 25(b)" - and the uppercase treatment of
-                this line would print "RULE 25(B)", a shape the citation format
-                test rejects as malformed. */}
-            {showCitations && cite ? (
-              <span style={{ textTransform: 'none' }}> · {cite}</span>
-            ) : null}
           </h3>
-          <p
-            style={{
-              margin: '8px 0 0',
-              fontSize: 15,
-              lineHeight: 1.6,
-              maxWidth: '58ch',
-              color: 'var(--ct-ink)',
-            }}
-          >
-            {question.explanation}
-          </p>
+          <p className="ct-explanation">{question.explanation}</p>
+          {/* The rule behind the answer, as a chip under the explanation.
+              It keeps its own case: COLREGS subparagraph letters are
+              lowercase - "Rule 25(b)". */}
+          {showCitations && cite ? <span className="ct-cite">{cite}</span> : null}
         </div>
       )}
 
@@ -199,7 +162,7 @@ export const ScenarioCard: React.FC<ScenarioCardProps> = ({
           ref={nextRef}
           className="ct-solid ct-fade"
           onClick={onNext}
-          style={{ marginTop: 16, alignSelf: 'flex-start' }}
+          style={{ marginTop: 6, alignSelf: 'flex-start' }}
         >
           {nextLabel}
         </button>

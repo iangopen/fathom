@@ -32,7 +32,7 @@ export function SaveNotice() {
   return (
     <div role="status" aria-live="polite">
       {open && (
-        <p className="ct-mono ct-measure ct-fade">
+        <p className="ct-panel ct-measure ct-fade" style={{ margin: '16px 0 0', fontSize: 15, lineHeight: 1.55 }}>
           Progress isn&apos;t being saved on this device right now - the browser&apos;s
           storage is full or switched off. You can keep drilling, but answers from now on may
           not be kept.{' '}

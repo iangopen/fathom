@@ -388,7 +388,7 @@ export default function CompassDrill({ focus, start, onExit }: DrillProps) {
   // ── RENDER ──
   //
   // The rose keeps its own dark ground in both themes - it is drawn in white,
-  // grey and signal colours and would disappear on the parchment - so it sits
+  // grey and signal colours and would disappear on the white Day cards - so it sits
   // in the shared .ct-instrument panel, the same treatment the colregs
   // diagrams get.
 
