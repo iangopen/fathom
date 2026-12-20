@@ -138,7 +138,7 @@ function Shell() {
             // are in rather than as an on/off.
             key: 'theme',
             label: 'Lighting',
-            help: 'Night helm is warm brass on navy, to preserve night vision at the wheel. Chart table is the daylight parchment.',
+            help: 'Night helm is gold and white on deep navy, to preserve night vision at the wheel. Day is navy on pale chart blue.',
             ctrlLabel: themeName(prefs.theme),
             tone: (prefs.theme === 'dark' ? 'on' : 'off') as 'on' | 'off',
             onActivate: () =>

@@ -1,19 +1,20 @@
-// Attaches the webfonts the Chart Table drill is drawn in, at runtime, because
-// index.html is finalized and cannot carry the <link> tags itself. Same shape
-// as installFavicon() in ./favicon and installManifest() in ./manifest.
+// Attaches the webfonts the site is set in, at runtime, because index.html is
+// finalized and cannot carry the <link> tags itself. Same shape as
+// installFavicon() in ./favicon and installManifest() in ./manifest.
 //
-// Three families, all from Google Fonts:
-//   Big Shoulders Stencil - the FATHOM wordmark, and nothing else
-//   Fraunces              - section headers, screen titles and card titles
-//   IBM Plex Sans         - body copy
-//   IBM Plex Mono         - the instrument/label voice, and the soundings row
+// Four families, all from Google Fonts (already allowed by the CSP), in the
+// roles design/README.md gives them - see DISPLAY / SANS / SERIF / MONO in
+// ./theme:
+//   Inter Tight 600              - screen titles, prompts, section and feedback titles
+//   Source Sans 3 400-700        - body, answers, buttons and labels
+//   Source Serif 4 400           - answer explanations
+//   Source Code Pro 500          - rule citations and counters
 //
-// Fraunces is a variable font; the opsz axis is requested across its full
-// 9..144 range so the browser can pick an optical size to suit a 46px screen
-// title and a 15px card title from the one file.
+// Only the weights the design uses are requested. The FATHOM wordmark is an
+// inline SVG, so it needs no font at all.
 //
 // Every consumer declares a full fallback stack, so a blocked or slow font
-// service degrades to system faces rather than leaving the drill unstyled.
+// service degrades to system faces rather than leaving the site unstyled.
 
 const PRECONNECTS: ReadonlyArray<{ href: string; crossOrigin?: string }> = [
   { href: 'https://fonts.googleapis.com' },
@@ -22,10 +23,10 @@ const PRECONNECTS: ReadonlyArray<{ href: string; crossOrigin?: string }> = [
 
 const STYLESHEET =
   'https://fonts.googleapis.com/css2' +
-  '?family=Big+Shoulders+Stencil:wght@400;600;700' +
-  '&family=Fraunces:opsz,wght@9..144,400..700' +
-  '&family=IBM+Plex+Sans:wght@400;500;600' +
-  '&family=IBM+Plex+Mono:wght@400;500;600' +
+  '?family=Inter+Tight:wght@600' +
+  '&family=Source+Sans+3:wght@400;500;600;700' +
+  '&family=Source+Serif+4:wght@400' +
+  '&family=Source+Code+Pro:wght@500' +
   '&display=swap';
 
 // Marks what this module injected, so a second call is a no-op rather than
