@@ -1,7 +1,8 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import { ChartCategory, SyllabusSection, sections } from '../lib/syllabus';
-import { Progress, overallPct, streakDays, totalAnswered } from '../lib/progress';
+import { Progress, overallPct, totalAnswered } from '../lib/progress';
+import { tileGridClass } from './ChartFrame';
 
 interface HubProps {
   progress: Progress;
@@ -50,28 +51,29 @@ export const Hub: React.FC<HubProps> = ({ progress, onOpenSection, onOpenDrill }
 
   return (
     <>
-      <section className="ct-panel" style={{ marginTop: 28 }}>
-        <p className="ct-measure ct-body" style={{ margin: 0, fontSize: 17, lineHeight: 1.6 }}>
-          Drill the Rules of the Road until they answer before you do. Bearings, lights,
-          shapes, signals and seamanship — cited to the rule, every time.
-        </p>
+      {/* Panel one, the intro: the welcome and where you stand on the left,
+          the two shortcuts on the right (under the text below 720px). */}
+      <section className="ct-panel ct-hub-intro" style={{ marginTop: 28 }}>
+        <div>
+          <p className="ct-measure ct-body" style={{ margin: 0, fontSize: 17, lineHeight: 1.6 }}>
+            Drill the Rules of the Road until they answer before you do. Bearings, lights,
+            shapes, signals and seamanship — cited to the rule, every time.
+          </p>
 
-        <div
-          className="ct-label"
-          style={{ display: 'flex', flexWrap: 'wrap', gap: 26, marginTop: 18 }}
-        >
-          <span>
-            Mastery <strong className="ct-counter ct-figure">{overallPct(progress)}%</strong>
-          </span>
-          <span>
-            Drilled <strong className="ct-counter ct-figure">{totalAnswered(progress)}</strong>
-          </span>
-          <span>
-            Streak <strong className="ct-counter ct-figure">{streakDays(progress)} d</strong>
-          </span>
+          <div
+            className="ct-label"
+            style={{ display: 'flex', flexWrap: 'wrap', gap: 26, marginTop: 18 }}
+          >
+            <span>
+              Mastery <strong className="ct-counter ct-figure">{overallPct(progress)}%</strong>
+            </span>
+            <span>
+              Drilled <strong className="ct-counter ct-figure">{totalAnswered(progress)}</strong>
+            </span>
+          </div>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 22 }}>
+        <div className="ct-hub-actions">
           {/* 'all' is the colregs drill's own across-every-topic filter, so this
               is its existing mixed exam rather than a second engine. */}
           <button className="ct-solid" onClick={() => onOpenDrill('colregs', 'all')}>
@@ -81,69 +83,69 @@ export const Hub: React.FC<HubProps> = ({ progress, onOpenSection, onOpenDrill }
             Compass rose
           </button>
         </div>
+      </section>
 
-        <div className="ct-rule" style={{ margin: '24px 0 16px' }} />
-
+      {/* Panel two, the syllabus: its heading and its tiles in one panel, the
+          tiles drawn as insets on it (design/components/TopicCard). Each shows
+          the figures the card has always shown - topic count and status, the
+          topics, and the mastery bar. */}
+      <section className="ct-panel" style={{ marginTop: 14 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
           <h2 className="ct-section-title" style={{ fontSize: 22 }}>
             The syllabus
           </h2>
           <span className="ct-label">{all.length} sections</span>
         </div>
-      </section>
 
-      <section style={{ padding: '14px 0 0' }}>
-        {/* Each section is a tile (design/components/TopicCard): surface, card
-            radius, the one shadow, a section-title heading, then the figures
-            the card has always shown - topic count and status, the topics,
-            and the mastery bar. */}
-        <div className="ct-cardgrid">
-          {all.map((section) => {
-            const pct = sectionPct(progress, section.categories);
+        <div className="ct-tilegrid-host" style={{ marginTop: 16 }}>
+          <div className={tileGridClass(all.length)}>
+            {all.map((section) => {
+              const pct = sectionPct(progress, section.categories);
 
-            return (
-              <button
-                key={section.name}
-                className="ct-card"
-                onClick={() => onOpenSection(section.name)}
-              >
-                <span
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 10,
-                  }}
+              return (
+                <button
+                  key={section.name}
+                  className="ct-card ct-card-inset"
+                  onClick={() => onOpenSection(section.name)}
                 >
-                  <span className="ct-section-title">{section.name}</span>
-                  <ChevronRight
-                    size={18}
-                    strokeWidth={2}
-                    aria-hidden="true"
-                    style={{ flex: 'none', color: 'var(--ct-brass)' }}
-                  />
-                </span>
+                  <span
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 10,
+                    }}
+                  >
+                    <span className="ct-section-title">{section.name}</span>
+                    <ChevronRight
+                      size={18}
+                      strokeWidth={2}
+                      aria-hidden="true"
+                      style={{ flex: 'none', color: 'var(--ct-brass)' }}
+                    />
+                  </span>
 
-                <span className="ct-label">
-                  {section.categories.length}{' '}
-                  {section.categories.length === 1 ? 'topic' : 'topics'} ·{' '}
-                  {sectionMeta(section)}
-                </span>
+                  <span className="ct-label">
+                    {section.categories.length}{' '}
+                    {section.categories.length === 1 ? 'topic' : 'topics'} ·{' '}
+                    {sectionMeta(section)}
+                  </span>
 
-                <span style={{ fontSize: 15, lineHeight: 1.45, color: 'var(--ct-ink)' }}>
-                  {section.categories.map((c) => c.name).join(', ')}
-                </span>
+                  <span style={{ fontSize: 15, lineHeight: 1.45, color: 'var(--ct-ink)' }}>
+                    {section.categories.map((c) => c.name).join(', ')}
+                  </span>
 
-                <span
-                  className="ct-bar ct-bar-thin"
-                  role="img"
-                  aria-label={`Mastery ${pct} percent`}
-                >
-                  <span style={{ width: `${pct}%` }} />
-                </span>
-              </button>
-            );
-          })}
+                  <span
+                    className="ct-bar ct-bar-thin"
+                    role="img"
+                    aria-label={`Mastery ${pct} percent`}
+                  >
+                    <span style={{ width: `${pct}%` }} />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
     </>

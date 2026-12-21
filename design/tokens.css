@@ -19,6 +19,7 @@
   --on-masthead-button-muted: #c3cfe8;
   --focus: var(--gold);
   --track: #0c1d4a;
+  --track-inset: #22376e;
   --progress: var(--gold);
   --quiz-ready: #8fb4ff;
   --correct: #7ee2a1;
@@ -40,6 +41,7 @@
   --on-selected: #ffffff;
   --focus: var(--navy);
   --track: #e3e8f3;
+  --track-inset: #e3e8f3;
   --progress: var(--gold-deep);
   --quiz-ready: #2f5bd3;
   --correct: #1d7a45;

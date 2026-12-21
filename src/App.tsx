@@ -177,7 +177,7 @@ function Shell() {
           {
             key: 'reset',
             label: 'Reset progress',
-            help: 'Clears mastery, drilled totals and the streak for every category. Cannot be undone.',
+            help: 'Clears mastery and drilled totals for every category. Cannot be undone.',
             ctrlLabel: 'Reset',
             tone: 'danger' as const,
             onActivate: () => {

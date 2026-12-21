@@ -40,6 +40,9 @@ export const THEMES: Record<ThemeName, ThemeVars> = {
     '--ct-on-button': NAVY,
     '--ct-focus': GOLD,
     '--ct-track': '#0c1d4a',
+    // The empty bar on a tile drawn as an inset (the hub syllabus): the
+    // track above is 1.01:1 on the night inset and would vanish.
+    '--ct-track-inset': '#22376e',
     '--ct-progress': GOLD,
     '--ct-quiz-ready': '#8fb4ff',
     '--ct-stbd': '#7ee2a1', // correct
@@ -73,6 +76,7 @@ export const THEMES: Record<ThemeName, ThemeVars> = {
     '--ct-on-button': NAVY,
     '--ct-focus': NAVY,
     '--ct-track': '#e3e8f3',
+    '--ct-track-inset': '#e3e8f3',
     '--ct-progress': GOLD_DEEP,
     '--ct-quiz-ready': '#2f5bd3',
     '--ct-stbd': '#1d7a45',

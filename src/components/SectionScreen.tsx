@@ -7,6 +7,7 @@ import {
   questionCount,
 } from '../lib/syllabus';
 import { Progress } from '../lib/progress';
+import { tileGridClass } from './ChartFrame';
 
 interface SectionScreenProps {
   section: SyllabusSection;
@@ -50,59 +51,61 @@ export const SectionScreen: React.FC<SectionScreenProps> = ({
         </div>
       </div>
 
-      <div className="ct-cardgrid" style={{ marginTop: 14 }}>
-        {section.categories.map((cat) => {
-          const pct = cardMasteryPct(progress, cat);
-          const target = drillTargetFor(cat);
+      <div className="ct-tilegrid-host" style={{ marginTop: 14 }}>
+        <div className={tileGridClass(section.categories.length)}>
+          {section.categories.map((cat) => {
+            const pct = cardMasteryPct(progress, cat);
+            const target = drillTargetFor(cat);
 
-          return (
-            <button
-              key={cat.id}
-              className="ct-card"
-              disabled={target === null}
-              onClick={target ? () => onOpenCategory(cat.id) : undefined}
-            >
-              <span
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 10,
-                }}
+            return (
+              <button
+                key={cat.id}
+                className="ct-card"
+                disabled={target === null}
+                onClick={target ? () => onOpenCategory(cat.id) : undefined}
               >
-                <span className="ct-section-title" style={{ fontSize: 17, lineHeight: 1.25 }}>
-                  {cat.name}
-                </span>
                 <span
-                  className="ct-label"
                   style={{
-                    whiteSpace: 'nowrap',
-                    color: target ? 'var(--ct-heading)' : 'var(--ct-muted)',
-                    fontWeight: target ? 600 : 500,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 10,
                   }}
                 >
-                  {tagFor(cat)}
+                  <span className="ct-section-title" style={{ fontSize: 17, lineHeight: 1.25 }}>
+                    {cat.name}
+                  </span>
+                  <span
+                    className="ct-label"
+                    style={{
+                      whiteSpace: 'nowrap',
+                      color: target ? 'var(--ct-heading)' : 'var(--ct-muted)',
+                      fontWeight: target ? 600 : 500,
+                    }}
+                  >
+                    {tagFor(cat)}
+                  </span>
                 </span>
-              </span>
 
-              <span className="ct-counter" style={{ color: 'var(--ct-muted)', fontSize: 12 }}>
-                {cat.rule}
-              </span>
+                <span className="ct-counter" style={{ color: 'var(--ct-muted)', fontSize: 12 }}>
+                  {cat.rule}
+                </span>
 
-              <span style={{ fontSize: 15, lineHeight: 1.45, color: 'var(--ct-ink)' }}>
-                {cat.blurb}
-              </span>
+                <span style={{ fontSize: 15, lineHeight: 1.45, color: 'var(--ct-ink)' }}>
+                  {cat.blurb}
+                </span>
 
-              <span
-                className="ct-bar ct-bar-thin"
-                role="img"
-                aria-label={`Mastery ${pct} percent`}
-              >
-                <span style={{ width: `${pct}%` }} />
-              </span>
-            </button>
-          );
-        })}
+                <span
+                  className="ct-bar ct-bar-thin"
+                  role="img"
+                  aria-label={`Mastery ${pct} percent`}
+                >
+                  <span style={{ width: `${pct}%` }} />
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

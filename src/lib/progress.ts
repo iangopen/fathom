@@ -3,10 +3,13 @@ import { resolveQuestionId } from '../drills/colregs/idAliases';
 
 // The answer ledger.
 //
-// The design shows mastery percentages, a drilled total and a day streak on
-// the hub. Those are real numbers here rather than decoration: every answered
-// question is recorded, and the figures are derived from that record. A fresh
-// install therefore reads 0% / 0 / 0 rather than showing invented progress.
+// The hub shows mastery percentages and a drilled total. Those are real
+// numbers rather than decoration: every answered question is recorded, and
+// the figures are derived from that record. A fresh install therefore reads
+// 0% / 0 rather than showing invented progress. (There is no streak figure:
+// Fathom has no streaks by design. `days`, the list of days answered on, is
+// still kept in the stored ledger, unchanged, so old and new ledgers keep one
+// shape; nothing reads it today.)
 //
 // Storage goes through ../../lib/storage, so it inherits that module's
 // swallow-everything behaviour: if localStorage is unavailable the drill still
@@ -373,8 +376,7 @@ export function recordAnswer(
 
   const today = isoDay(now);
   if (next.days[next.days.length - 1] !== today) {
-    // Keep the tail bounded - a streak only ever reads backwards from today,
-    // so unbounded history earns nothing.
+    // Keep the tail bounded - unbounded history earns nothing.
     next.days = [...next.days, today].slice(-400);
   }
 
@@ -420,27 +422,6 @@ export function overallPct(p: Progress): number {
 
 export function totalAnswered(p: Progress): number {
   return Object.values(p.cats).reduce((n, c) => n + c.answered, 0);
-}
-
-// Consecutive days ending today or yesterday. Counting yesterday as alive
-// means the streak does not vanish at midnight before the day is used.
-export function streakDays(p: Progress, now = Date.now()): number {
-  if (p.days.length === 0) return 0;
-  const seen = new Set(p.days);
-  const dayMs = 86_400_000;
-
-  let cursor = now;
-  if (!seen.has(isoDay(cursor))) {
-    cursor -= dayMs;
-    if (!seen.has(isoDay(cursor))) return 0;
-  }
-
-  let n = 0;
-  while (seen.has(isoDay(cursor))) {
-    n += 1;
-    cursor -= dayMs;
-  }
-  return n;
 }
 
 // "2 d", "today", or an em dash when the category has never been drilled.

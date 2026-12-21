@@ -184,6 +184,29 @@ a.ct-icon { text-decoration: none; }
   .ct-cardgrid { gap: var(--ct-space-4); grid-template-columns: repeat(auto-fill, minmax(272px, 1fr)); }
 }
 
+/* Tile grids (the hub's syllabus, a section's topics). The column count is a
+   divisor of the tile count, so a row is never left with a hole: tileGridClass()
+   allows three columns only when the count divides by 3 and two only when it
+   divides by 2 (or cannot divide by 3 either), never four. The breakpoints are
+   container widths that keep every tile at least 260px wide: two columns from
+   530px (2 x 260 + one 10px gap), three from 800px (3 x 260 + two gaps). */
+.ct-tilegrid-host { container-type: inline-size; }
+.ct-tilegrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ct-space-3); }
+@container (min-width: 530px) { .ct-tilegrid.ct-tiles-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 800px) { .ct-tilegrid.ct-tiles-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* A tile inside a panel is an inset on it, not a second panel on the map. */
+.ct-card.ct-card-inset { background: var(--ct-inset); box-shadow: none; }
+.ct-card-inset .ct-bar { background: var(--ct-track-inset); }
+
+/* The hub's intro panel: text and figures left, the two shortcuts right,
+   stacked under the text below 720px. */
+.ct-hub-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.ct-hub-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (min-width: 720px) {
+  .ct-hub-intro { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 28px; }
+  .ct-hub-actions { flex-direction: column; align-items: stretch; }
+}
+
 /* Progress (design/components/ProgressBar): 12px, or 8px on a card. */
 .ct-bar {
   display: block; height: 12px; border-radius: var(--ct-radius-pill);
@@ -395,6 +418,15 @@ a.ct-icon { text-decoration: none; }
   .ct-solid, .ct-ghost, .ct-icon, .ct-link, .ct-toggle, .ct-card, .ct-option, .ct-describe { transition: none; }
 }
 `;
+
+// The class for a tile grid of `count` tiles: see .ct-tilegrid above. Three
+// columns only for a count divisible by 3, two for one divisible by 2 (or by
+// neither, where no column count above one fills every row), never four.
+export function tileGridClass(count: number): string {
+  const three = count % 3 === 0;
+  const two = count % 2 === 0 || !three;
+  return `ct-tilegrid${three ? ' ct-tiles-3' : ''}${two ? ' ct-tiles-2' : ''}`;
+}
 
 // One step of the trail. A step with an `onClick` is somewhere you can go
 // back to; the last step is where you are, and never carries one.
