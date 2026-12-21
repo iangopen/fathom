@@ -1,6 +1,19 @@
-import { ColregsCategory, COLREGS_DECK_BY_CATEGORY } from '../drills/colregs/constants';
+import {
+  COLREGS_DECK_BY_CATEGORY,
+  COLREGS_QUESTIONS,
+  ColregsCategory,
+  ColregsQuestion,
+} from '../drills/colregs/constants';
 import { COMPASS_POINTS, RELATIVE_POINTS } from '../drills/compass/constants';
-import { Progress, itemsMasteryPct, masteryPct } from './progress';
+import { CompetitionChoice, competitionById, competitionCovers } from './competitions';
+import {
+  Progress,
+  itemsAnswered,
+  itemsMasteryPct,
+  masteryPct,
+  overallPct,
+  totalAnswered,
+} from './progress';
 
 // The chart table indexes the syllabus, not just the question bank, so a
 // category can appear here before it has any questions behind it. `status`
@@ -405,11 +418,42 @@ export function sectionByName(name: string): SyllabusSection | undefined {
   return sections().find((s) => s.name === name);
 }
 
+// ── The competition filter ───────────────────────────────────────────────
+//
+// THE ONE PLACE a competition narrows the bank. getPool (and so every queue
+// planQueue builds), questionCount, itemsForCategory and the bars all read
+// this, which is what makes them agree. Never filter by competition or by
+// level anywhere else.
+//
+// With 'all' it hands back the bank and the decks themselves, untouched. With
+// a competition: a category it does not test is empty, and a question deeper
+// than it tests is left out. 'all' as the FILTER is the mixed run, which draws
+// on every category the competition covers.
+export function poolFor(
+  filter: ColregsCategory | 'all',
+  choice: CompetitionChoice = 'all'
+): ColregsQuestion[] {
+  const deck = filter === 'all' ? COLREGS_QUESTIONS : COLREGS_DECK_BY_CATEGORY[filter];
+  const competition = competitionById(choice);
+  if (!competition) return deck;
+
+  const covered = (source: ColregsCategory) => {
+    const card = categoryBySource(source);
+    return card !== undefined && competitionCovers(competition, card.id);
+  };
+  if (filter !== 'all' && !covered(filter)) return [];
+  return deck.filter(
+    (q) =>
+      q.level <= competition.maxLevel &&
+      (filter !== 'all' || [q.category, ...(q.alsoOn ?? [])].some(covered))
+  );
+}
+
 // Question count for a card, read from the bank rather than stored, so adding
 // a question to ../colregs/constants updates the chart table for free.
-export function questionCount(cat: ChartCategory): number {
+export function questionCount(cat: ChartCategory, choice: CompetitionChoice = 'all'): number {
   if (cat.status !== 'live' || !cat.source) return 0;
-  return COLREGS_DECK_BY_CATEGORY[cat.source].length;
+  return poolFor(cat.source, choice).length;
 }
 
 export const LIVE_CATEGORIES: ChartCategory[] = CATEGORIES.filter(
@@ -465,9 +509,12 @@ export function itemIdForPoint(gameType: string, abbr: string): string {
   return `${gameType}:${abbr}`;
 }
 
-export function itemsForCategory(cat: ChartCategory): SyllabusItem[] {
+export function itemsForCategory(
+  cat: ChartCategory,
+  choice: CompetitionChoice = 'all'
+): SyllabusItem[] {
   if (cat.status === 'live' && cat.source) {
-    return COLREGS_DECK_BY_CATEGORY[cat.source].map((q) => ({
+    return poolFor(cat.source, choice).map((q) => ({
       id: q.id,
       label: q.prompt,
     }));
@@ -485,7 +532,41 @@ export function itemsForCategory(cat: ChartCategory): SyllabusItem[] {
 // ledger record. The per-category tally is still where an answer is credited
 // (its home card), and is only read here as the fallback for a ledger written
 // before per-item tallies existed, so that history does not read as 0%.
-export function cardMasteryPct(p: Progress, cat: ChartCategory): number {
-  const fromItems = itemsMasteryPct(p, itemsForCategory(cat).map((i) => i.id));
-  return fromItems ?? masteryPct(p, cat.id);
+//
+// The fallback is only honest when the card is showing its whole deck. A tally
+// cannot say which questions it was earned on, so on a card a competition has
+// narrowed it would count answers to questions that are not on the card.
+export function cardMasteryPct(
+  p: Progress,
+  cat: ChartCategory,
+  choice: CompetitionChoice = 'all'
+): number {
+  const items = itemsForCategory(cat, choice);
+  const fromItems = itemsMasteryPct(p, items.map((i) => i.id));
+  if (fromItems !== null) return fromItems;
+  return items.length === itemsForCategory(cat).length ? masteryPct(p, cat.id) : 0;
+}
+
+// The Mastery and Drilled figures. A competition that leaves nothing out shows
+// the same totals as All topics; a narrower one counts the answers to the
+// questions it tests, each question once however many cards it is on.
+export function masteryTotals(
+  p: Progress,
+  choice: CompetitionChoice = 'all'
+): { pct: number; answered: number } {
+  const idsFor = (c: CompetitionChoice) => {
+    const competition = competitionById(c);
+    return [
+      ...new Set(
+        CATEGORIES.filter((cat) => !competition || competitionCovers(competition, cat.id))
+          .flatMap((cat) => itemsForCategory(cat, c))
+          .map((i) => i.id)
+      ),
+    ];
+  };
+  const ids = idsFor(choice);
+  if (ids.length === idsFor('all').length) {
+    return { pct: overallPct(p), answered: totalAnswered(p) };
+  }
+  return { pct: itemsMasteryPct(p, ids) ?? 0, answered: itemsAnswered(p, ids) };
 }

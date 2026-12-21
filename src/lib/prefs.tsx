@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { CompetitionChoice, isCompetitionChoice } from './competitions';
 import { ThemeName } from './theme';
 import { readJSON, writeJSON } from './storage';
 
@@ -24,6 +25,9 @@ export interface Prefs {
   // each drawing has its own Describe button for anyone who wants one.
   showDescriptions: boolean;
   examLength: number;
+  // The Mastery page's "Preparing for" switch. It narrows what is asked and
+  // counted (poolFor in ./syllabus) and never touches the ledger.
+  competition: CompetitionChoice;
 }
 
 // Night helm is the default lighting. A chart table is read at the wheel more
@@ -37,6 +41,7 @@ export const DEFAULT_PREFS: Prefs = {
   showCitations: true,
   showDescriptions: false,
   examLength: DEFAULT_EXAM_LENGTH,
+  competition: 'all',
 };
 
 // Hand-edited or older-shaped storage reads as the default rather than
@@ -58,6 +63,7 @@ export function readPrefs(): Prefs {
       typeof r.examLength === 'number' && EXAM_LENGTHS.includes(r.examLength)
         ? r.examLength
         : DEFAULT_EXAM_LENGTH,
+    competition: isCompetitionChoice(r.competition) ? r.competition : DEFAULT_PREFS.competition,
   };
 }
 

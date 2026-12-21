@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useCallback, useLayoutEffect, useRef } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import {
-  COLREGS_QUESTIONS,
-  COLREGS_DECK_BY_CATEGORY,
   CATEGORY_LABELS,
   ColregsCategory,
   ColregsQuestion,
@@ -14,7 +12,8 @@ import { VisualPanel, hasVisual } from '../../components/VisualPanel';
 import { AnswerLiveRegion, answerAnnouncement } from '../../lib/answerA11y';
 import { usePrefs } from '../../lib/prefs';
 import { readProgress, recordAnswer } from '../../lib/progress';
-import { PASS_MARK, categoryBySource } from '../../lib/syllabus';
+import { PASS_MARK, categoryBySource, poolFor } from '../../lib/syllabus';
+import { CompetitionChoice } from '../../lib/competitions';
 import {
   DEFAULT_PLAN,
   SessionPlan,
@@ -403,15 +402,24 @@ export function presentationOrder(question: ColregsQuestion): string[] {
   return shuffle(question.options);
 }
 
-export function getPool(filter: CategoryFilter): ColregsQuestion[] {
-  return filter === 'all' ? COLREGS_QUESTIONS : COLREGS_DECK_BY_CATEGORY[filter];
+// What a filter draws from, within the chosen competition. poolFor in
+// ../../lib/syllabus is the one filter; this only gives it the drill's name.
+export function getPool(
+  filter: CategoryFilter,
+  competition: CompetitionChoice = 'all'
+): ColregsQuestion[] {
+  return poolFor(filter, competition);
 }
 
 // The one place a run's questions are chosen. With the default plan this is
 // just `shuffle(pool)` - which is exactly what startDrill did before plans
 // existed - so an unplanned run draws from the same deck it always did.
-function buildQueue(filter: CategoryFilter, plan: SessionPlan): ColregsQuestion[] {
-  return planQueue(getPool(filter), (q) => q.id, plan, readProgress());
+function buildQueue(
+  filter: CategoryFilter,
+  plan: SessionPlan,
+  competition: CompetitionChoice
+): ColregsQuestion[] {
+  return planQueue(getPool(filter, competition), (q) => q.id, plan, readProgress());
 }
 
 // Practice draws with replacement, so without this the same question can come
@@ -487,6 +495,7 @@ function isCategoryFilter(value: string | undefined): value is CategoryFilter {
 
 export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
   const { prefs } = usePrefs();
+  const { competition } = prefs;
 
   // A hub card names the category it is for, so the drill opens on that
   // category's mode picker. Opened without one, it starts at its own category
@@ -526,7 +535,16 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
   // Bests are kept per category+mode: an 8-question Day Shapes exam and a
   // 36-question All-COLREGS exam are not comparable, so they get their own
   // keys rather than overwriting one shared number.
-  const bestKey = bestScoreKey('colregs', categoryFilter, drillMode);
+  // A competition that leaves questions out is a different exam again; one that
+  // leaves nothing out is the same exam and keeps the same best.
+  const pool = getPool(categoryFilter, competition);
+  const narrowed = pool.length !== getPool(categoryFilter).length;
+  const bestKey = bestScoreKey(
+    'colregs',
+    categoryFilter,
+    drillMode,
+    ...(narrowed ? [competition] : [])
+  );
   const [bestScore, setBestScore] = useState(() => readBestScore(bestKey));
 
   const [timeLeft, setTimeLeft] = useState(EXAM_QUESTION_MS);
@@ -575,11 +593,11 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
       setDeck(next);
       showQuestion(next[0]);
     } else {
-      showQuestion(pickExcluding(getPool(categoryFilter), currentIdRef.current));
+      showQuestion(pickExcluding(getPool(categoryFilter, competition), currentIdRef.current));
     }
 
     if (questionMsRef.current !== null) setTimeLeft(questionMsRef.current);
-  }, [categoryFilter, showQuestion]);
+  }, [categoryFilter, competition, showQuestion]);
 
   // --- Answer selection ---
 
@@ -660,7 +678,7 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
 
   const startDrill = (mode: DrillMode, runPlan: SessionPlan = plan) => {
     clearTimers();
-    const queue = buildQueue(categoryFilter, runPlan);
+    const queue = buildQueue(categoryFilter, runPlan, competition);
     if (queue.length === 0) return;
 
     // Exam mode keeps its own fixed clock; only a practice run takes the
@@ -766,7 +784,6 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
 
   const timerSeconds = Math.ceil(timeLeft / 1000);
   const timerWarning = timerSeconds <= 5;
-  const pool = getPool(categoryFilter);
 
   // --- Announcing the result, and where focus goes (src/lib/answerA11y.tsx) ---
 
@@ -824,7 +841,8 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
         </div>
 
         <div className="ct-cardgrid" style={{ marginTop: 14 }}>
-          {CATEGORY_ORDER.map((cat) => {
+          {/* A category the chosen competition does not test has nothing to draw. */}
+          {CATEGORY_ORDER.filter((cat) => getPool(cat, competition).length > 0).map((cat) => {
             const meta = CATEGORY_META[cat];
             return (
               <button
@@ -847,7 +865,7 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
                     {meta.label}
                   </span>
                   <span className="ct-counter" style={{ whiteSpace: 'nowrap', color: 'var(--ct-heading)' }}>
-                    {getPool(cat).length} Q
+                    {getPool(cat, competition).length} Q
                   </span>
                 </span>
                 <span className="ct-label">

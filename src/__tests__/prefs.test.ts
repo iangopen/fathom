@@ -73,3 +73,25 @@ describe('the drawing descriptions setting', () => {
     expect(readPrefs().showDescriptions).toBe(false);
   });
 });
+
+describe('the Preparing for choice', () => {
+  beforeEach(() => store.clear());
+
+  it('is All topics until one is chosen', () => {
+    expect(DEFAULT_PREFS.competition).toBe('all');
+    expect(readPrefs().competition).toBe('all');
+    store.set(KEY, JSON.stringify({ theme: 'light' }));
+    expect(readPrefs().competition).toBe('all');
+  });
+
+  it('reads back a known choice and nothing else', () => {
+    for (const competition of ['amr', 'rendezvous', 'all']) {
+      store.set(KEY, JSON.stringify({ ...DEFAULT_PREFS, competition }));
+      expect(readPrefs().competition).toBe(competition);
+    }
+    for (const competition of ['AMR', 'constructor', 7, null, { id: 'amr' }]) {
+      store.set(KEY, JSON.stringify({ ...DEFAULT_PREFS, competition }));
+      expect(readPrefs().competition).toBe('all');
+    }
+  });
+});
