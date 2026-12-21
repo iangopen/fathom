@@ -167,6 +167,65 @@ the deck, so the count, the drill and the weak-spot list all follow.
   draws a lone diamond (either end of a long tow), vt-06 draws the tow astern
   (the towing vessel, tow over 200 m). A comment beside vt-06 says so.
 
+## Competitions
+Added 2026-12-21. The crew prepares for two competitions that test the same
+subjects at different depths: AMR (Ancient Mariner Regatta, 2026 Boarding
+Guide) and the Rendezvous (2025 Rendezvous Manual).
+- **The profiles are data in `src/lib/competitions.ts`**: per event the code,
+  name, format line (null when the source gives none; never guess one),
+  references, the syllabus category ids that feed it and `missing` (the part
+  Fathom has nothing for); per competition `maxLevel` and `uncovered`. "All
+  topics" is not a profile but the absence of one, and behaves as Fathom did
+  before.
+
+  | Categories | AMR | Rendezvous |
+  |---|---|---|
+  | hierarchy, lights, types, shapes, sound, buoyage | T-17 | T-13 |
+  | flags | T-18 | T-16 |
+  | compass, relative | S-5 | S-4 |
+  | vhf, distress | T-7 | T-3 |
+  | chart, tides | T-14 | T-4 |
+  | anchors, deck | S-3 | T-11 |
+  | pfd, fire | S-3 | S-6 |
+  | weather | S-3 | not tested |
+
+- **Every question has a required `level`** (`QuestionLevel` in constants.ts):
+  1 a term, definition or recognition the Sea Scout Manual states directly;
+  2 applying a rule to a situation; 3 rule-text detail (exact arcs, ranges,
+  lengths, subparagraph distinctions, Annex material, Inland-only
+  differences). Outside the Rules: 1 name it, 2 choose, do or explain,
+  3 exact regulatory figures, label or annex text, and one-region systems
+  (ICW, Western Rivers, IALA cardinals). 159 / 104 / 57.
+  `questionLevels.test.ts` pins the counts per category. The levels were
+  tagged from the question text, not checked against the Manual.
+- **`poolFor(filter, choice)` in syllabus.ts is the ONE filter.** getPool (so
+  every planQueue queue), questionCount, itemsForCategory, cardMasteryPct and
+  masteryTotals all read it. Never filter by level or competition anywhere
+  else. An untested category's pool is empty; the mixed 'all' run draws on
+  every covered category. AMR takes levels 1-3 (320 questions), the
+  Rendezvous 1-2 (240). `competitions.test.ts` holds pool = missing list = bar
+  on every card under each choice.
+- **Pass the choice.** Those functions default to 'all', so a screen that
+  forgets `usePrefs().prefs.competition` shows All topics figures.
+- The ledger is untouched by a switch. The old category-tally fallback for a
+  bar applies only while the card shows its whole deck, because a tally cannot
+  say which questions it was earned on. Best scores get a competition in their
+  key only where the pool is narrowed. The CSV export is always All topics.
+- `prefs.competition` ('amr' | 'rendezvous' | 'all', default 'all'), read
+  defensively. `CompetitionSwitch` is on the Mastery page; its group is named
+  by label plus pressed button ("Preparing for Rendezvous"). With one chosen,
+  Mastery lists `CategoryTile`s by event and the trail skips the section step.
+- **To add an event:** one entry in `events`, removed from `uncovered`. **To
+  add a competition:** its id in `CompetitionId` and one entry in
+  `COMPETITIONS`; the switch, page and preference follow.
+- **Open, not in Fathom:** AMR T-12 (A) Sailing, T-16 First Aid, T-19
+  Semaphore; Rendezvous T-2 First Aid, T-9 Sailing. Only in part: AMR S-3
+  (other Apprentice and Ordinary requirements), T-7 (practical drill), T-14
+  (chart work); Rendezvous S-6 (Sea Scouting, customs, watch and drill
+  topics), T-11 (motor boating).
+- **Open:** category blurbs and "Covered" lists are the same under every
+  choice, so under the Rendezvous Buoyage still mentions the ICW.
+
 ## Sessions, plans and the ledger
 - `src/lib/progress.ts` is the one ledger. It keeps a per-category tally
   (mastery, drilled total, last drilled) **and** a per-item tally keyed by
@@ -441,9 +500,10 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
   fills) keeps `.ct-cardgrid`'s auto-fill; CategoryDetail has no tile grid.
   On an inset tile the empty bar is `--ct-track-inset` (night #22376e, 1.4:1
   on the inset, gold on it 6.4:1; Day #e3e8f3 as before), because the night
-  track is 1.01:1 on the night inset.
-- Not done yet, in design/ but out of scope for the restyle: the competition
-  switch, the "Quiz ready" / mastery-quiz card states (`--ct-quiz-ready` is
+  track is 1.01:1 on the night inset. An odd tile left over in two columns
+  (AMR's S-3 has 5 tiles, the flags events 1) spans the whole row.
+- Not done yet, in design/ but out of scope for the restyle: the
+  "Quiz ready" / mastery-quiz card states (`--ct-quiz-ready` is
   defined, unused), sounds, the copy changes the brand book's voice section
   implies, and the drill diagrams themselves.
 
@@ -882,7 +942,7 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
   the 6 cross-listed, 6 sections, 18 cards). Recount when the bank changes.
-- Tests: 26 files / 1233 tests (2026-12-21, after the landmarks session). Plain `npm test`, no flags, on
+- Tests: 29 files / 1281 tests (2026-12-21, after the competitions session). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on

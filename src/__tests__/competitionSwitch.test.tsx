@@ -142,7 +142,12 @@ describe('a Rendezvous T-13 run', () => {
       expect(asked.length, prompt).toBeGreaterThan(0);
       expect(asked.map((q) => q.level), prompt).not.toContain(3);
       fireEvent.click(document.querySelector('.ct-option')!);
-      fireEvent.click(screen.getByRole('button', { name: /next question/i }));
+      // By text, not getByRole: a role query computes a name for every element,
+      // which over 50 draws is what takes the time.
+      const next = [...document.querySelectorAll('button')].find((b) =>
+        /next question/i.test(b.textContent ?? '')
+      );
+      fireEvent.click(next!);
     }
   });
 });
