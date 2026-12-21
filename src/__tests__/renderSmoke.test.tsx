@@ -129,6 +129,13 @@ describe('app shell renders', () => {
     expect(html).toContain('decoding="async"');
     expect(html.match(/<line x1="\d+" y1="0" x2="\d+" y2="180"/g) ?? []).toHaveLength(71);
     expect(html.match(/<line x1="0" y1="\d+" x2="360"/g) ?? []).toHaveLength(35);
+    // The grid (and only the grid) is masked clear around the rose, by an
+    // inline SVG mask with a radial fade, not an image.
+    const mask = html.match(/<mask id="(fathom-rose-water-[A-Za-z0-9_-]+)"/);
+    expect(mask).not.toBeNull();
+    expect(html).toContain(`<g mask="url(#${mask![1]})">`);
+    expect(html).toMatch(/<radialGradient id="fathom-rose-fade-[A-Za-z0-9_-]+">/);
+    expect(html).not.toMatch(/<image[^>]*mask=/);
   });
 });
 

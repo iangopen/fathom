@@ -36,7 +36,7 @@ const CSS = `
 /* The chart: map, filter, grid and rose. Fixed behind everything (isolation on
    the root keeps z-index -1 above the page colour), never hit-tested. */
 .ct-chart { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.ct-chart-map { display: block; width: 100%; height: 100%; }
+.ct-chart-map, .ct-chart-grid { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .ct-chart-rose {
   position: absolute; right: 24px; bottom: 24px; width: 146px; height: 146px;
   color: var(--ct-brass); opacity: var(--ct-chart-lines);

@@ -20,6 +20,15 @@ import { THEMES, ThemeName } from '../lib/theme';
 // The map is equirectangular (2400x1200), so map and grid share one 360x180
 // coordinate system - one unit per degree - and every grid line sits on a real
 // meridian or parallel however the window crops the map.
+//
+// The rose gets clear water, as a printed chart leaves space for one: the grid
+// is masked by a radial fade centred on the rose, fully clear out to
+// ROSE_CLEAR_PX and back to full strength at ROSE_FADE_PX (40% further out).
+// The grid therefore sits in its own SVG whose user space is CSS pixels, so the
+// mask can be placed from the bottom-right corner (a nested <svg> at x/y 100%
+// puts its origin there) whatever the window size; inside it, a nested <svg>
+// with the same 360x180 viewBox and slice as the map keeps the lines on their
+// meridians. The map under the rose is not masked.
 
 function channels(hex: string): [number, number, number] {
   const n = parseInt(hex.slice(1), 16);
@@ -33,8 +42,20 @@ function channels(hex: string): [number, number, number] {
 const MERIDIANS = Array.from({ length: 71 }, (_, i) => (i + 1) * 5);
 const PARALLELS = Array.from({ length: 35 }, (_, i) => (i + 1) * 5);
 
+// The rose (.ct-chart-rose): 146px square, 24px from the right and bottom, so
+// its centre is 97px in from each. Its drawing is 260 units across, so one
+// unit is 146 / 260 px: the outer ring (r 80) is 45px and the N / E / S / W
+// letters reach about 73px. The clear zone runs to just outside the letters,
+// so no line crosses any part of the rose.
+const ROSE_CENTRE_PX = 24 + 146 / 2;
+const ROSE_CLEAR_PX = 76;
+const ROSE_FADE_PX = Math.round(ROSE_CLEAR_PX * 1.4);
+
 export const ChartBackground: React.FC<{ theme: ThemeName }> = ({ theme }) => {
-  const filterId = `fathom-duotone-${useId().replace(/[^A-Za-z0-9_-]/g, '')}`;
+  const uid = useId().replace(/[^A-Za-z0-9_-]/g, '');
+  const filterId = `fathom-duotone-${uid}`;
+  const maskId = `fathom-rose-water-${uid}`;
+  const fadeId = `fathom-rose-fade-${uid}`;
   const vars = THEMES[theme];
   const lo = channels(vars['--ct-map-shadow']);
   const hi = channels(vars['--ct-map-light']);
@@ -76,17 +97,46 @@ export const ChartBackground: React.FC<{ theme: ThemeName }> = ({ theme }) => {
           height="180"
           style={{ fill: 'var(--ct-map-filter)', opacity: 'var(--ct-map-filter-strength)' }}
         />
-        <g
-          style={{ stroke: 'var(--ct-brass)', opacity: 'var(--ct-chart-lines)' }}
-          strokeWidth="1"
-          vectorEffect="non-scaling-stroke"
-        >
-          {MERIDIANS.map((x) => (
-            <line key={`m${x}`} x1={x} y1="0" x2={x} y2="180" vectorEffect="non-scaling-stroke" />
-          ))}
-          {PARALLELS.map((y) => (
-            <line key={`p${y}`} x1="0" y1={y} x2="360" y2={y} vectorEffect="non-scaling-stroke" />
-          ))}
+      </svg>
+      <svg className="ct-chart-grid" focusable="false">
+        <defs>
+          <radialGradient id={fadeId}>
+            <stop offset="0" stopColor="#000" />
+            <stop offset={(ROSE_CLEAR_PX / ROSE_FADE_PX).toFixed(4)} stopColor="#000" />
+            <stop offset="1" stopColor="#fff" />
+          </radialGradient>
+          <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+            <rect x="0" y="0" width="100%" height="100%" fill="#fff" />
+            <svg x="100%" y="100%" overflow="visible">
+              <circle
+                cx={-ROSE_CENTRE_PX}
+                cy={-ROSE_CENTRE_PX}
+                r={ROSE_FADE_PX}
+                fill={`url(#${fadeId})`}
+              />
+            </svg>
+          </mask>
+        </defs>
+        <g mask={`url(#${maskId})`}>
+          <svg
+            viewBox="0 0 360 180"
+            preserveAspectRatio="xMidYMid slice"
+            width="100%"
+            height="100%"
+          >
+            <g
+              style={{ stroke: 'var(--ct-brass)', opacity: 'var(--ct-chart-lines)' }}
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+            >
+              {MERIDIANS.map((x) => (
+                <line key={`m${x}`} x1={x} y1="0" x2={x} y2="180" vectorEffect="non-scaling-stroke" />
+              ))}
+              {PARALLELS.map((y) => (
+                <line key={`p${y}`} x1="0" y1={y} x2="360" y2={y} vectorEffect="non-scaling-stroke" />
+              ))}
+            </g>
+          </svg>
         </g>
       </svg>
       <svg className="ct-chart-rose" viewBox="-130 -130 260 260" focusable="false">
