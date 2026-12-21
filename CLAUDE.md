@@ -50,9 +50,17 @@ https://iangopen.github.io/fathom/
 - App.tsx is the shell. It wraps everything in PrefsProvider and ChartFrame, so
   the masthead, the ruled ground and the theme are continuous across every
   screen. A `Route` picks between the Hub, a section, a category, one drill,
-  About and Settings.
-- The **Hub is a welcome screen**, not the whole index: intro, stats, the two
-  drill shortcuts, then **one card per SECTION**. `src/lib/syllabus.ts`
+  About, Photo credits and Settings.
+- The **Hub is a welcome screen**, not the whole index, in **two panels, so
+  every heading sits in the panel with what it heads** (2026-12-21). Panel
+  one, the intro: the welcome text and the Mastery / Drilled figures on the
+  left, the two drill shortcuts on the right (`.ct-hub-intro`; stacked under
+  the text below 720px). Panel two, the syllabus: "The syllabus · N sections"
+  and **one tile per SECTION**, drawn as insets on the panel (`.ct-card
+  .ct-card-inset`, surface-inset, no shadow). **There is no streak figure:
+  Fathom has no streaks by design.** `streakDays` is deleted from progress.ts
+  (no test covered it); the ledger still stores `days`, unchanged, so the
+  stored shape and its migrations stay as they are, though nothing reads it. `src/lib/syllabus.ts`
   describes every category under one of six sections — Navigation, Rules of
   the road, Signals and communication, Aids to navigation, Seamanship,
   Weather and tides — and `sections()` is what the hub and About both read,
@@ -71,7 +79,8 @@ https://iangopen.github.io/fathom/
 - **The trail** is the navigation signpost: ChartFrame draws a breadcrumb
   under the masthead rule from a `trail: TrailStep[]` App computes per route.
   It goes four deep - Chart table / Section / Category / Drill - and every
-  step but the last is clickable. The hub is always the first step: the
+  step but the last is clickable. The credits screen is Chart table / About /
+  Photo credits, its About step going back to About. The hub is always the first step: the
   current location on the hub itself, a labelled "Chart table" button
   everywhere else. It replaces the implicit
   "click the wordmark" convention (the wordmark still works), so CategoryDetail
@@ -265,6 +274,7 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
   | `--ct-button` / `--ct-on-button` (new) | button | gold / navy | gold / navy |
   | `--ct-focus` (new) | focus | gold | navy |
   | `--ct-track` / `--ct-progress` (new) | track / progress | #0c1d4a / gold | #e3e8f3 / #b07a00 |
+  | `--ct-track-inset` (new) | track-inset | #22376e | #e3e8f3 |
   | `--ct-quiz-ready` (new, unused yet) | quiz-ready | #8fb4ff | #2f5bd3 |
   | `--ct-map-shadow` / `-light` / `-filter` (new) | map tokens | | |
   | `--ct-wordmark` (new) | the wordmark's word fill | #f5f7fc | #152f70 |
@@ -326,13 +336,25 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
      a 10-degree cell is about 50px and read as graph paper, and doubling the
      lines at 0.75 hid the continents, so the opacity came down with it
      (tokens.json and tokens.css say 0.4 too).
+  5. **Clear water round the rose** (2026-12-21): the grid, and only the
+     grid, is masked by an inline SVG `<mask>` with a radial gradient centred
+     on the rose (97px in from the right and bottom), fully clear to 76px
+     (just outside the N / E / S / W letters, which reach about 73px; the
+     outer ring itself is 45px) and back to full strength at 106px (40%
+     further). The grid therefore sits in its own pixel-space SVG
+     (`.ct-chart-grid`), so the mask is placed from the bottom-right corner
+     by a nested `<svg x="100%" y="100%">`; inside it a nested SVG with the
+     map's 360x180 viewBox and `slice` keeps the lines on their meridians.
+     The map under the rose is not masked; the rose's size, place, opacity
+     and aria-hidden are unchanged. renderSmoke pins the mask.
   Map and grid share one 360x180 viewBox with `slice`, so grid lines sit on
   real meridians however the window crops. **No CSS background-image and no
   `data:` URI anywhere** (the CSP's img-src is `'self'`); the soundings row and
   the ruled CSS gradient are gone.
 - **Surfaces.** Text sits on a surface, never straight on the map: a screen's
   header and prose are in a `.ct-panel` (surface, radius-card 11px,
-  shadow-card), card grids sit on the chart. The only things on the map itself
+  shadow-card); a section's tile grid sits on the chart, the hub's sits in
+  its syllabus panel as insets. The only things on the map itself
   are the masthead and the trail, which use ink rather than muted for that
   reason. `.ct-card` is a tile: surface, radius 11, shadow-card, a transparent
   2px border that turns `--ct-selected` on hover. Figure boxes inside a card
@@ -379,8 +401,24 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
     3.7:1) for F-03 without touching the diagram files. Delete it in the
     diagrams' own session.
 - The sheet is responsive: 760px, stepping to 960 / 1180 / 1280 at 1024 /
-  1440 / 1800. Card grids (`.ct-cardgrid`) gain columns with it; prose caps
-  itself at `.ct-measure`, and the quiz and rose bodies cap at 1000px.
+  1440 / 1800. Prose caps itself at `.ct-measure`, and the quiz and rose
+  bodies cap at 1000px.
+- **The tile-grid rule (2026-12-21): a tile grid's column count divides its
+  tile count, so no row has a hole, and it is never four.**
+  `tileGridClass(count)` (ChartFrame) allows three columns only when the
+  count divides by 3 and two when it divides by 2 (or by neither); a
+  container query on `.ct-tilegrid-host` applies two from 530px and three
+  from 800px of container width, which keeps every tile at least 260px. The
+  hub (6) is 3 / 2 / 1; a section screen (2 or 4) is 2 / 1. Measured on
+  `npm run preview`: hub 3 columns at 1024-1920 (tiles 300-407px), 2 at
+  768 and 900, 1 at 375 and 560; Rules of the road 2 columns at 1280 (it
+  was 3 with two empty slots). Old hub: 4 columns from 1440. The bar is the
+  tile's last child with `margin-top: auto`, so bars line up across a row.
+  The colregs drill's own topic menu (17 cards, which no column count
+  fills) keeps `.ct-cardgrid`'s auto-fill; CategoryDetail has no tile grid.
+  On an inset tile the empty bar is `--ct-track-inset` (night #22376e, 1.4:1
+  on the inset, gold on it 6.4:1; Day #e3e8f3 as before), because the night
+  track is 1.01:1 on the night inset.
 - Not done yet, in design/ but out of scope for the restyle: the competition
   switch, the "Quiz ready" / mastery-quiz card states (`--ct-quiz-ready` is
   defined, unused), sounds, the copy changes the brand book's voice section
@@ -693,8 +731,14 @@ credited anyway, so the rule is simply "every photo".
   buoys, distress and PFDs are photos for some names and drawings for others).
   Styled by `.ct-credit` in ChartFrame with fixed colours, because the panel is
   navy in both themes.
-- **About → Photo credits** (`#credits`): every photo with subject, file title
-  linked to its Commons page, author and licence linked to its deed.
+- **The Photo credits screen** (`{ screen: 'credits' }`, `CreditsScreen.tsx`,
+  trail Chart table / About / Photo credits): every photo with subject, file
+  title linked to its Commons page, author and licence linked to its deed. It
+  was the last section of About (the `#credits` anchor, now gone) and made that
+  page 3,445px tall at 1280 (now 1,946). About keeps a "Photo credits" heading
+  with one short paragraph and a "See the full photo credits" link
+  (`.ct-inline-link`, a button, since routes are state); the credits screen
+  moves focus to its `h1` on arrival. The line under each photo is unchanged.
 
 **The no-leak rule for credit text.** Before a question is answered, the
 credit line shows `Photo <author> · <licence>` and nothing else. Never the file
@@ -801,7 +845,7 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
   the 6 cross-listed, 6 sections, 18 cards). Recount when the bank changes.
-- Tests: 24 files / 1219 tests (2026-12-20, after the design-system restyle). Plain `npm test`, no flags, on
+- Tests: 24 files / 1223 tests (2026-12-21, after the hub, rose and credits session). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on

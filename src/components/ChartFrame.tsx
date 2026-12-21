@@ -263,7 +263,7 @@ a.ct-icon { text-decoration: none; }
   font-size: 14.5px; line-height: 1.55; color: #f5f7fc; text-align: left;
 }
 
-/* The credits list on the About screen, on the theme's own surface. Commons
+/* The credits list on the Photo credits screen, on the theme's own surface. Commons
    titles wrap anywhere rather than push the page sideways at phone width. */
 .ct-creditlist {
   margin: 12px 0 0; padding: 0; list-style: none;
@@ -278,6 +278,14 @@ a.ct-icon { text-decoration: none; }
   text-decoration-color: var(--ct-brass); text-underline-offset: 2px;
 }
 .ct-creditlist a:hover { text-decoration-color: currentColor; }
+/* A link inside a paragraph that changes the route (it is a button, because
+   routes are state, not URLs): reads as a link, in the text's own colour. */
+.ct-inline-link {
+  background: none; border: none; padding: 0; font: inherit; color: inherit; cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--ct-brass);
+  text-decoration-thickness: 2px; text-underline-offset: 3px;
+}
+.ct-inline-link:hover { text-decoration-color: currentColor; }
 
 /* Answer options (design/components/AnswerOption) --------------------- */
 /* Two columns only when every option fits on one line. ScenarioCard adds
@@ -355,7 +363,7 @@ a.ct-icon { text-decoration: none; }
    which is the case the headings need it for. */
 .ct-option:focus-visible, .ct-solid:focus-visible, .ct-ghost:focus-visible,
 .ct-link:focus-visible, .ct-icon:focus-visible, .ct-toggle:focus-visible,
-.ct-card:focus-visible, .ct-crumb:focus-visible, .ct-creditlist a:focus-visible,
+.ct-card:focus-visible, .ct-crumb:focus-visible, .ct-creditlist a:focus-visible, .ct-inline-link:focus-visible,
 .ct-root header button:focus-visible, .ct-root [tabindex='-1']:focus-visible {
   outline: 3px solid var(--ct-focus); outline-offset: 2px;
 }

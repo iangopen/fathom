@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChartFrame, TrailStep } from './components/ChartFrame';
 import { AboutScreen } from './components/AboutScreen';
+import { CreditsScreen } from './components/CreditsScreen';
 import { CategoryDetail } from './components/CategoryDetail';
 import { Hub } from './components/Hub';
 import { SectionScreen } from './components/SectionScreen';
@@ -20,6 +21,8 @@ import { SaveNotice } from './components/SaveNotice';
 type Route =
   | { screen: 'hub' }
   | { screen: 'about' }
+  // Every photo's full credit, reached from About: Chart table / About / Photo credits.
+  | { screen: 'credits' }
   | { screen: 'settings' }
   // The hub lists sections; a section lists its categories. That middle step
   // is what keeps the landing screen a welcome rather than a full index.
@@ -229,7 +232,13 @@ function Shell() {
   } else if (route.screen === 'about') {
     trail = [{ label: 'About' }];
     current = 'about';
-    body = <AboutScreen />;
+    body = <AboutScreen onOpenCredits={() => setRoute({ screen: 'credits' })} />;
+  } else if (route.screen === 'credits') {
+    trail = [
+      { label: 'About', onClick: () => setRoute({ screen: 'about' }) },
+      { label: 'Photo credits' },
+    ];
+    body = <CreditsScreen />;
   } else if (route.screen === 'section') {
     const section = sectionByName(route.section);
     if (section) trail = [{ label: section.name }];

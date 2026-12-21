@@ -1,6 +1,5 @@
 import React from 'react';
 import { sections } from '../lib/syllabus';
-import { IMAGE_CREDITS } from '../lib/imageCredits';
 
 // Where this came from, what Sea Scouting is, what is in it, and where the
 // content came from. The coverage list is read from the syllabus rather than
@@ -18,7 +17,13 @@ const prose: React.CSSProperties = {
   color: 'var(--ct-ink)',
 };
 
-export const AboutScreen: React.FC = () => {
+interface AboutScreenProps {
+  // The photo credits are their own screen (Chart table / About / Photo
+  // credits); this opens it.
+  onOpenCredits: () => void;
+}
+
+export const AboutScreen: React.FC<AboutScreenProps> = ({ onOpenCredits }) => {
   const all = sections();
 
   return (
@@ -102,30 +107,17 @@ export const AboutScreen: React.FC = () => {
         in the top bar is the place for it.
       </p>
 
-      <h2 className="ct-section-title" style={heading} id="credits">
+      <h2 className="ct-section-title" style={heading}>
         Photo credits
       </h2>
       <p className="ct-measure" style={prose}>
-        The photographs come from Wikimedia Commons and are used under the
-        licence each one names. They were cropped and resized; nothing else was
-        changed. Under a question the credit names only the photographer and the
-        licence, because a file title usually names what it shows.
+        The photographs come from Wikimedia Commons, each under the licence it
+        names, and every one is credited under the photo itself.{' '}
+        <button type="button" className="ct-inline-link" onClick={onOpenCredits}>
+          See the full photo credits
+        </button>
+        .
       </p>
-      <ul className="ct-measure ct-creditlist">
-        {Object.entries(IMAGE_CREDITS).map(([key, c]) => (
-          <li key={key}>
-            <span style={{ fontWeight: 600 }}>{c.subject}</span>
-            <br />
-            <a href={c.source} target="_blank" rel="noopener noreferrer">
-              {c.title}
-            </a>{' '}
-            by {c.author},{' '}
-            <a href={c.licenseUrl} target="_blank" rel="noopener noreferrer">
-              {c.license}
-            </a>
-          </li>
-        ))}
-      </ul>
 
       <div className="ct-rule" style={{ margin: '34px 0 16px' }} />
 

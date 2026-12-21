@@ -3,7 +3,9 @@ import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import App from '../App';
 import { Hub } from '../components/Hub';
-import { ChartFrame } from '../components/ChartFrame';
+import { ChartFrame, tileGridClass } from '../components/ChartFrame';
+import { CreditsScreen } from '../components/CreditsScreen';
+import { IMAGE_CREDITS } from '../lib/imageCredits';
 import { SECTION_ORDER } from '../lib/syllabus';
 import { readProgress } from '../lib/progress';
 import { CategoryDetail } from '../components/CategoryDetail';
@@ -185,13 +187,60 @@ describe('a section screen lists that section and only that section', () => {
 
 describe('the about screen', () => {
   it('lists the syllabus sections rather than a written-out copy of them', () => {
-    const html = renderToStaticMarkup(<AboutScreen />);
+    const html = renderToStaticMarkup(<AboutScreen onOpenCredits={() => undefined} />);
     expect(html).toContain('About Fathom');
     expect(html).toContain(`${sections().length} sections`);
     for (const section of SECTION_ORDER) {
       expect(html).toContain(section);
     }
     expect(html).toContain('33 CFR');
+  });
+});
+
+describe('the photo credits have their own screen', () => {
+  it('About links to it and no longer carries the list', () => {
+    const html = renderToStaticMarkup(<AboutScreen onOpenCredits={() => undefined} />);
+    expect(html).toContain('See the full photo credits');
+    expect(html).not.toContain('ct-creditlist');
+    expect(html).not.toContain('id="credits"');
+  });
+
+  it('lists every photo, with its title and licence, under a focusable heading', () => {
+    const html = renderToStaticMarkup(<CreditsScreen />);
+    expect(html).toMatch(/<h1 class="ct-title" tabindex="-1">Photo credits<\/h1>/);
+    expect(html.match(/<li>/g) ?? []).toHaveLength(Object.keys(IMAGE_CREDITS).length);
+    for (const c of Object.values(IMAGE_CREDITS)) {
+      expect(html).toContain(c.licenseUrl);
+    }
+  });
+});
+
+describe('the hub', () => {
+  it('has no streak figure, and puts the syllabus heading in the panel with its tiles', () => {
+    const html = renderToStaticMarkup(
+      <Hub progress={readProgress()} onOpenSection={() => undefined} onOpenDrill={() => undefined} />
+    );
+    expect(html).not.toMatch(/streak/i);
+    const panels = html.split('<section class="ct-panel');
+    expect(panels).toHaveLength(3);
+    expect(panels[1]).not.toContain('The syllabus');
+    expect(panels[1]).toContain('All rules of the road');
+    expect(panels[2]).toContain('The syllabus');
+    expect(panels[2].match(/class="ct-card ct-card-inset"/g) ?? []).toHaveLength(sections().length);
+  });
+
+  it('only allows column counts that fill every row, never four', () => {
+    expect(tileGridClass(6)).toBe('ct-tilegrid ct-tiles-3 ct-tiles-2');
+    expect(tileGridClass(4)).toBe('ct-tilegrid ct-tiles-2');
+    expect(tileGridClass(2)).toBe('ct-tilegrid ct-tiles-2');
+    expect(tileGridClass(3)).toBe('ct-tilegrid ct-tiles-3');
+    expect(tileGridClass(9)).toBe('ct-tilegrid ct-tiles-3');
+    for (let n = 1; n <= 24; n++) {
+      const cls = tileGridClass(n);
+      if (cls.includes('ct-tiles-3')) expect(n % 3).toBe(0);
+      if (cls.includes('ct-tiles-2') && n % 2 !== 0) expect(n % 3).not.toBe(0);
+      expect(cls).not.toContain('4');
+    }
   });
 });
 
