@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Info, MessageSquare, Settings } from 'lucide-react';
+import { ArrowLeft, Gauge, Info, MessageSquare, Settings } from 'lucide-react';
 import { STATIC_VARS, THEMES, ThemeName } from '../lib/theme';
 import { ChartBackground } from './ChartBackground';
 import { Wordmark } from './Wordmark';
@@ -108,7 +108,7 @@ const CSS = `
 .ct-ghost:hover { border-color: var(--ct-selected); }
 
 /* The top-bar controls: a real bordered button with an icon and its word.
-   Below 560px the words drop and the icons carry it. They sit on the map and
+   Below 640px the words drop (four labelled buttons need about 600px) and the icons carry it. They sit on the map and
    are filled in Islander navy with white text and icons in both themes
    (--ct-masthead-button). Hover and the current page turn the outline gold:
    the theme's selected colour is navy by day and would vanish into the fill. */
@@ -125,7 +125,7 @@ const CSS = `
 .ct-icon[data-disabled='true'] { cursor: default; color: var(--ct-on-masthead-button-muted); }
 .ct-icon[data-disabled='true']:hover { border-color: var(--ct-line); }
 a.ct-icon { text-decoration: none; }
-@media (max-width: 559px) {
+@media (max-width: 639px) {
   .ct-icon { padding: 0 9px; }
   .ct-icon > span { display: none; }
 }
@@ -198,7 +198,7 @@ a.ct-icon { text-decoration: none; }
 .ct-card.ct-card-inset { background: var(--ct-inset); box-shadow: none; }
 .ct-card-inset .ct-bar { background: var(--ct-track-inset); }
 
-/* The hub's intro panel: text and figures left, the two shortcuts right,
+/* The Mastery page's intro panel: text and figures left, the shortcut right,
    stacked under the text below 720px. */
 .ct-hub-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
 .ct-hub-actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -445,13 +445,14 @@ export interface TrailStep {
 
 interface ChartFrameProps {
   theme: ThemeName;
-  onGoHub: () => void;
+  onGoHome: () => void;
   onGoSettings: () => void;
   onGoAbout?: () => void;
+  onGoMastery?: () => void;
   // Which top-bar destination is the screen currently showing, so that button
   // marks itself rather than the trail being the only clue.
-  current?: 'about' | 'settings';
-  // Everything below the hub. Empty means the hub itself, which shows as the
+  current?: 'mastery' | 'about' | 'settings';
+  // Everything below the welcome page. Empty means that page itself, shown as the
   // current location rather than as a button back to where you already are.
   trail?: TrailStep[];
   children: React.ReactNode;
@@ -459,9 +460,10 @@ interface ChartFrameProps {
 
 export const ChartFrame: React.FC<ChartFrameProps> = ({
   theme,
-  onGoHub,
+  onGoHome,
   onGoSettings,
   onGoAbout,
+  onGoMastery,
   current,
   trail = [],
   children,
@@ -470,10 +472,10 @@ export const ChartFrame: React.FC<ChartFrameProps> = ({
   // what lets the stylesheet above stay theme-agnostic.
   const vars = { ...THEMES[theme], ...STATIC_VARS } as React.CSSProperties;
 
-  // The hub is always the first step. On the hub itself it is the current
+  // The welcome page is always the first step. There it is the current
   // location; anywhere else it is the named way back.
   const steps: TrailStep[] = [
-    { label: 'Chart table', onClick: trail.length > 0 ? onGoHub : undefined },
+    { label: 'Fathom', onClick: trail.length > 0 ? onGoHome : undefined },
     ...trail,
   ];
 
@@ -497,8 +499,8 @@ export const ChartFrame: React.FC<ChartFrameProps> = ({
                 and "click Fathom" works for voice control (audit F-11). The
                 title is the description, not the name. */}
             <button
-              onClick={onGoHub}
-              title="Back to the chart table"
+              onClick={onGoHome}
+              title="Go to the welcome page"
               style={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -519,6 +521,19 @@ export const ChartFrame: React.FC<ChartFrameProps> = ({
             </button>
 
             <div className="ct-topbar">
+              {onGoMastery && (
+                <button
+                  className="ct-icon"
+                  onClick={onGoMastery}
+                  title="Mastery"
+                  aria-label="Mastery"
+                  aria-current={current === 'mastery' ? 'page' : undefined}
+                >
+                  <Gauge size={15} strokeWidth={1.7} aria-hidden="true" />
+                  <span>Mastery</span>
+                </button>
+              )}
+
               {onGoAbout && (
                 <button
                   className="ct-icon"

@@ -7,18 +7,17 @@ import { tileGridClass } from './ChartFrame';
 interface HubProps {
   progress: Progress;
   // A section card opens that section's category list, which is where an
-  // individual category - and the run set up on it - is reached. The two
-  // shortcuts at the top skip both and go straight into a drill's own menu.
+  // individual category - and the run set up on it - is reached. The shortcut
+  // at the top skips both and goes straight into the drill's own menu.
   onOpenSection: (section: string) => void;
   onOpenDrill: (drillId: string, focus: string) => void;
 }
 
-// The hub is a welcome screen, not the whole syllabus laid out at once. It
-// used to render every category in every section on one page, which meant the
-// first thing a new arrival saw was a wall of a dozen cards. Now it introduces
-// the app, shows where you stand, and offers the syllabus one section at a
-// time - the section list read from syllabus.ts, so it is however many
-// sections there are rather than a number written here.
+// The Mastery page. It was the site's first screen until the welcome page
+// (WelcomeScreen) took that over. It shows where you stand and offers the
+// syllabus one section at a time rather than a wall of every category - the
+// section list read from syllabus.ts, so it is however many sections there
+// are rather than a number written here.
 
 // Mastery across a whole section: pooled answers, not a mean of percentages,
 // so a category with four answers cannot outweigh one with two hundred.
@@ -51,11 +50,13 @@ export const Hub: React.FC<HubProps> = ({ progress, onOpenSection, onOpenDrill }
 
   return (
     <>
-      {/* Panel one, the intro: the welcome and where you stand on the left,
-          the two shortcuts on the right (under the text below 720px). */}
+      {/* Panel one, the intro: the title and where you stand on the left, the
+          shortcut on the right (under the text below 720px). The compass games
+          are on the welcome page, so they have no shortcut here. */}
       <section className="ct-panel ct-hub-intro" style={{ marginTop: 28 }}>
         <div>
-          <p className="ct-measure ct-body" style={{ margin: 0, fontSize: 17, lineHeight: 1.6 }}>
+          <h1 className="ct-title">Mastery</h1>
+          <p className="ct-measure ct-body" style={{ margin: '12px 0 0', fontSize: 17, lineHeight: 1.6 }}>
             Drill the Rules of the Road until they answer before you do. Bearings, lights,
             shapes, signals and seamanship — cited to the rule, every time.
           </p>
@@ -78,9 +79,6 @@ export const Hub: React.FC<HubProps> = ({ progress, onOpenSection, onOpenDrill }
               is its existing mixed exam rather than a second engine. */}
           <button className="ct-solid" onClick={() => onOpenDrill('colregs', 'all')}>
             All rules of the road
-          </button>
-          <button className="ct-ghost" onClick={() => onOpenDrill('compass', 'compass')}>
-            Compass rose
           </button>
         </div>
       </section>

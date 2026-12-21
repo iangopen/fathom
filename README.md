@@ -13,7 +13,8 @@ Live at https://iangopen.github.io/fathom/
 
 ## What's in it
 
-The home screen lists six sections, and each section opens its own cards.
+The welcome page has the two compass games. The Mastery page lists six
+sections, and each section opens its own cards.
 Every card is drilled by one of two drills.
 
 The compass drill covers the 32-point rose and the relative bearing scale.

@@ -49,12 +49,30 @@ https://iangopen.github.io/fathom/
 ## Architecture
 - App.tsx is the shell. It wraps everything in PrefsProvider and ChartFrame, so
   the masthead, the ruled ground and the theme are continuous across every
-  screen. A `Route` picks between the Hub, a section, a category, one drill,
-  About, Photo credits and Settings.
-- The **Hub is a welcome screen**, not the whole index, in **two panels, so
+  screen. A `Route` picks between the welcome page, Mastery, a section, a
+  category, one drill, About, Photo credits and Settings.
+- **The welcome page is the first screen** (`{ screen: 'home' }`, the default
+  on load; `WelcomeScreen.tsx`, 2026-12-21): a "Welcome to Fathom" panel, a
+  **Games** panel with one inset tile per game, and a small panel with the
+  overall mastery figure and an "Open Mastery" button.
+  - **The games are the `GAMES` array in `src/lib/games.ts`**, today Compass
+    bearings and Relative bearings. **To add a game, add one entry**: `id`,
+    `title`, `description`, `drillId` (an id in src/drills/index.ts) and
+    `focus` (what that drill opens on). The tile, the column count and the
+    trail follow. `fromSyllabus(id)` takes the title and description from the
+    syllabus card, so they are written once; a game with no card writes its
+    own. A tile opens the drill's own menu, unplanned, and sets the drill
+    route's `game` (its title), which is what makes the trail
+    "Fathom / Compass bearings". `welcome.test.tsx` walks all of it.
+- **The Mastery page is what used to be the hub** (`{ screen: 'mastery' }`,
+  still the `Hub` component; "hub" elsewhere in this file means this page). It
+  is not the whole index, and has **two panels, so
   every heading sits in the panel with what it heads** (2026-12-21). Panel
-  one, the intro: the welcome text and the Mastery / Drilled figures on the
-  left, the two drill shortcuts on the right (`.ct-hub-intro`; stacked under
+  one, the intro: the "Mastery" title, the intro text and the Mastery /
+  Drilled figures on the left, the "All rules of the road" shortcut on the
+  right (the compass shortcut went when the games moved to the welcome page;
+  the Navigation section stays, because that is where the bearings' mastery
+  is tracked) (`.ct-hub-intro`; stacked under
   the text below 720px). Panel two, the syllabus: "The syllabus · N sections"
   and **one tile per SECTION**, drawn as insets on the panel (`.ct-card
   .ct-card-inset`, surface-inset, no shadow). **There is no streak figure:
@@ -74,19 +92,22 @@ https://iangopen.github.io/fathom/
   started.
   It hands the drill a `focus` (which category) and a `start` (which of the
   drill's own modes, and a `SessionPlan`), and the drill goes straight into
-  that run. The two shortcut buttons at the top of the hub skip both the
-  section and the category screen and open a drill's own menu, unplanned.
+  that run. The "All rules of the road" shortcut on Mastery skips both the
+  section and the category screen and opens the drill's own menu, unplanned.
 - **The trail** is the navigation signpost: ChartFrame draws a breadcrumb
   under the masthead rule from a `trail: TrailStep[]` App computes per route.
-  It goes four deep - Chart table / Section / Category / Drill - and every
-  step but the last is clickable. The credits screen is Chart table / About /
-  Photo credits, its About step going back to About. The hub is always the first step: the
-  current location on the hub itself, a labelled "Chart table" button
-  everywhere else. It replaces the implicit
+  It goes five deep - Fathom / Mastery / Section / Category / Drill - and
+  every step but the last is clickable. A game opened from the welcome page is
+  Fathom / <game>; the credits screen is Fathom / About / Photo credits, its
+  About step going back to About. The first step is always "Fathom", the
+  welcome page: the current location there, a labelled button everywhere else
+  (ChartFrame's `onGoHome`, which the wordmark uses too). It replaces the implicit
   "click the wordmark" convention (the wordmark still works), so CategoryDetail
   and SettingsScreen take `onBack` as optional and the shell no longer passes
   one; only the retired chart table drill, which has no trail, still does.
-- The masthead carries a three-button group: About, Settings, Feedback. The
+- The masthead carries a four-button group: Mastery, About, Settings,
+  Feedback. Below 640px the words drop and the icons carry it (it was 560px
+  with three buttons; four labelled ones need about 600px). The
   feedback link is `FEEDBACK_FORM_URL` in `src/lib/links.ts` and nowhere else;
   while it still contains the PLACEHOLDER sentinel, `feedbackReady()` is false
   and the button renders as unavailable rather than as a dead link. Swapping in
@@ -96,7 +117,7 @@ https://iangopen.github.io/fathom/
   helm is the first-run default, and `readPrefs` only overrides it for a theme
   that was stored explicitly. `src/__tests__/prefs.test.ts` pins that.
 - Drills write to the shared progress ledger as they go; App re-reads it on the
-  way back to the hub, which is what fills the mastery bars.
+  way back to the welcome page or Mastery, which is what fills the mastery bars.
 - Adding a drill = new folder + register in src/drills/index.ts + point a
   syllabus category at it in drillTargetFor().
 
@@ -522,8 +543,9 @@ label x2, diagram caption x2, compass label x2, the Day Settings chip), 0
 after. Text over the map is reported by axe as incomplete, not passed; it is
 kept off the map by design (see "Surfaces"). **F-11 resolved:** the
 `label-content-name-mismatch` violation on the masthead button, present on
-every run before, is gone. **F-04 still open:** `landmark-one-main`, `region`
-and `page-has-heading-one` are unchanged.
+every run before, is gone. **F-04 still open:** `landmark-one-main` and
+`region` are unchanged; `page-has-heading-one` is gone from the welcome and
+Mastery pages, which have an `h1` (2026-12-21), but not from the question view.
 
 Still open - the last open accessibility item:
 - **A real screen-reader pass by hand** (NVDA or VoiceOver) has not been
@@ -732,7 +754,7 @@ credited anyway, so the rule is simply "every photo".
   Styled by `.ct-credit` in ChartFrame with fixed colours, because the panel is
   navy in both themes.
 - **The Photo credits screen** (`{ screen: 'credits' }`, `CreditsScreen.tsx`,
-  trail Chart table / About / Photo credits): every photo with subject, file
+  trail Fathom / About / Photo credits): every photo with subject, file
   title linked to its Commons page, author and licence linked to its deed. It
   was the last section of About (the `#credits` anchor, now gone) and made that
   page 3,445px tall at 1280 (now 1,946). About keeps a "Photo credits" heading
@@ -845,7 +867,7 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
   the 6 cross-listed, 6 sections, 18 cards). Recount when the bank changes.
-- Tests: 24 files / 1223 tests (2026-12-21, after the hub, rose and credits session). Plain `npm test`, no flags, on
+- Tests: 25 files / 1228 tests (2026-12-21, after the welcome page session). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on

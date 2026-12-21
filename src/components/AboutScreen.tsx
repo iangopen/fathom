@@ -18,7 +18,7 @@ const prose: React.CSSProperties = {
 };
 
 interface AboutScreenProps {
-  // The photo credits are their own screen (Chart table / About / Photo
+  // The photo credits are their own screen (Fathom / About / Photo
   // credits); this opens it.
   onOpenCredits: () => void;
 }

@@ -49,8 +49,9 @@ describe('two tabs', () => {
     expect(p.cats.shapes.answered).toBe(1);
   });
 
-  it("the hub picks up the other tab's answers from the storage event", () => {
+  it("the Mastery page picks up the other tab's answers from the storage event", () => {
     render(<App />);
+    act(() => screen.getByRole('button', { name: 'Mastery' }).click());
     expect(drilled()).toBe('0');
     act(() => tabBRecords('lights', 'nl-02', true));
     expect(drilled()).toBe('1');

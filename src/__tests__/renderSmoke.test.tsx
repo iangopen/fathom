@@ -5,6 +5,7 @@ import App from '../App';
 import { Hub } from '../components/Hub';
 import { ChartFrame, tileGridClass } from '../components/ChartFrame';
 import { CreditsScreen } from '../components/CreditsScreen';
+import { GAMES } from '../lib/games';
 import { IMAGE_CREDITS } from '../lib/imageCredits';
 import { SECTION_ORDER } from '../lib/syllabus';
 import { readProgress } from '../lib/progress';
@@ -23,22 +24,28 @@ import { fitsTwoColumns, TWO_COLUMN_MAX_CHARS } from '../drills/colregs/componen
 // only shows up in the browser.
 
 describe('app shell renders', () => {
-  it('mounts the chart frame and the hub', () => {
+  it('mounts the chart frame and the welcome page', () => {
     const html = renderToStaticMarkup(<App />);
     expect(html).toContain('ct-root');
     // The wordmark is an SVG now; its accessible name is its <title>.
     expect(html).toContain('<title');
     expect(html).toMatch(/<title[^>]*>Fathom<\/title>/);
-    for (const section of SECTION_ORDER) {
-      expect(html).toContain(section);
+    // The first screen is the welcome page: every game, not the syllabus. The
+    // sections are held to the Mastery page by the next test and by
+    // welcome.test.tsx, which reaches it from here.
+    expect(html).toContain('Welcome to Fathom');
+    for (const game of GAMES) {
+      expect(html).toContain(game.title);
+      expect(html).toContain(game.description);
     }
+    expect(html).not.toContain('The syllabus');
   });
 
   it('draws a card for every syllabus SECTION, not every category', () => {
     const html = renderToStaticMarkup(
       <ChartFrame
         theme="dark"
-        onGoHub={() => undefined}
+        onGoHome={() => undefined}
         onGoSettings={() => undefined}
       >
         <Hub
@@ -72,7 +79,7 @@ describe('app shell renders', () => {
   // theme, and no retired face may come back with it.
   it('pins the SVG wordmark in the masthead, named by its visible word', () => {
     const html = renderToStaticMarkup(
-      <ChartFrame theme="dark" onGoHub={() => undefined} onGoSettings={() => undefined}>
+      <ChartFrame theme="dark" onGoHome={() => undefined} onGoSettings={() => undefined}>
         <div />
       </ChartFrame>
     );
@@ -101,10 +108,10 @@ describe('app shell renders', () => {
   it('gives each wordmark its own mask id, so two on a page cannot clash', () => {
     const html = renderToStaticMarkup(
       <>
-        <ChartFrame theme="dark" onGoHub={() => undefined} onGoSettings={() => undefined}>
+        <ChartFrame theme="dark" onGoHome={() => undefined} onGoSettings={() => undefined}>
           <div />
         </ChartFrame>
-        <ChartFrame theme="light" onGoHub={() => undefined} onGoSettings={() => undefined}>
+        <ChartFrame theme="light" onGoHome={() => undefined} onGoSettings={() => undefined}>
           <div />
         </ChartFrame>
       </>
@@ -117,7 +124,7 @@ describe('app shell renders', () => {
 
   it('draws the chart background behind everything, with no data: URI', () => {
     const html = renderToStaticMarkup(
-      <ChartFrame theme="light" onGoHub={() => undefined} onGoSettings={() => undefined}>
+      <ChartFrame theme="light" onGoHome={() => undefined} onGoSettings={() => undefined}>
         <div />
       </ChartFrame>
     );
@@ -247,12 +254,12 @@ describe('the hub', () => {
 describe('the frame says where you are', () => {
   it('names the hub as the current location, with no way back to itself', () => {
     const html = renderToStaticMarkup(
-      <ChartFrame theme="dark" onGoHub={() => undefined} onGoSettings={() => undefined}>
+      <ChartFrame theme="dark" onGoHome={() => undefined} onGoSettings={() => undefined}>
         <div />
       </ChartFrame>
     );
     expect(html).toContain('ct-crumb-here');
-    expect(html).toContain('Chart table');
+    expect(html).toContain('Fathom</span>');
     expect(html).not.toContain('ct-crumb"');
   });
 
@@ -260,7 +267,7 @@ describe('the frame says where you are', () => {
     const html = renderToStaticMarkup(
       <ChartFrame
         theme="dark"
-        onGoHub={() => undefined}
+        onGoHome={() => undefined}
         onGoSettings={() => undefined}
         trail={[
           { label: 'Rules of the road', onClick: () => undefined },
@@ -271,7 +278,7 @@ describe('the frame says where you are', () => {
         <div />
       </ChartFrame>
     );
-    // Chart table / Section / Category / Drill - three separators. Matched on
+    // Fathom / Section / Category / Drill as given - three separators. Matched on
     // the attribute, not the bare class name, which also appears in the
     // stylesheet the frame ships inline.
     expect(html.match(/class="ct-crumb-sep"/g) ?? []).toHaveLength(3);
@@ -282,7 +289,7 @@ describe('the frame says where you are', () => {
     const html = renderToStaticMarkup(
       <ChartFrame
         theme="dark"
-        onGoHub={() => undefined}
+        onGoHome={() => undefined}
         onGoSettings={() => undefined}
         trail={[{ label: 'Rules of the road' }, { label: 'Navigation lights' }]}
       >
@@ -290,14 +297,14 @@ describe('the frame says where you are', () => {
       </ChartFrame>
     );
     expect(html).toContain('ct-crumb"');
-    expect(html).toContain('Chart table');
+    expect(html).toMatch(/class="ct-crumb">.*?Fathom<\/button>/);
     expect(html).toContain('Navigation lights');
   });
 
   // The masthead toggle is gone; the theme control lives in Settings.
   it('no longer carries a theme chip', () => {
     const html = renderToStaticMarkup(
-      <ChartFrame theme="light" onGoHub={() => undefined} onGoSettings={() => undefined}>
+      <ChartFrame theme="light" onGoHome={() => undefined} onGoSettings={() => undefined}>
         <div />
       </ChartFrame>
     );

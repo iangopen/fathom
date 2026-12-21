@@ -4,10 +4,12 @@ import { AboutScreen } from './components/AboutScreen';
 import { CreditsScreen } from './components/CreditsScreen';
 import { CategoryDetail } from './components/CategoryDetail';
 import { Hub } from './components/Hub';
+import { WelcomeScreen } from './components/WelcomeScreen';
 import { SectionScreen } from './components/SectionScreen';
 import { SettingGroup, SettingsScreen } from './components/SettingsScreen';
 import { DRILLS } from './drills';
 import { CATEGORIES, cardMasteryPct, categoryById, drillTargetFor, sectionByName } from './lib/syllabus';
+import { Game } from './lib/games';
 import { SessionPlan } from './lib/session';
 import { DrillStart, GameMode } from './types';
 import { PrefsProvider, usePrefs } from './lib/prefs';
@@ -19,22 +21,26 @@ import { SaveNotice } from './components/SaveNotice';
 // hub card was for, so a drill opens on that category instead of on its own
 // top-level menu.
 type Route =
-  | { screen: 'hub' }
+  // The welcome page, and what a load opens on.
+  | { screen: 'home' }
+  // The syllabus by section, with its mastery bars (the Hub component).
+  | { screen: 'mastery' }
   | { screen: 'about' }
-  // Every photo's full credit, reached from About: Chart table / About / Photo credits.
+  // Every photo's full credit, reached from About: Fathom / About / Photo credits.
   | { screen: 'credits' }
   | { screen: 'settings' }
-  // The hub lists sections; a section lists its categories. That middle step
-  // is what keeps the landing screen a welcome rather than a full index.
+  // Mastery lists sections; a section lists its categories. That middle step
+  // is what keeps the Mastery page short rather than a full index.
   | { screen: 'section'; section: string }
   | { screen: 'category'; categoryId: string }
   // `from` is the category screen the run was launched from, so leaving the
-  // drill goes back to where it started rather than all the way to the hub.
-  | { screen: 'drill'; drillId: string; focus: string; start?: DrillStart; from?: string };
+  // drill goes back to where it started rather than all the way up. `game` is
+  // the title of the welcome-page tile it was opened from, if it was.
+  | { screen: 'drill'; drillId: string; focus: string; start?: DrillStart; from?: string; game?: string };
 
 function Shell() {
   const { prefs, savePrefs } = usePrefs();
-  const [route, setRoute] = useState<Route>({ screen: 'hub' });
+  const [route, setRoute] = useState<Route>({ screen: 'home' });
   const [progress, setProgress] = useState<Progress>(readProgress);
   // Another open tab recorded answers (or reset): pick them up now, so this
   // tab's bars are current. Writes are safe either way - recordAnswer always
@@ -51,11 +57,21 @@ function Shell() {
   const [runNonce, setRunNonce] = useState(0);
 
   // Drills write progress straight to storage as they go. Re-reading on the
-  // way back to the hub is what puts those answers on the mastery bars,
-  // without the drills having to know the hub exists.
-  const goHub = useCallback(() => {
+  // way back is what puts those answers on the mastery figures, without
+  // the drills having to know those screens exist.
+  const goHome = useCallback(() => {
     setProgress(readProgress());
-    setRoute({ screen: 'hub' });
+    setRoute({ screen: 'home' });
+  }, []);
+
+  const goMastery = useCallback(() => {
+    setProgress(readProgress());
+    setRoute({ screen: 'mastery' });
+  }, []);
+
+  // A game opens its drill's own menu, unplanned.
+  const openGame = useCallback((game: Game) => {
+    setRoute({ screen: 'drill', drillId: game.drillId, focus: game.focus, game: game.title });
   }, []);
 
   const openDrill = useCallback((drillId: string, focus: string) => {
@@ -201,13 +217,14 @@ function Shell() {
     ];
   }, [exportProgress, prefs, savePrefs]);
 
-  const hubBody = (
-    <Hub progress={progress} onOpenSection={openSection} onOpenDrill={openDrill} />
+  const homeBody = (
+    <WelcomeScreen progress={progress} onOpenGame={openGame} onGoMastery={goMastery} />
   );
 
   // Every screen below a section repeats the section as a clickable step, so
-  // the trail reads Chart table / Section / Category / Drill and each level is
-  // one click away. The frame supplies the Chart table step itself.
+  // the trail reads Fathom / Mastery / Section / Category / Drill and each
+  // level is one click away. The frame supplies the Fathom step itself.
+  const masteryStep: TrailStep = { label: 'Mastery', onClick: goMastery };
   const sectionStep = (section: string): TrailStep => ({
     label: section,
     onClick: () => openSection(section),
@@ -218,14 +235,18 @@ function Shell() {
   // each one its own key.
   const runKey = route.screen === 'drill' && route.start ? runNonce : 0;
 
-  // Where you are, said out loud. The hub step is added by the frame; this is
+  // Where you are, said out loud. The Fathom step is added by the frame; this is
   // everything below it, and any step that is not the last one is somewhere
   // you can click back to.
   let trail: TrailStep[] = [];
   let body: React.ReactNode;
-  let current: 'about' | 'settings' | undefined;
+  let current: 'mastery' | 'about' | 'settings' | undefined;
 
-  if (route.screen === 'settings') {
+  if (route.screen === 'mastery') {
+    trail = [{ label: 'Mastery' }];
+    current = 'mastery';
+    body = <Hub progress={progress} onOpenSection={openSection} onOpenDrill={openDrill} />;
+  } else if (route.screen === 'settings') {
     trail = [{ label: 'Settings' }];
     current = 'settings';
     body = <SettingsScreen groups={settingGroups} />;
@@ -241,7 +262,7 @@ function Shell() {
     body = <CreditsScreen />;
   } else if (route.screen === 'section') {
     const section = sectionByName(route.section);
-    if (section) trail = [{ label: section.name }];
+    if (section) trail = [masteryStep, { label: section.name }];
     body = section ? (
       <SectionScreen
         section={section}
@@ -249,11 +270,11 @@ function Shell() {
         onOpenCategory={openCategory}
       />
     ) : (
-      hubBody
+      homeBody
     );
   } else if (route.screen === 'category') {
     const cat = categoryById(route.categoryId);
-    if (cat) trail = [sectionStep(cat.section), { label: cat.name }];
+    if (cat) trail = [masteryStep, sectionStep(cat.section), { label: cat.name }];
     body = cat ? (
       <CategoryDetail
         category={cat}
@@ -261,7 +282,7 @@ function Shell() {
         onStart={(mode, plan) => startPlanned(cat.id, mode, plan)}
       />
     ) : (
-      hubBody
+      homeBody
     );
   } else if (route.screen === 'drill') {
     const drill = DRILLS.find((d) => d.id === route.drillId);
@@ -270,13 +291,16 @@ function Shell() {
       const cat = route.from ? categoryById(route.from) : null;
       trail = cat
         ? [
+            masteryStep,
             sectionStep(cat.section),
             { label: cat.name, onClick: () => openCategory(cat.id) },
             { label: drill.title },
           ]
-        : [{ label: drill.title }];
+        : route.game
+          ? [{ label: route.game }]
+          : [masteryStep, { label: drill.title }];
       // Keyed on the focus as well as the drill, so picking a different
-      // category from the hub restarts the drill on it rather than leaving the
+      // category restarts the drill on it rather than leaving the
       // previous run's state in place.
       const from = route.from;
       body = (
@@ -291,16 +315,17 @@ function Shell() {
         />
       );
     } else {
-      body = hubBody;
+      body = homeBody;
     }
   } else {
-    body = hubBody;
+    body = homeBody;
   }
 
   return (
     <ChartFrame
       theme={prefs.theme}
-      onGoHub={goHub}
+      onGoHome={goHome}
+      onGoMastery={goMastery}
       onGoSettings={() => setRoute({ screen: 'settings' })}
       onGoAbout={() => setRoute({ screen: 'about' })}
       current={current}

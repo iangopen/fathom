@@ -3,7 +3,7 @@
  */
 import React from 'react';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { render, cleanup, screen } from '@testing-library/react';
+import { render, cleanup, screen, fireEvent } from '@testing-library/react';
 import App from '../App';
 import { readProgress, recordAnswer, weakSpots, masteryPct } from '../lib/progress';
 import { readPrefs, DEFAULT_PREFS } from '../lib/prefs';
@@ -33,11 +33,14 @@ describe('hostile localStorage values', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => cleanup());
 
-  it.each(HOSTILE)('the hub still renders with progress = %s', (raw) => {
+  it.each(HOSTILE)('the welcome and Mastery pages still render with progress = %s', (raw) => {
     localStorage.setItem(PROGRESS, raw);
     localStorage.setItem(PREFS, raw);
     render(<App />);
     expect(screen.getAllByText(/FATHOM/i).length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { name: 'Welcome to Fathom' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Mastery' }));
+    expect(screen.getByRole('heading', { name: 'The syllabus' })).toBeTruthy();
   });
 
   it('a __proto__ key in the ledger never becomes a prototype', () => {
