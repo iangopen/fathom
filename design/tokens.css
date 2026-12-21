@@ -4,8 +4,8 @@
   --gold: #fdb515;
   --gold-deep: #b07a00;
   --page: #0a1736;
-  --surface: var(--navy);
-  --surface-inset: #0f2459;
+  --surface: #0f2459;
+  --surface-inset: #0b1c48;
   --ink: #f5f7fc;
   --heading: #ffffff;
   --muted: #c3cfe8;
@@ -14,6 +14,9 @@
   --on-selected: var(--navy);
   --button: var(--gold);
   --on-button: var(--navy);
+  --masthead-button: var(--navy);
+  --on-masthead-button: #ffffff;
+  --on-masthead-button-muted: #c3cfe8;
   --focus: var(--gold);
   --track: #0c1d4a;
   --progress: var(--gold);
@@ -60,7 +63,7 @@
   --radius-pill: 999px;
   --outline-width: 2px;
   --map-strength: 0.85;
-  --chart-lines: 0.75;
+  --chart-lines: 0.4;
   --map-filter-strength: 0.2;
   --font-title: "Inter Tight", system-ui, sans-serif;
   --font-sans: "Source Sans 3", system-ui, sans-serif;

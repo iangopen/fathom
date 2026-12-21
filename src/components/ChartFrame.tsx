@@ -108,19 +108,21 @@ const CSS = `
 .ct-ghost:hover { border-color: var(--ct-selected); }
 
 /* The top-bar controls: a real bordered button with an icon and its word.
-   Below 560px the words drop and the icons carry it. They sit on the map, so
-   they carry the surface colour. */
+   Below 560px the words drop and the icons carry it. They sit on the map and
+   are filled in Islander navy with white text and icons in both themes
+   (--ct-masthead-button). Hover and the current page turn the outline gold:
+   the theme's selected colour is navy by day and would vanish into the fill. */
 .ct-topbar { display: flex; align-items: center; gap: var(--ct-space-2); }
 .ct-icon {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--ct-space-2);
   min-height: 40px; padding: 0 12px;
-  background: var(--ct-panel); color: var(--ct-ink);
+  background: var(--ct-masthead-button); color: var(--ct-on-masthead-button);
   border: var(--ct-outline-width) solid var(--ct-line); border-radius: var(--ct-radius-control);
   font-family: var(--ct-font-sans); font-weight: 600; font-size: 14px;
   cursor: pointer; transition: border-color 140ms ease;
 }
-.ct-icon:hover, .ct-icon[aria-current='page'] { border-color: var(--ct-selected); }
-.ct-icon[data-disabled='true'] { cursor: default; color: var(--ct-muted); }
+.ct-icon:hover, .ct-icon[aria-current='page'] { border-color: var(--ct-gold); }
+.ct-icon[data-disabled='true'] { cursor: default; color: var(--ct-on-masthead-button-muted); }
 .ct-icon[data-disabled='true']:hover { border-color: var(--ct-line); }
 a.ct-icon { text-decoration: none; }
 @media (max-width: 559px) {
@@ -194,10 +196,10 @@ a.ct-icon { text-decoration: none; }
 
 /* Instrument panel ---------------------------------------------------- */
 /* The diagrams are drawn in white and signal colours, so the panel they sit
-   on stays navy (surface-inset, night value) in BOTH themes. Everything inside
+   on stays navy (surface-inset, night value #0b1c48) in BOTH themes. Everything inside
    it therefore uses fixed night-helm colours, not the theme's. */
 .ct-instrument {
-  background: #0f2459;
+  background: #0b1c48;
   border-radius: var(--ct-radius-card);
   padding: 18px 14px;
   display: flex; flex-direction: column; align-items: center; gap: var(--ct-space-3);

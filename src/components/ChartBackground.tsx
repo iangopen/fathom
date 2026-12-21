@@ -7,7 +7,7 @@ import { THEMES, ThemeName } from '../lib/theme';
 //   2. the world map, turned grey and duotoned from map-shadow to map-light,
 //      at map-strength;
 //   3. a flat map-filter layer at map-filter-strength;
-//   4. a 10-degree latitude / longitude grid in chart-line, hairline, no
+//   4. a 5-degree latitude / longitude grid in chart-line, hairline, no
 //      labels, and the compass rose bottom right at about 146px, both at
 //      chart-lines opacity.
 // Fixed behind the content, aria-hidden and pointer-events: none.
@@ -30,8 +30,8 @@ function channels(hex: string): [number, number, number] {
   ];
 }
 
-const MERIDIANS = Array.from({ length: 35 }, (_, i) => (i + 1) * 10);
-const PARALLELS = Array.from({ length: 17 }, (_, i) => (i + 1) * 10);
+const MERIDIANS = Array.from({ length: 71 }, (_, i) => (i + 1) * 5);
+const PARALLELS = Array.from({ length: 35 }, (_, i) => (i + 1) * 5);
 
 export const ChartBackground: React.FC<{ theme: ThemeName }> = ({ theme }) => {
   const filterId = `fathom-duotone-${useId().replace(/[^A-Za-z0-9_-]/g, '')}`;

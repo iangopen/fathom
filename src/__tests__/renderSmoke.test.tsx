@@ -123,12 +123,12 @@ describe('app shell renders', () => {
     expect(html).toMatch(/<div class="ct-root"><div class="ct-chart" aria-hidden="true">/);
     // The CSP's img-src is 'self': a data: URI anywhere would be blocked.
     expect(html).not.toContain('data:');
-    // The map is a file, decoded off the main path; 35 meridians and 17
-    // parallels make the 10-degree grid.
+    // The map is a file, decoded off the main path; 71 meridians and 35
+    // parallels make the 5-degree grid.
     expect(html).toMatch(/<image[^>]*href="[^"]*world-grey[^"]*\.webp"/);
     expect(html).toContain('decoding="async"');
-    expect(html.match(/<line x1="\d+" y1="0" x2="\d+" y2="180"/g) ?? []).toHaveLength(35);
-    expect(html.match(/<line x1="0" y1="\d+" x2="360"/g) ?? []).toHaveLength(17);
+    expect(html.match(/<line x1="\d+" y1="0" x2="\d+" y2="180"/g) ?? []).toHaveLength(71);
+    expect(html.match(/<line x1="0" y1="\d+" x2="360"/g) ?? []).toHaveLength(35);
   });
 });
 

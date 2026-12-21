@@ -25,8 +25,11 @@ export const THEMES: Record<ThemeName, ThemeVars> = {
     '--ct-navy': NAVY,
     '--ct-gold': GOLD,
     '--ct-bg': '#0a1736', // page
-    '--ct-panel': NAVY, // surface
-    '--ct-inset': '#0f2459', // surface-inset
+    // surface: a darker navy than the brand colour, so Islander navy is
+    // reserved for the masthead buttons and the app icon. surface-inset is
+    // darker again, so the instrument and figure boxes separate from a panel.
+    '--ct-panel': '#0f2459', // surface
+    '--ct-inset': '#0b1c48', // surface-inset
     '--ct-ink': '#f5f7fc', // ink
     '--ct-heading': '#ffffff', // heading
     '--ct-muted': '#c3cfe8', // muted
@@ -45,6 +48,11 @@ export const THEMES: Record<ThemeName, ThemeVars> = {
     // chevrons). Never text - gold is 1.8:1 on white, so Day uses gold-deep.
     '--ct-brass': GOLD,
     '--ct-wordmark': '#f5f7fc', // the word in fathom-wordmark-on-dark.svg
+    // The masthead About / Settings / Feedback buttons: Islander navy with
+    // white text and icons in both themes; the unavailable one is muted.
+    '--ct-masthead-button': NAVY,
+    '--ct-on-masthead-button': '#ffffff',
+    '--ct-on-masthead-button-muted': '#c3cfe8',
     '--ct-map-shadow': '#030918',
     '--ct-map-light': '#2a4787',
     '--ct-map-filter': '#071330',
@@ -71,6 +79,9 @@ export const THEMES: Record<ThemeName, ThemeVars> = {
     '--ct-port': '#b3261e',
     '--ct-brass': GOLD_DEEP,
     '--ct-wordmark': NAVY, // the word in fathom-wordmark-on-light.svg
+    '--ct-masthead-button': NAVY,
+    '--ct-on-masthead-button': '#ffffff',
+    '--ct-on-masthead-button-muted': '#c3cfe8',
     '--ct-map-shadow': '#9fb2d6',
     '--ct-map-light': '#f3f6fc',
     '--ct-map-filter': NAVY,
@@ -112,7 +123,7 @@ export const STATIC_VARS: ThemeVars = {
   '--ct-outline-width': '2px',
   '--ct-shadow-card': '0 18px 40px -18px rgba(0,0,0,0.45)',
   '--ct-map-strength': '0.85',
-  '--ct-chart-lines': '0.75',
+  '--ct-chart-lines': '0.4',
   '--ct-map-filter-strength': '0.2',
   '--ct-font-title': DISPLAY,
   '--ct-font-sans': SANS,

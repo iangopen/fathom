@@ -30,7 +30,7 @@ Every screen sits on a chart:
 1. `page` fill.
 2. The NASA Blue Marble world map (`assets/Background/blue-marble-world.jpg`), turned to grey and duotoned from `map-shadow` to `map-light`, at `map-strength`.
 3. A flat `map-filter` layer at `map-filter-strength`.
-4. A drawn latitude and longitude grid every 10 degrees in `chart-line`, hairline weight, no degree labels, plus the compass rose (`assets/Background/compass-rose.svg`) bottom right at about 146px across, all at `chart-lines` opacity.
+4. A drawn latitude and longitude grid every 5 degrees in `chart-line`, hairline weight, no degree labels, plus the compass rose (`assets/Background/compass-rose.svg`) bottom right at about 146px across, all at `chart-lines` opacity.
 
 Cards float above it with `shadow-card`. Nothing else on screen is decorated.
 

@@ -234,8 +234,11 @@ the deck, so the count, the drill and the weak-spot list all follow.
 Islander navy and Berkeley gold, a world chart under every screen. Night helm
 (dark) is the default; Day is the alternative. **`design/` is the reference**
 (committed 7aa18ac: README.md is the brand book, tokens.json / tokens.css both
-themes, components/bundle.css plus a README per component, assets/). It is
-never edited; the app copies from it. Restyled to it 2026-12-20; screenshots of
+themes, components/bundle.css plus a README per component, assets/). The app
+copies from it; when a token changes in the app on purpose, the same change is
+made in tokens.json and tokens.css in the same commit so the reference keeps
+matching (first done 2026-12-20 for the grid, night panels and masthead
+buttons). Restyled to it 2026-12-20; screenshots of
 every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
 
 - **Tokens live in `src/lib/theme.ts`** as CSS custom properties: `THEMES` (the
@@ -250,8 +253,8 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
   | Property | Token | Night | Day |
   |---|---|---|---|
   | `--ct-bg` | page | #0a1736 | #eef2fa |
-  | `--ct-panel` | surface | #152f70 | #ffffff |
-  | `--ct-inset` (new) | surface-inset | #0f2459 | #eef2fa |
+  | `--ct-panel` | surface | #0f2459 | #ffffff |
+  | `--ct-inset` (new) | surface-inset | #0b1c48 | #eef2fa |
   | `--ct-ink` | ink | #f5f7fc | #0f1f47 |
   | `--ct-heading` (new) | heading | #ffffff | #152f70 |
   | `--ct-muted` | muted | #c3cfe8 | #4a5880 |
@@ -265,12 +268,28 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
   | `--ct-quiz-ready` (new, unused yet) | quiz-ready | #8fb4ff | #2f5bd3 |
   | `--ct-map-shadow` / `-light` / `-filter` (new) | map tokens | | |
   | `--ct-wordmark` (new) | the wordmark's word fill | #f5f7fc | #152f70 |
+  | `--ct-masthead-button` / `--ct-on-masthead-button` / `--ct-on-masthead-button-muted` (new) | masthead-button / on-masthead-button / on-masthead-button-muted | #152f70 / #fff / #c3cfe8 | same |
   | `--ct-navy` / `--ct-gold` (new) | navy / gold | | |
 
   `--ct-grid` is retired (the SVG grid replaced it). **`--ct-brass` is
   chart-line: drawn accents only** (the grid, the rose, the wordmark wheel,
   card chevrons), never text: gold is 1.8:1 on white. Everything that used to
   be brass text is `--ct-heading` now. Parchment is gone.
+- **Darker night panels (2026-12-20).** Night surface is #0f2459 and
+  surface-inset #0b1c48 (they were Islander navy #152f70 and #0f2459), so
+  Islander navy is kept for the brand: the masthead buttons and the app icon.
+  The page stays #0a1736 and Day's white panels are unchanged. On #0f2459:
+  ink 13.8, muted 9.5, heading 14.8, correct 9.4, wrong 7.3, quiz-ready 7.2,
+  gold 8.3, outline 4.8 (:1); gold progress on track 9.1. The empty track
+  #0c1d4a is now 1.1:1 against the panel, so an empty bar barely shows; its
+  value is in the fill and the `aria-label`.
+- **Masthead buttons** (`.ct-icon`: About, Settings, Feedback) are filled
+  `--ct-masthead-button` (Islander navy) with `--ct-on-masthead-button` (white,
+  12.6:1) text and icons in BOTH themes, keeping the 2px `--ct-line` outline,
+  radius 8 and the focus ring. Hover and the current page turn the outline
+  `--ct-gold` (the theme's selected colour is navy by day and would vanish into
+  the fill). The unavailable Feedback button uses
+  `--ct-on-masthead-button-muted` (#c3cfe8, 8.0:1).
 - **Type** (`DISPLAY` / `SANS` / `SERIF` / `MONO` in theme.ts, injected by
   `src/lib/fonts.ts`, each with a full fallback stack): Inter Tight 600 for
   screen titles, prompts, section and feedback titles (`.ct-title` 27px,
@@ -300,9 +319,13 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
      an inline SVG filter (grey, then a duotone table from map-shadow to
      map-light, computed per theme), at map-strength 0.85;
   3. a map-filter rect at 0.2;
-  4. a 10-degree grid (35 meridians, 17 parallels, 1px non-scaling hairlines
+  4. a 5-degree grid (71 meridians, 35 parallels, 1px non-scaling hairlines
      in `--ct-brass`) and the compass rose (design/assets/compass-rose.svg as
-     inline SVG in currentColor) fixed bottom right at 146px, both at 0.75.
+     inline SVG in currentColor) fixed bottom right at 146px, both at
+     chart-lines opacity **0.4**. It was a 10-degree grid at 0.75; at 1280x900
+     a 10-degree cell is about 50px and read as graph paper, and doubling the
+     lines at 0.75 hid the continents, so the opacity came down with it
+     (tokens.json and tokens.css say 0.4 too).
   Map and grid share one 360x180 viewBox with `slice`, so grid lines sit on
   real meridians however the window crops. **No CSS background-image and no
   `data:` URI anywhere** (the CSP's img-src is `'self'`); the soundings row and
@@ -346,7 +369,7 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
   day), 2px offset**, on options, buttons, toggles, cards, links, crumbs, the
   masthead button and the tabindex -1 headings. Inside the instrument it is
   fixed gold. Compass points keep their literal Tailwind ring (diagram).
-- **`.ct-instrument` stays navy in both themes** (#0f2459, the night
+- **`.ct-instrument` stays navy in both themes** (#0b1c48, the night
   surface-inset, radius 11), because the diagrams are drawn in white and
   signal colours. Everything inside it (label, `.ct-credit`, `.ct-describe`,
   the description text) uses fixed night values: muted #c3cfe8, gold #fdb515,
