@@ -622,7 +622,9 @@ export const ChartFrame: React.FC<ChartFrameProps> = ({
             ))}
           </nav>
 
-          {children}
+          {/* The one main landmark (audit F-04). Every screen renders in here,
+              the save notice included, so none may add its own. */}
+          <main>{children}</main>
         </div>
       </div>
     </div>

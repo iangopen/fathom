@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { GAME_BLURBS } from './blurbs';
 import { GameState, GameStats, CompassPoint, GameMode, GameType } from '../../types';
 
 // The compass drill's screens, in the chart-table idiom. The rose itself is
@@ -47,14 +48,12 @@ const metaRow: React.CSSProperties = {
 const TYPE_COPY: Record<GameType, { title: string; blurb: string; practice: string }> = {
   compass: {
     title: 'Compass bearings',
-    blurb:
-      'The 32-point rose. Name the point you are asked for, from north round to north again.',
+    blurb: GAME_BLURBS.compass,
     practice: 'North stays up.',
   },
   relative: {
     title: 'Relative bearings',
-    blurb:
-      'The same 32 points read off your own head: ahead, bow, beam, quarter, astern, port and starboard.',
+    blurb: GAME_BLURBS.relative,
     practice: 'Port red, starboard green.',
   },
 };
@@ -137,6 +136,8 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   if (gameState === 'playing') {
     return (
       <div className="ct-panel" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {/* The screen's h1 (audit F-04). Focus still goes to the h2 prompt. */}
+        <h1 className="sr-only">{copy.title}</h1>
         <div
           style={{
             display: 'flex',

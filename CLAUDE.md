@@ -59,9 +59,11 @@ https://iangopen.github.io/fathom/
     bearings and Relative bearings. **To add a game, add one entry**: `id`,
     `title`, `description`, `drillId` (an id in src/drills/index.ts) and
     `focus` (what that drill opens on). The tile, the column count and the
-    trail follow. `fromSyllabus(id)` takes the title and description from the
-    syllabus card, so they are written once; a game with no card writes its
-    own. A tile opens the drill's own menu, unplanned, and sets the drill
+    trail follow. `fromSyllabus(id)` takes the title from the syllabus card.
+    **The description is shared with the drill's own menu**, one sentence
+    written once in `src/drills/compass/blurbs.ts` (`GAME_BLURBS`) and read by
+    both ControlPanel and games.ts, never the card's blurb: that covers the
+    whole topic, which is more than the game asks. A tile opens the drill's own menu, unplanned, and sets the drill
     route's `game` (its title), which is what makes the trail
     "Fathom / Compass bearings". `welcome.test.tsx` walks all of it.
 - **The Mastery page is what used to be the hub** (`{ screen: 'mastery' }`,
@@ -543,9 +545,22 @@ label x2, diagram caption x2, compass label x2, the Day Settings chip), 0
 after. Text over the map is reported by axe as incomplete, not passed; it is
 kept off the map by design (see "Surfaces"). **F-11 resolved:** the
 `label-content-name-mismatch` violation on the masthead button, present on
-every run before, is gone. **F-04 still open:** `landmark-one-main` and
-`region` are unchanged; `page-has-heading-one` is gone from the welcome and
-Mastery pages, which have an `h1` (2026-12-21), but not from the question view.
+every run before, is gone. 
+**F-04 resolved (2026-12-21).** axe-core 4 in headless Chrome on `npm run
+preview`, 12 screens in both themes (24 runs: welcome, compass menu / round /
+answered, Mastery, section, category, question, answered, About, credits,
+Settings). Before, as screens (nodes): `landmark-one-main` 24 (24), `region`
+24 (128), `page-has-heading-one` 8 (8). After: 0 violations of any rule.
+- ChartFrame holds the landmarks: `<header>` (banner), `<nav
+  aria-label="Breadcrumb">` and **the one `<main>`**, round everything App
+  passes it, the save notice included. A screen must never add its own.
+- **Every screen has exactly one `h1`.** The two in-play views have an
+  `sr-only` one with the drill's title (the topic, or the game); the prompt
+  stays the `h2` that takes focus, and the live region is unchanged.
+- `landmarks.test.tsx` walks every route through App: one main, one h1 inside
+  it, one banner, one Breadcrumb nav, and axe's `region` finding nothing (axe
+  can judge `region` in jsdom, but not the main and h1 rules, so the test
+  counts those itself).
 
 Still open - the last open accessibility item:
 - **A real screen-reader pass by hand** (NVDA or VoiceOver) has not been
@@ -867,7 +882,7 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
   the 6 cross-listed, 6 sections, 18 cards). Recount when the bank changes.
-- Tests: 25 files / 1228 tests (2026-12-21, after the welcome page session). Plain `npm test`, no flags, on
+- Tests: 26 files / 1233 tests (2026-12-21, after the landmarks session). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on

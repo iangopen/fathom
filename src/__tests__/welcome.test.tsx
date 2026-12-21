@@ -35,6 +35,8 @@ describe('the welcome page and the trail', () => {
     expect(DRILLS.some((d) => d.id === game.drillId)).toBe(true);
     click(new RegExp(`^${game.title}`));
     expect(h1()).toBe(game.title);
+    // The tile's description is the menu's own line.
+    expect(screen.getByText(game.description).tagName).toBe('P');
     expect(screen.getByRole('button', { name: /^Practice/ })).toBeTruthy();
     expect(steps()).toEqual(['Fathom', game.title]);
     step('Fathom');

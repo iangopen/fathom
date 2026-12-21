@@ -923,6 +923,9 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
 
     return (
       <section className="ct-panel" style={{ marginTop: 24 }}>
+        {/* The screen's h1 (audit F-04): what is being drilled, the same title
+            as the menu. Focus still goes to the h2 prompt. */}
+        <h1 className="sr-only">{CATEGORY_META[categoryFilter].label}</h1>
         {/* Mounted, empty, with the question view; only its text changes. */}
         <AnswerLiveRegion message={announcement} />
         <div

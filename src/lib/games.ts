@@ -1,3 +1,4 @@
+import { GAME_BLURBS } from '../drills/compass/blurbs';
 import { categoryById } from './syllabus';
 
 // The games on the welcome page, one tile each, in this order. To add a game,
@@ -11,15 +12,16 @@ export interface Game {
   focus: string;
 }
 
-// A game that is also a syllabus card takes its name and description from
-// there, so they are written once.
-function fromSyllabus(categoryId: string): Pick<Game, 'id' | 'title' | 'description'> {
+// A game that is also a syllabus card takes its name from there. Its
+// description comes from the drill's own menu, not the card: the card covers
+// the whole topic, which is more than the game asks.
+function fromSyllabus(categoryId: string): Pick<Game, 'id' | 'title'> {
   const cat = categoryById(categoryId);
   if (!cat) throw new Error(`No syllabus category '${categoryId}'`);
-  return { id: cat.id, title: cat.name, description: cat.blurb };
+  return { id: cat.id, title: cat.name };
 }
 
 export const GAMES: Game[] = [
-  { ...fromSyllabus('compass'), drillId: 'compass', focus: 'compass' },
-  { ...fromSyllabus('relative'), drillId: 'compass', focus: 'relative' },
+  { ...fromSyllabus('compass'), description: GAME_BLURBS.compass, drillId: 'compass', focus: 'compass' },
+  { ...fromSyllabus('relative'), description: GAME_BLURBS.relative, drillId: 'compass', focus: 'relative' },
 ];
