@@ -8,6 +8,7 @@ import App from '../App';
 import { GAMES } from '../lib/games';
 import { DRILLS } from '../drills';
 import { sections } from '../lib/syllabus';
+import { COMPASS_POINTS, RELATIVE_POINTS } from '../drills/compass/constants';
 
 // The welcome page is the first screen; the syllabus lives on Mastery.
 
@@ -43,8 +44,28 @@ describe('the welcome page and the trail', () => {
     expect(h1()).toBe('Welcome to Fathom');
   });
 
-  it('opens Mastery from the link and the masthead, without the compass shortcut', () => {
-    click('Open Mastery');
+  it('is the games and nothing about mastery but the masthead button', () => {
+    const main = document.querySelector('main')!;
+    expect([...main.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['Games']);
+    expect(main.querySelector('.ct-figure')).toBeNull();
+    expect(within(main).getAllByRole('button')).toHaveLength(GAMES.length);
+  });
+
+  it.each(GAMES)('$title has its own picture, and is named without it', (game) => {
+    const tile = screen.getByRole('button', { name: `${game.title} ${game.description}` });
+    const svg = tile.querySelector('svg')!;
+    expect(svg.getAttribute('aria-hidden')).toBe('true');
+    // One tick per point the game asks, at that point's angle, and one picked.
+    const points = game.focus === 'relative' ? RELATIVE_POINTS : COMPASS_POINTS;
+    expect(
+      [...svg.querySelectorAll('[data-point]')].map((l) => l.getAttribute('transform'))
+    ).toEqual(points.map((p) => `rotate(${p.angle})`));
+    expect(svg.querySelectorAll('[data-picked]')).toHaveLength(1);
+    expect(svg.querySelector('text')!.textContent).toBe(game.focus === 'relative' ? 'Dead Ahead' : 'N');
+  });
+
+  it('opens Mastery from the masthead, without the compass shortcut', () => {
+    click('Mastery');
     expect(h1()).toBe('Mastery');
     expect(document.querySelectorAll('button.ct-card')).toHaveLength(sections().length);
     expect(screen.queryByRole('button', { name: 'Compass rose' })).toBeNull();

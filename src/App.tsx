@@ -217,9 +217,7 @@ function Shell() {
     ];
   }, [exportProgress, prefs, savePrefs]);
 
-  const homeBody = (
-    <WelcomeScreen progress={progress} onOpenGame={openGame} onGoMastery={goMastery} />
-  );
+  const homeBody = <WelcomeScreen onOpenGame={openGame} />;
 
   // Every screen below a section repeats the section as a clickable step, so
   // the trail reads Fathom / Mastery / Section / Category / Drill and each

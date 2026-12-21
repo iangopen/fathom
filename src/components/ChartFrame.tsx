@@ -215,6 +215,43 @@ a.ct-icon { text-decoration: none; }
 .ct-card.ct-card-inset { background: var(--ct-inset); box-shadow: none; }
 .ct-card-inset .ct-bar { background: var(--ct-track-inset); }
 
+/* Game tiles (the welcome page): square, left-aligned, the picture filling
+   whatever the name and blurb leave. Columns are a fixed 270px, so a few games
+   never stretch across the panel: three fit a row at 1280px and four from
+   1440px. Below 550px of container the tiles share the row two at a time, down
+   to 150px each, then one. The square is a minimum height, so enlarged text
+   grows a tile and is not cut. */
+.ct-gamegrid {
+  display: grid; gap: var(--ct-space-3);
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+@container (min-width: 410px) {
+  .ct-gamegrid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+}
+@container (min-width: 550px) {
+  .ct-gamegrid { grid-template-columns: repeat(auto-fill, 270px); }
+}
+.ct-card.ct-game {
+  width: 100%; aspect-ratio: 1 / 1; align-self: start;
+  padding: 10px 12px 12px; gap: 4px;
+}
+.ct-game-picture { flex: 1 1 0; min-height: 72px; display: flex; margin-bottom: 4px; }
+.ct-game-picture > svg { width: 100%; height: 100%; }
+.ct-game .ct-section-title { font-size: 17px; line-height: 1.25; }
+/* Three lines kept for every blurb, so the pictures in a row match in size. */
+.ct-game-blurb { min-height: 4.05em; font-size: 13.5px; line-height: 1.35; color: var(--ct-ink); }
+/* Two to a row on a phone, a tile is 150-240px: the picture and the blurb do
+   not both fit in that square, so the blurb is there for a screen reader only.
+   The game's own menu opens with the same sentence. */
+@container (min-width: 310px) and (max-width: 489px) {
+  .ct-card.ct-game { padding: 10px 6px; }
+  .ct-game .ct-section-title { font-size: 15px; text-align: center; white-space: nowrap; }
+  .ct-game-blurb {
+    position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+}
+
 /* The Mastery page's intro panel: text and figures left, the shortcut right,
    stacked under the text below 720px. */
 .ct-hub-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }

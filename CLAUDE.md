@@ -52,14 +52,24 @@ https://iangopen.github.io/fathom/
   screen. A `Route` picks between the welcome page, Mastery, a section, a
   category, one drill, About, Photo credits and Settings.
 - **The welcome page is the first screen** (`{ screen: 'home' }`, the default
-  on load; `WelcomeScreen.tsx`, 2026-12-21): a "Welcome to Fathom" panel, a
-  **Games** panel with one inset tile per game, and a small panel with the
-  overall mastery figure and an "Open Mastery" button.
+  on load; `WelcomeScreen.tsx`, 2026-12-21): a "Welcome to Fathom" panel and a
+  **Games** panel. Nothing about mastery: its figure and the "Open Mastery"
+  button went, because Mastery has its own page and masthead button.
+  - **Game tiles are square** (`.ct-game` in `.ct-gamegrid`, not
+    `tileGridClass`): one button each, the picture filling what the name and
+    blurb leave, on surface-inset. Columns are a fixed 270px, left-aligned, so
+    three fit at 1280 and four from 1440; below 550px of container two share
+    the row (150px each at 375), then one. Between 310 and 489px of container
+    the blurb is visually hidden (still in the accessible name), because a
+    150px square does not hold it and a picture.
   - **The games are the `GAMES` array in `src/lib/games.ts`**, today Compass
     bearings and Relative bearings. **To add a game, add one entry**: `id`,
-    `title`, `description`, `drillId` (an id in src/drills/index.ts) and
-    `focus` (what that drill opens on). The tile, the column count and the
-    trail follow. `fromSyllabus(id)` takes the title from the syllabus card.
+    `title`, `description`, `drillId` (an id in src/drills/index.ts), `focus`
+    (what that drill opens on) and **`picture`**, a component. The tile and the
+    trail follow. A picture is inline SVG in the `--ct-*` colours, `aria-hidden`
+    (it must never add to the tile's name). The two today are in
+    `src/drills/compass/GamePictures.tsx`, their ticks drawn from
+    COMPASS_POINTS / RELATIVE_POINTS. `fromSyllabus(id)` takes the title from the syllabus card.
     **The description is shared with the drill's own menu**, one sentence
     written once in `src/drills/compass/blurbs.ts` (`GAME_BLURBS`) and read by
     both ControlPanel and games.ts, never the card's blurb: that covers the
@@ -942,7 +952,7 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
   the 6 cross-listed, 6 sections, 18 cards). Recount when the bank changes.
-- Tests: 29 files / 1281 tests (2026-12-21, after the competitions session). Plain `npm test`, no flags, on
+- Tests: 29 files / 1284 tests (2026-12-21, after the square game tiles). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on
