@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { competitionById } from '../lib/competitions';
+import { usePrefs } from '../lib/prefs';
 import {
   ChartCategory,
   cardMasteryPct,
@@ -113,12 +115,14 @@ export const CategoryDetail: React.FC<CategoryDetailProps> = ({
 }) => {
   const [plan, setPlan] = useState<SessionPlan>(DEFAULT_PLAN);
 
-  const count = questionCount(category);
+  const choice = usePrefs().prefs.competition;
+  const competition = competitionById(choice);
+  const count = questionCount(category, choice);
   const target = drillTargetFor(category);
   const live = category.status === 'live';
   const onTheRose = category.status === 'compass';
 
-  const items = useMemo(() => itemsForCategory(category), [category]);
+  const items = useMemo(() => itemsForCategory(category, choice), [category, choice]);
   const labels = useMemo(
     () => new Map(items.map((i) => [i.id, i.label])),
     [items]
@@ -162,6 +166,7 @@ export const CategoryDetail: React.FC<CategoryDetailProps> = ({
         <span>{category.rule}</span>
         {live && <span>{count} questions</span>}
         {onTheRose && <span>{items.length} points</span>}
+        {competition && <span>Preparing for {competition.name}</span>}
       </div>
 
       <p
@@ -192,7 +197,7 @@ export const CategoryDetail: React.FC<CategoryDetailProps> = ({
           <div style={panel}>
             <div style={panelLabel}>Mastery</div>
             <div style={{ ...panelValue, color: 'var(--ct-heading)' }}>
-              {cardMasteryPct(progress, category)}%
+              {cardMasteryPct(progress, category, choice)}%
             </div>
           </div>
           <div style={panel}>

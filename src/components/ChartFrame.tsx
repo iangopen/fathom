@@ -155,6 +155,19 @@ a.ct-icon { text-decoration: none; }
 .ct-toggle:disabled { cursor: default; color: var(--ct-muted); }
 .ct-toggle:disabled:hover { border-color: var(--ct-line); }
 
+/* The "Preparing for" switch (design/components/CompetitionSwitch). */
+.ct-switchrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.ct-switch {
+  display: inline-flex; gap: 4px; padding: 4px;
+  border: var(--ct-outline-width) solid var(--ct-line); border-radius: var(--ct-radius-control);
+}
+.ct-switch button {
+  min-height: 38px; padding: 0 14px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--ct-ink);
+  font-family: var(--ct-font-sans); font-weight: 600; font-size: 14px; cursor: pointer;
+}
+.ct-switch button[aria-pressed='true'] { background: var(--ct-button); color: var(--ct-on-button); }
+
 /* Cards (design/components/TopicCard) --------------------------------- */
 /* A tile floats over the map: surface, card radius, the one shadow. The
    border is transparent at rest so the hover state does not shift layout. */
@@ -194,6 +207,10 @@ a.ct-icon { text-decoration: none; }
 .ct-tilegrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ct-space-3); }
 @container (min-width: 530px) { .ct-tilegrid.ct-tiles-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container (min-width: 800px) { .ct-tilegrid.ct-tiles-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* An odd count in two columns has one tile left over: it takes the whole row. */
+@container (min-width: 530px) {
+  .ct-tilegrid.ct-tiles-2:not(.ct-tiles-3) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 /* A tile inside a panel is an inset on it, not a second panel on the map. */
 .ct-card.ct-card-inset { background: var(--ct-inset); box-shadow: none; }
 .ct-card-inset .ct-bar { background: var(--ct-track-inset); }
@@ -362,7 +379,7 @@ a.ct-icon { text-decoration: none; }
    ring - Chrome does draw it when focus is moved by script after a key press,
    which is the case the headings need it for. */
 .ct-option:focus-visible, .ct-solid:focus-visible, .ct-ghost:focus-visible,
-.ct-link:focus-visible, .ct-icon:focus-visible, .ct-toggle:focus-visible,
+.ct-link:focus-visible, .ct-icon:focus-visible, .ct-toggle:focus-visible, .ct-switch button:focus-visible,
 .ct-card:focus-visible, .ct-crumb:focus-visible, .ct-creditlist a:focus-visible, .ct-inline-link:focus-visible,
 .ct-root header button:focus-visible, .ct-root [tabindex='-1']:focus-visible {
   outline: 3px solid var(--ct-focus); outline-offset: 2px;

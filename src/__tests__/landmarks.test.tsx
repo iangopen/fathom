@@ -54,6 +54,17 @@ describe('every route has one main, one h1 and nothing outside a landmark', () =
     await check('category', 'Day shapes');
   });
 
+  it('Mastery and a category, under each competition', async () => {
+    top('Mastery');
+    for (const name of ['AMR', 'Rendezvous']) {
+      click(name);
+      await check(`mastery, ${name}`, 'Mastery');
+      click(/^Day shapes/);
+      await check(`category, ${name}`, 'Day shapes');
+      top('Mastery');
+    }
+  });
+
   it('About, the credits, Settings', async () => {
     top('About Fathom');
     await check('about', 'About Fathom');

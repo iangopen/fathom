@@ -223,12 +223,14 @@ function Shell() {
 
   // Every screen below a section repeats the section as a clickable step, so
   // the trail reads Fathom / Mastery / Section / Category / Drill and each
-  // level is one click away. The frame supplies the Fathom step itself.
+  // level is one click away. The frame supplies the Fathom step itself. With a
+  // competition chosen Mastery lists the categories itself, by event, so there
+  // is no section on the way and the trail skips it.
   const masteryStep: TrailStep = { label: 'Mastery', onClick: goMastery };
-  const sectionStep = (section: string): TrailStep => ({
-    label: section,
-    onClick: () => openSection(section),
-  });
+  const sectionSteps = (section: string): TrailStep[] =>
+    prefs.competition === 'all'
+      ? [{ label: section, onClick: () => openSection(section) }]
+      : [];
 
   // Two runs launched from the same category screen must not share a mounted
   // drill, or the second would inherit the first's deck. Counting them gives
@@ -245,7 +247,14 @@ function Shell() {
   if (route.screen === 'mastery') {
     trail = [{ label: 'Mastery' }];
     current = 'mastery';
-    body = <Hub progress={progress} onOpenSection={openSection} onOpenDrill={openDrill} />;
+    body = (
+      <Hub
+        progress={progress}
+        onOpenSection={openSection}
+        onOpenCategory={openCategory}
+        onOpenDrill={openDrill}
+      />
+    );
   } else if (route.screen === 'settings') {
     trail = [{ label: 'Settings' }];
     current = 'settings';
@@ -274,7 +283,7 @@ function Shell() {
     );
   } else if (route.screen === 'category') {
     const cat = categoryById(route.categoryId);
-    if (cat) trail = [masteryStep, sectionStep(cat.section), { label: cat.name }];
+    if (cat) trail = [masteryStep, ...sectionSteps(cat.section), { label: cat.name }];
     body = cat ? (
       <CategoryDetail
         category={cat}
@@ -292,7 +301,7 @@ function Shell() {
       trail = cat
         ? [
             masteryStep,
-            sectionStep(cat.section),
+            ...sectionSteps(cat.section),
             { label: cat.name, onClick: () => openCategory(cat.id) },
             { label: drill.title },
           ]
