@@ -51,7 +51,7 @@ function sectionPct(progress: Progress, cats: ChartCategory[]): number {
 // written bank - so each case gets its own wording.
 function sectionMeta(section: SyllabusSection): string {
   const cats = section.categories;
-  const live = cats.filter((c) => c.status === 'live').length;
+  const live = cats.filter((c) => c.status === 'live' || c.status === 'bells').length;
   if (live > 0) return `${live} of ${cats.length} live`;
   if (cats.some((c) => c.status === 'compass')) return 'drilled on the rose';
   return 'planned';

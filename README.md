@@ -13,14 +13,19 @@ Live at https://iangopen.github.io/fathom/
 
 ## What's in it
 
-The welcome page has the two compass games. The Mastery page lists six
+The welcome page has three games: compass bearings, relative bearings, and
+bells and time. The Mastery page lists six
 sections, and each section opens its own cards.
-Every card is drilled by one of two drills.
+Every card is drilled by one of three drills.
 
 The compass drill covers the 32-point rose and the relative bearing scale.
 Both are generated from a table of 32 points rather than a fixed question
 bank, so each run draws from the full circle, from the cardinals down through
 the by-points (NxE, SWxS, and the rest).
+
+The bells drill covers ship's bells, the watches and the 24-hour clock, all
+generated from one table of the seven watches. The answer is typed or struck
+rather than picked: 48 questions in each of three rounds.
 
 Every other card draws on one fixed bank of 320 multiple-choice questions:
 
@@ -42,6 +47,7 @@ Every other card draws on one fixed bank of 320 multiple-choice questions:
 | Seamanship | PFD types | 30 |
 | Seamanship | Fire safety | 12 |
 | Seamanship | Deck seamanship | 27 |
+| Seamanship | Bells and time | 144, generated |
 | Weather and tides | Weather and sea state | 25 |
 | Weather and tides | Tides and currents | 21 |
 

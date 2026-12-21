@@ -63,7 +63,7 @@ https://iangopen.github.io/fathom/
     the blurb is visually hidden (still in the accessible name), because a
     150px square does not hold it and a picture.
   - **The games are the `GAMES` array in `src/lib/games.ts`**, today Compass
-    bearings and Relative bearings. **To add a game, add one entry**: `id`,
+    bearings, Relative bearings and Bells and time. **To add a game, add one entry**: `id`,
     `title`, `description`, `drillId` (an id in src/drills/index.ts), `focus`
     (what that drill opens on) and **`picture`**, a component. The tile and the
     trail follow. A picture is inline SVG in the `--ct-*` colours, `aria-hidden`
@@ -95,8 +95,9 @@ https://iangopen.github.io/fathom/
   the road, Signals and communication, Aids to navigation, Seamanship,
   Weather and tides — and `sections()` is what the hub and About both read,
   so adding a seventh to SECTION_ORDER adds a card and an About line with no
-  other edit. Nothing hardcodes the section count. (18 cards: 16 on the
-  question bank, 2 on the compass rose; counted 2026-10-10.)
+  other edit. Nothing hardcodes the section count. (19 cards: 16 on the
+  question bank, 2 on the compass rose, 1 on the bells game; counted
+  2026-12-21.)
 - A section card opens `SectionScreen`, that section's own category list.
   `drillTargetFor()` says which drill answers a category, and there are more
   cards than drills, on purpose.
@@ -196,7 +197,7 @@ Guide) and the Rendezvous (2025 Rendezvous Manual).
   | vhf, distress | T-7 | T-3 |
   | chart, tides | T-14 | T-4 |
   | anchors, deck | S-3 | T-11 |
-  | pfd, fire | S-3 | S-6 |
+  | pfd, fire, bells | S-3 | S-6 |
   | weather | S-3 | not tested |
 
 - **Every question has a required `level`** (`QuestionLevel` in constants.ts):
@@ -231,8 +232,10 @@ Guide) and the Rendezvous (2025 Rendezvous Manual).
 - **Open, not in Fathom:** AMR T-12 (A) Sailing, T-16 First Aid, T-19
   Semaphore; Rendezvous T-2 First Aid, T-9 Sailing. Only in part: AMR S-3
   (other Apprentice and Ordinary requirements), T-7 (practical drill), T-14
-  (chart work); Rendezvous S-6 (Sea Scouting, customs, watch and drill
-  topics), T-11 (motor boating).
+  (chart work); Rendezvous S-6 (Sea Scouting, customs, station bill,
+  drill and lookout topics), T-11 (motor boating).
+- **Covered since 2026-12-21:** watches, bell time and the 24-hour clock (the
+  bells game), for AMR S-3 and Rendezvous S-6.
 - **Open:** category blurbs and "Covered" lists are the same under every
   choice, so under the Rendezvous Buoyage still mentions the ICW.
 
@@ -527,6 +530,37 @@ screen, syllabus, progress ledger, citation reader and `CategoryDetail` now
 live in `src/lib` and `src/components`. The `charttable:` localStorage key
 prefixes in `prefs.tsx` and `progress.ts` stay as they are, for the same
 reason the `nauticalmaster` namespace does.
+
+## Bells and time (the third game, 2026-12-21)
+`src/drills/bells/`, drill id and syllabus id `bells`, status `'bells'`
+(Seamanship). Ship's bells, the watches and the 24-hour clock.
+- **`WATCHES` in table.ts is the one table.** Half hours, questions, answers,
+  explanations, the menu's reference and the strike descriptions all derive
+  from it. Never write a time or a count anywhere else.
+- **Convention: US, as past AMR keys use it.** First 2000-2400, Middle
+  0000-0400, Morning 0400-0800, Forenoon 0800-1200, Afternoon 1200-1600, First
+  dog 1600-1800, Second dog 1800-2000. A bell per half hour, eight at the end:
+  eight bells is the watch that is ENDING (0800 is the morning watch). First
+  dog 1-2-3-4; second dog 1-2-3-8. `bellsTable.test.ts` holds all 48 half hours
+  to a table written out by hand, and both AMR examples (1830, 0730).
+- **Three rounds of 48**: `toTime` (watch and strikes -> typed 24-hour time),
+  `toBells` (time -> strikes and a watch), `clock` (12-hour <-> 24-hour; the
+  direction alternates by half hour, so every hour is asked both ways). Noon
+  and midnight are shown by name; 0000 and 2400 are both right.
+- **Answers are produced, never picked from candidates.** A slip (three digits,
+  no watch) is reported and the question stays open; it is not recorded.
+- **Ledger keys** are `bells:<round>:<hhmm>`, tallied on card `bells`; its bar
+  and missing list are all 144. Bests are `best:bells:<round>:<mode>`. A run
+  from the category screen mixes the rounds (`mixed`).
+- **Modes**: practice is untimed and endless (Finish ends it) unless a plan
+  shapes it; timed attack 60s; exam 20s a question (`BELLS_EXAM_MS`, not 15s,
+  because up to eight strikes and a watch have to be entered).
+- **Leak rule**: strikes are named by what is heard ("five strikes: two, two,
+  one"), the watch's hours and the reference never show while a question is
+  open. `bellsGame.test.tsx` checks all 144 questions.
+- The one live region also says the strike count and what is missing while a
+  question is open; it is emptied by the next edit or question.
+- `strikeGroups()` is the data a sound module can ring. There is no audio yet.
 
 ## Drill Pattern
 Every drill follows this structure:
@@ -952,7 +986,7 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
   the 6 cross-listed, 6 sections, 18 cards). Recount when the bank changes.
-- Tests: 29 files / 1284 tests (2026-12-21, after the square game tiles). Plain `npm test`, no flags, on
+- Tests: 31 files / 1307 tests (2026-12-21, after the bells game). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on

@@ -168,6 +168,50 @@ a.ct-icon { text-decoration: none; }
 }
 .ct-switch button[aria-pressed='true'] { background: var(--ct-button); color: var(--ct-on-button); }
 
+/* The bells game: strikes, the typed answer, and a pick from a few (native
+   radios under their labels, so one Tab stop and arrows to move). */
+.ct-bellsprompt { margin: 0; border-radius: 2px; }
+.ct-bellsprompt > span:first-child { display: block; font-size: 16px; line-height: 1.5; color: var(--ct-ink); }
+.ct-bellsprompt > strong {
+  display: block; margin-top: 6px; color: var(--ct-heading);
+  font-family: var(--ct-font-title); font-weight: 600; font-size: 40px; line-height: 1.1;
+}
+.ct-strikes { display: inline-flex; flex-wrap: wrap; gap: 8px 18px; }
+.ct-bellsprompt .ct-strikes { margin-top: 14px; }
+.ct-strike-group { display: inline-flex; gap: 2px; }
+.ct-bellrow { display: flex; flex-wrap: wrap; gap: 12px; }
+.ct-bellrow [aria-disabled='true'] { cursor: default; color: var(--ct-muted); }
+.ct-bellrow [aria-disabled='true']:hover { border-color: var(--ct-line); }
+.ct-struck { display: flex; align-items: center; gap: 16px; min-height: 40px; margin: 12px 0 18px; }
+.ct-field {
+  display: block; width: 100%; max-width: 200px; min-height: 52px; margin-top: 6px; padding: 0 14px;
+  background: var(--ct-inset); color: var(--ct-ink);
+  border: var(--ct-outline-width) solid var(--ct-line); border-radius: var(--ct-radius-control);
+  font-family: var(--ct-font-mono); font-weight: 500; font-size: 22px;
+}
+.ct-field[aria-invalid='true'] { border-color: var(--ct-port); }
+.ct-problem { margin: 14px 0 0; font-size: 15px; font-weight: 600; color: var(--ct-port); }
+.ct-picker { margin: 0; padding: 0; border: 0; min-width: 0; }
+.ct-picker > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.ct-pick {
+  position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+  border: var(--ct-outline-width) solid var(--ct-line); border-radius: var(--ct-radius-control);
+  font-family: var(--ct-font-sans); font-weight: 600; font-size: 14px; color: var(--ct-ink); cursor: pointer;
+}
+.ct-pick:hover { border-color: var(--ct-selected); }
+.ct-pick:has(:checked) {
+  background: var(--ct-selected); border-color: var(--ct-selected); color: var(--ct-on-selected);
+}
+.ct-pick:has([aria-disabled='true']) { cursor: default; }
+.ct-reftable { border-collapse: collapse; font-size: 15px; line-height: 1.4; color: var(--ct-ink); }
+.ct-reftable caption { text-align: left; margin-bottom: 8px; }
+.ct-reftable th, .ct-reftable td {
+  text-align: left; padding: 7px 22px 7px 0; font-weight: 400; vertical-align: top;
+  border-bottom: 1px solid color-mix(in srgb, var(--ct-line) 45%, transparent);
+}
+.ct-reftable thead th { font-weight: 600; }
+.ct-reftable td { font-family: var(--ct-font-mono); font-weight: 500; font-size: 14px; }
+
 /* Cards (design/components/TopicCard) --------------------------------- */
 /* A tile floats over the map: surface, card radius, the one shadow. The
    border is transparent at rest so the hover state does not shift layout. */
@@ -417,6 +461,7 @@ a.ct-icon { text-decoration: none; }
    which is the case the headings need it for. */
 .ct-option:focus-visible, .ct-solid:focus-visible, .ct-ghost:focus-visible,
 .ct-link:focus-visible, .ct-icon:focus-visible, .ct-toggle:focus-visible, .ct-switch button:focus-visible,
+.ct-field:focus-visible, .ct-pick:has(:focus-visible),
 .ct-card:focus-visible, .ct-crumb:focus-visible, .ct-creditlist a:focus-visible, .ct-inline-link:focus-visible,
 .ct-root header button:focus-visible, .ct-root [tabindex='-1']:focus-visible {
   outline: 3px solid var(--ct-focus); outline-offset: 2px;

@@ -15,6 +15,7 @@ interface CategoryTileProps {
 function tagFor(cat: ChartCategory, choice: CompetitionChoice): string {
   if (cat.status === 'live') return `${questionCount(cat, choice)} Q`;
   if (cat.status === 'compass') return 'compass rose';
+  if (cat.status === 'bells') return 'game';
   return 'soon';
 }
 

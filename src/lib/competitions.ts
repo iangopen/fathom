@@ -58,7 +58,7 @@ export const COMPETITIONS: Competition[] = [
         name: 'Quiz',
         format: '20 questions · 45 min · every Scout',
         references: ['Sea Scout Manual, all Apprentice and Ordinary requirements'],
-        categories: ['anchors', 'deck', 'pfd', 'fire', 'weather'],
+        categories: ['anchors', 'deck', 'bells', 'pfd', 'fire', 'weather'],
         missing: 'the other Apprentice and Ordinary requirements',
       },
       {
@@ -128,8 +128,8 @@ export const COMPETITIONS: Competition[] = [
         name: "Mariner's Quiz",
         format: '30 questions · 45 min · every crewmember',
         references: ['Sea Scout Manual, 12th ed.'],
-        categories: ['pfd', 'fire'],
-        missing: 'the Sea Scouting, customs, watch and drill topics',
+        categories: ['pfd', 'fire', 'bells'],
+        missing: 'the Sea Scouting, customs, station bill, drill and lookout topics',
       },
       {
         code: 'T-3',

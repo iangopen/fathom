@@ -149,10 +149,10 @@ describe.each(CHOICES)('under %s, the pool, the missing list and the bar agree',
         : itemsForCategory(c).length;
       p.cats[c.id] = { answered: home, correct: home, last: 1 };
     }
-    // 240 or 320 questions, and the two roses' 64 points.
+    // 240 or 320 questions, the two roses' 64 points and the bells game's 144.
     expect(masteryTotals(p, choice)).toEqual({
       pct: 100,
-      answered: (choice === 'rendezvous' ? 240 : 320) + 64,
+      answered: (choice === 'rendezvous' ? 240 : 320) + 64 + 144,
     });
   });
 });

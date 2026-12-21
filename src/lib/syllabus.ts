@@ -4,6 +4,7 @@ import {
   ColregsCategory,
   ColregsQuestion,
 } from '../drills/colregs/constants';
+import { BELLS_ITEMS } from '../drills/bells/table';
 import { COMPASS_POINTS, RELATIVE_POINTS } from '../drills/compass/constants';
 import { CompetitionChoice, competitionById, competitionCovers } from './competitions';
 import {
@@ -24,11 +25,13 @@ import {
 //             Those questions are generated from the 32-point tables rather
 //             than being cited multiple-choice, so they cannot be run through
 //             this drill's quiz screen. The card names where they live.
+//   bells   - ship's bells and 24-hour time, the same idea: generated from the
+//             table in ../drills/bells and drilled by that game.
 //   soon    - on the syllabus, no questions written yet
 //
 // Nothing here hardcodes a question count. A live category's count is read
 // from the bank, so it cannot drift from the content.
-export type CategoryStatus = 'live' | 'compass' | 'soon';
+export type CategoryStatus = 'live' | 'compass' | 'bells' | 'soon';
 
 export interface ChartCategory {
   id: string;
@@ -286,6 +289,21 @@ export const CATEGORIES: ChartCategory[] = [
     ],
   },
   {
+    id: 'bells',
+    name: 'Bells and time',
+    section: 'Seamanship',
+    rule: 'Watches and bells',
+    status: 'bells',
+    blurb:
+      "Ship's bells and the 24-hour clock: what time the strikes mean, what to strike at a given time, and which watch it is.",
+    topics: [
+      'The seven watches',
+      'Strikes in pairs, eight at the end',
+      'The two dog watches',
+      '12-hour and 24-hour time',
+    ],
+  },
+  {
     id: 'weather',
     name: 'Weather and sea state',
     section: 'Weather and tides',
@@ -477,6 +495,7 @@ export function drillTargetFor(cat: ChartCategory): DrillTarget | null {
   // multiple-choice, so they are drilled by the compass rose. The card id is
   // 'compass' or 'relative', which is exactly the game type that drill takes.
   if (cat.status === 'compass') return { drillId: 'compass', focus: cat.id };
+  if (cat.status === 'bells') return { drillId: 'bells', focus: cat.id };
   if (cat.status === 'live' && cat.source) return { drillId: 'colregs', focus: cat.source };
   return null;
 }
@@ -523,6 +542,7 @@ export function itemsForCategory(
     const points = cat.id === 'relative' ? RELATIVE_POINTS : COMPASS_POINTS;
     return points.map((pt) => ({ id: itemIdForPoint(cat.id, pt.abbr), label: pt.full }));
   }
+  if (cat.status === 'bells') return BELLS_ITEMS.map(({ id, label }) => ({ id, label }));
   return [];
 }
 

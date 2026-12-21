@@ -1,4 +1,6 @@
 import type { ComponentType } from 'react';
+import { BellsPicture } from '../drills/bells/BellsPicture';
+import { BELLS_BLURB } from '../drills/bells/table';
 import { CompassPicture, RelativePicture } from '../drills/compass/GamePictures';
 import { GAME_BLURBS } from '../drills/compass/blurbs';
 import { categoryById } from './syllabus';
@@ -40,5 +42,12 @@ export const GAMES: Game[] = [
     drillId: 'compass',
     focus: 'relative',
     picture: RelativePicture,
+  },
+  {
+    ...fromSyllabus('bells'),
+    description: BELLS_BLURB,
+    drillId: 'bells',
+    focus: 'bells',
+    picture: BellsPicture,
   },
 ];

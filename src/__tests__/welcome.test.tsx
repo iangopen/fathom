@@ -55,6 +55,12 @@ describe('the welcome page and the trail', () => {
     const tile = screen.getByRole('button', { name: `${game.title} ${game.description}` });
     const svg = tile.querySelector('svg')!;
     expect(svg.getAttribute('aria-hidden')).toBe('true');
+    if (game.drillId !== 'compass') {
+      // Not a rose: a drawing with nothing written on it.
+      expect(svg.querySelectorAll('path').length).toBeGreaterThan(0);
+      expect(svg.textContent).toBe('');
+      return;
+    }
     // One tick per point the game asks, at that point's angle, and one picked.
     const points = game.focus === 'relative' ? RELATIVE_POINTS : COMPASS_POINTS;
     expect(
