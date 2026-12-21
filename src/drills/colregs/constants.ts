@@ -16,9 +16,23 @@ export type ColregsCategory =
   | 'tides'
   | 'signal-flags';
 
+// How deep a question goes, so a competition can leave out what it does not
+// test (src/lib/competitions.ts). Tag a new question by these criteria:
+//   1 - a term, definition or recognition the Sea Scout Manual states directly;
+//   2 - applying a rule to a situation: who gives way, what a signal means in
+//       context;
+//   3 - rule-text detail: exact arcs, ranges, lengths, subparagraph
+//       distinctions, Annex material, Inland-only differences.
+// Outside the Rules the same scale reads: 1 name it or recognise it; 2 choose,
+// do or explain; 3 exact regulatory figures, label or annex text, and systems
+// used only in one region (the ICW, the Western Rivers, IALA cardinals).
+// questionLevels.test.ts pins the counts per category.
+export type QuestionLevel = 1 | 2 | 3;
+
 export interface ColregsQuestion {
   id: string;
   category: ColregsCategory;
+  level: QuestionLevel;
   prompt: string;
   options: string[];
   correctAnswer: string;
@@ -115,6 +129,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-01',
     category: 'navigation-lights',
+    level: 1,
     prompt: 'What color is a vessel\'s starboard sidelight?',
     options: ['Red', 'Green', 'White', 'Yellow'],
     correctAnswer: 'Green',
@@ -124,6 +139,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-02',
     category: 'navigation-lights',
+    level: 1,
     prompt: 'What color is a vessel\'s port sidelight?',
     options: ['Red', 'Green', 'White', 'Yellow'],
     correctAnswer: 'Red',
@@ -133,6 +149,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-03',
     category: 'navigation-lights',
+    level: 3,
     prompt: 'What is the arc of visibility for a vessel\'s masthead (steaming) light?',
     options: ['112.5°', '135°', '225°', '360°'],
     correctAnswer: '225°',
@@ -142,6 +159,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-04',
     category: 'navigation-lights',
+    level: 1,
     prompt: 'A power-driven vessel underway and making way must display which lights at night?',
     options: [
       'Masthead light, sidelights, and sternlight',
@@ -156,6 +174,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-05',
     category: 'navigation-lights',
+    level: 1,
     prompt: 'What lights does a vessel at anchor less than 50 metres in length display at night?',
     options: [
       'One all-round white light',
@@ -170,6 +189,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-06',
     category: 'navigation-lights',
+    level: 3,
     prompt: 'What is the arc of visibility for a sternlight?',
     options: ['112.5°', '135°', '225°', '360°'],
     correctAnswer: '135°',
@@ -179,6 +199,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-07',
     category: 'navigation-lights',
+    level: 1,
     prompt: 'A vessel not under command at night displays which lights?',
     options: [
       'Two all-round red lights in a vertical line',
@@ -193,6 +214,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-08',
     category: 'navigation-lights',
+    level: 3,
     prompt: 'A vessel engaged in towing where the tow exceeds 200 metres in length must show how many masthead lights?',
     options: ['One', 'Two', 'Three', 'Four'],
     correctAnswer: 'Three',
@@ -202,6 +224,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-09',
     category: 'navigation-lights',
+    level: 1,
     prompt: 'What lights does a vessel constrained by her draft display in addition to normal power-driven vessel lights?',
     options: [
       'Three all-round red lights in a vertical line',
@@ -216,6 +239,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-10',
     category: 'navigation-lights',
+    level: 1,
     prompt: 'A vessel engaged in pilotage duty shows which all-round lights?',
     options: [
       'White over red in a vertical line',
@@ -230,6 +254,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-11',
     category: 'navigation-lights',
+    level: 1,
     prompt: 'A sailing vessel underway displays which lights?',
     options: [
       'Sidelights and a sternlight',
@@ -244,6 +269,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-12',
     category: 'navigation-lights',
+    level: 3,
     prompt: 'A power-driven vessel of less than 12 metres in length may, instead of the full set, display which lights?',
     options: [
       'An all-round white light and sidelights',
@@ -258,6 +284,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-13',
     category: 'navigation-lights',
+    level: 3,
     prompt: 'A sailing vessel of less than 20 metres may combine her sidelights and sternlight in what single fitting?',
     options: [
       'One tricolour lantern at or near the top of the mast',
@@ -272,6 +299,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-14',
     category: 'navigation-lights',
+    level: 1,
     prompt: 'A vessel engaged in trawling displays which pair of all-round lights in a vertical line?',
     options: [
       'Green over white',
@@ -286,6 +314,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-15',
     category: 'navigation-lights',
+    level: 1,
     prompt: 'A vessel engaged in fishing OTHER than trawling displays which pair of all-round lights in a vertical line?',
     options: [
       'Red over white',
@@ -300,6 +329,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-16',
     category: 'navigation-lights',
+    level: 1,
     prompt: 'A vessel restricted in her ability to manoeuvre displays which three all-round lights in a vertical line?',
     options: [
       'Red, white, red',
@@ -314,6 +344,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-17',
     category: 'navigation-lights',
+    level: 1,
     prompt: 'What light does a towing vessel show above her sternlight?',
     options: [
       'A yellow towing light',
@@ -328,6 +359,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-18',
     category: 'navigation-lights',
+    level: 3,
     prompt: 'A vessel at anchor of 50 metres or more in length displays how many anchor lights, and where?',
     options: [
       'Two - one in the fore part and a lower one at or near the stern',
@@ -342,6 +374,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-19',
     category: 'navigation-lights',
+    level: 3,
     prompt: 'An air-cushion vessel operating in the non-displacement mode exhibits what additional light?',
     options: [
       'An all-round flashing yellow light',
@@ -356,6 +389,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-20',
     category: 'navigation-lights',
+    level: 3,
     prompt: 'Over what arc is each sidelight visible?',
     options: ['112.5 degrees', '135 degrees', '225 degrees', '360 degrees'],
     correctAnswer: '112.5 degrees',
@@ -378,6 +412,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-21',
     category: 'navigation-lights',
+    level: 1,
     prompt: 'A vessel is showing the lights above. What is she?',
     options: [
       'A power-driven vessel underway and making way',
@@ -392,6 +427,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-22',
     category: 'navigation-lights',
+    level: 1,
     prompt: 'This single all-round white light is the only light a vessel is showing. What is she?',
     options: [
       'A vessel at anchor, less than 50 metres in length',
@@ -406,6 +442,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-23',
     category: 'navigation-lights',
+    level: 2,
     prompt: 'These two all-round red lights are the only lights a vessel is showing. What is she?',
     options: [
       'A vessel not under command and not making way through the water',
@@ -420,6 +457,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-24',
     category: 'navigation-lights',
+    level: 2,
     prompt:
       'A vessel is showing an all-round white over an all-round red, with sidelights and a sternlight. What is she?',
     options: [
@@ -435,6 +473,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-25',
     category: 'navigation-lights',
+    level: 1,
     prompt:
       'A vessel is showing sidelights and a sternlight, and no masthead light at all. What is she?',
     options: [
@@ -450,6 +489,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-26',
     category: 'navigation-lights',
+    level: 3,
     prompt: 'A vessel is showing an all-round white light and sidelights. What is she?',
     options: [
       'A power-driven vessel of less than 12 metres in length, underway',
@@ -464,6 +504,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-27',
     category: 'navigation-lights',
+    level: 2,
     prompt:
       'A vessel is showing an all-round green over an all-round white, with sidelights and a sternlight. What is she?',
     options: [
@@ -479,6 +520,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-28',
     category: 'navigation-lights',
+    level: 2,
     prompt:
       'These two lights - an all-round red over an all-round white - are the only lights a vessel is showing. What is she?',
     options: [
@@ -494,6 +536,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-29',
     category: 'navigation-lights',
+    level: 2,
     prompt:
       'These three all-round lights - red, white, red in a vertical line - are the only lights a vessel is showing. What is she?',
     options: [
@@ -509,6 +552,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-30',
     category: 'navigation-lights',
+    level: 3,
     prompt:
       'A vessel is showing two masthead lights in a vertical line, sidelights, a sternlight, and a yellow light directly above that sternlight. What is she?',
     options: [
@@ -524,6 +568,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-31',
     category: 'navigation-lights',
+    level: 3,
     prompt:
       'A vessel is showing three masthead lights in a vertical line, sidelights, a sternlight, and a yellow light above that sternlight. What is she?',
     options: [
@@ -539,6 +584,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-32',
     category: 'navigation-lights',
+    level: 3,
     prompt:
       'A vessel is showing two all-round white lights, one in the fore part and a lower one at the after end, and nothing else. What is she?',
     options: [
@@ -554,6 +600,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-33',
     category: 'navigation-lights',
+    level: 3,
     prompt:
       'A vessel is showing the lights of a power-driven vessel underway plus the all-round yellow light above, which is FLASHING. What is she?',
     options: [
@@ -582,6 +629,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'ss-01',
     category: 'sound-signals',
+    level: 2,
     prompt:
       'Under the International Rules, two power-driven vessels are in sight of one another. One of them sounds one short blast as she manoeuvres. What does it mean?',
     options: [
@@ -597,6 +645,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'ss-02',
     category: 'sound-signals',
+    level: 2,
     prompt:
       'Under the International Rules, two power-driven vessels are in sight of one another. One of them sounds two short blasts as she manoeuvres. What does it mean?',
     options: [
@@ -612,6 +661,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'ss-03',
     category: 'sound-signals',
+    level: 2,
     prompt:
       'Under the International Rules, a power-driven vessel in sight of you sounds three short blasts. What does it mean?',
     options: [
@@ -627,6 +677,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'ss-04',
     category: 'sound-signals',
+    level: 2,
     prompt:
       'Under the International Rules, in fog, a vessel you cannot see sounds one prolonged blast, repeated at intervals of not more than 2 minutes. What is she?',
     options: [
@@ -642,6 +693,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'ss-05',
     category: 'sound-signals',
+    level: 2,
     prompt:
       'Under the International Rules, in fog, a vessel you cannot see sounds two prolonged blasts about 2 seconds apart, repeated at intervals of not more than 2 minutes. What is she?',
     options: [
@@ -657,6 +709,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'ss-06',
     category: 'sound-signals',
+    level: 2,
     prompt:
       'Under the International Rules, in fog, you hear one prolonged blast followed by two short blasts, repeated at intervals of not more than 2 minutes. Which vessel could be sounding it?',
     options: [
@@ -672,6 +725,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'ss-07',
     category: 'sound-signals',
+    level: 1,
     prompt: 'What is the duration of a "short blast"?',
     options: ['About 1 second', 'About 2 seconds', '4 to 6 seconds', '8 to 10 seconds'],
     correctAnswer: 'About 1 second',
@@ -681,6 +735,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'ss-08',
     category: 'sound-signals',
+    level: 3,
     prompt: 'A vessel at anchor in restricted visibility rings a bell rapidly for about 5 seconds at intervals of not more than how many minutes?',
     options: ['1 minute', '2 minutes', '3 minutes', '5 minutes'],
     correctAnswer: '1 minute',
@@ -690,6 +745,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'ss-09',
     category: 'sound-signals',
+    level: 1,
     prompt: 'What does a signal of at least five short and rapid blasts mean?',
     options: [
       'I doubt whether you are taking sufficient action to avoid collision',
@@ -704,6 +760,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'ss-10',
     category: 'sound-signals',
+    level: 2,
     prompt:
       'Under the International Rules, in clear weather, a vessel hidden from you behind a headland in a winding channel sounds one prolonged blast, once. What is she signalling?',
     options: [
@@ -719,6 +776,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'ss-11',
     category: 'sound-signals',
+    level: 2,
     prompt:
       'Under the International Rules, in a narrow channel, the vessel coming up astern of you sounds two prolonged blasts followed by one short blast. What does it mean?',
     options: [
@@ -734,6 +792,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'ss-12',
     category: 'sound-signals',
+    level: 2,
     prompt:
       'Under the International Rules, in a narrow channel, the vessel coming up astern of you sounds two prolonged blasts followed by two short blasts. What does it mean?',
     options: [
@@ -749,6 +808,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'ss-13',
     category: 'sound-signals',
+    level: 2,
     prompt:
       'Under the International Rules, in a narrow channel, you have signalled that you intend to overtake. The vessel ahead answers with one prolonged, one short, one prolonged and one short blast. What does she mean?',
     options: [
@@ -764,6 +824,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'ss-14',
     category: 'sound-signals',
+    level: 2,
     prompt:
       'Under the International Rules, in fog, as you close a vessel you cannot see, she sounds one short, one prolonged and one short blast. What is she?',
     options: [
@@ -779,6 +840,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'ss-15',
     category: 'sound-signals',
+    level: 2,
     prompt:
       'Under the International Rules, in fog, you hear three separate strokes on a bell, rapid ringing for about 5 seconds, then three more separate strokes, repeated about once a minute. What is she?',
     options: [
@@ -794,6 +856,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'ss-16',
     category: 'sound-signals',
+    level: 1,
     prompt: 'What is the duration of a "prolonged blast"?',
     options: [
       'From four to six seconds',
@@ -813,6 +876,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-01',
     category: 'vessel-hierarchy',
+    level: 1,
     prompt: 'According to the COLREGS stand-on/give-way hierarchy, which vessel type has the highest priority (least burdened)?',
     options: [
       'Vessel not under command',
@@ -827,6 +891,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-02',
     category: 'vessel-hierarchy',
+    level: 2,
     prompt: 'A sailing vessel underway must keep clear of which of the following?',
     options: [
       'A power-driven vessel',
@@ -841,6 +906,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-03',
     category: 'vessel-hierarchy',
+    level: 2,
     prompt: 'In a crossing situation, a power-driven vessel has another vessel on her starboard side. Which vessel is the give-way vessel?',
     options: [
       'The vessel on the starboard side is give-way',
@@ -855,6 +921,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-04',
     category: 'vessel-hierarchy',
+    level: 2,
     prompt: 'In a head-on situation between two power-driven vessels, what must each vessel do?',
     options: [
       'The stand-on vessel maintains course; the give-way vessel turns to port',
@@ -869,6 +936,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-05',
     category: 'vessel-hierarchy',
+    level: 3,
     prompt: 'A vessel is considered to be overtaking when she approaches another vessel from a direction more than how many degrees abaft the beam?',
     options: ['22.5°', '45°', '67.5°', '90°'],
     correctAnswer: '22.5°',
@@ -878,6 +946,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-06',
     category: 'vessel-hierarchy',
+    level: 2,
     prompt: 'In an overtaking situation, which vessel is the give-way vessel?',
     options: [
       'The vessel being overtaken',
@@ -892,6 +961,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-07',
     category: 'vessel-hierarchy',
+    level: 1,
     prompt: 'What is the stand-on vessel\'s primary obligation when a risk of collision exists?',
     options: [
       'Take immediate avoiding action',
@@ -906,6 +976,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-08',
     category: 'vessel-hierarchy',
+    level: 3,
     prompt: 'Under Rule 17, a stand-on vessel MAY take action when:',
     options: [
       'She determines a risk of collision exists',
@@ -920,6 +991,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-09',
     category: 'vessel-hierarchy',
+    level: 2,
     prompt: 'A vessel engaged in fishing (with gear deployed) has priority over which of the following?',
     options: [
       'A vessel not under command',
@@ -934,6 +1006,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-10',
     category: 'vessel-hierarchy',
+    level: 3,
     prompt: 'Which rule governs responsibilities between vessels and defines the hierarchy of give-way obligations?',
     options: ['Rule 13', 'Rule 15', 'Rule 18', 'Rule 21'],
     correctAnswer: 'Rule 18',
@@ -943,6 +1016,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-11',
     category: 'vessel-hierarchy',
+    level: 2,
     prompt: 'Two sailing vessels are approaching with the wind on different sides. Which one keeps out of the way?',
     options: [
       'The vessel which has the wind on her port side',
@@ -957,6 +1031,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-12',
     category: 'vessel-hierarchy',
+    level: 2,
     prompt: 'Two sailing vessels have the wind on the same side. Which one keeps out of the way?',
     options: [
       'The vessel to windward',
@@ -971,6 +1046,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-13',
     category: 'vessel-hierarchy',
+    level: 2,
     prompt: 'What is required of the vessel BEING overtaken?',
     options: [
       'Maintain course and speed as the stand-on vessel',
@@ -985,6 +1061,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-14',
     category: 'vessel-hierarchy',
+    level: 2,
     prompt: 'In a narrow channel, a vessel of less than 20 metres or a sailing vessel must not do what?',
     options: [
       'Impede the passage of a vessel that can navigate only within the channel',
@@ -999,6 +1076,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-15',
     category: 'vessel-hierarchy',
+    level: 2,
     prompt: 'A vessel engaged in fishing in a narrow channel must not impede whom?',
     options: [
       'Any other vessel navigating within the channel',
@@ -1013,6 +1091,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-16',
     category: 'vessel-hierarchy',
+    level: 2,
     prompt: 'In a traffic separation scheme, a sailing vessel or a vessel of less than 20 metres must not impede whom?',
     options: [
       'A power-driven vessel following a traffic lane',
@@ -1027,6 +1106,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-17',
     category: 'vessel-hierarchy',
+    level: 2,
     prompt: 'A power-driven vessel underway must keep out of the way of which of these?',
     options: [
       'A vessel not under command, a RAM vessel, a fishing vessel and a sailing vessel',
@@ -1041,6 +1121,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-18',
     category: 'vessel-hierarchy',
+    level: 2,
     prompt: 'Which vessel is the stand-on vessel between two vessels NOT in sight of one another in restricted visibility?',
     options: [
       'Neither - Rule 19 applies and there is no stand-on vessel',
@@ -1055,6 +1136,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-19',
     category: 'vessel-hierarchy',
+    level: 2,
     prompt: 'What is required of a seaplane on the water?',
     options: [
       'She shall keep well clear of all vessels and avoid impeding their navigation',
@@ -1069,6 +1151,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
   {
     id: 'vh-20',
     category: 'vessel-hierarchy',
+    level: 1,
     prompt: 'Risk of collision shall be deemed to exist if which of these is true?',
     options: [
       'The compass bearing of an approaching vessel does not appreciably change',
@@ -1102,6 +1185,7 @@ const dayShapesQuestions: ColregsQuestion[] = [
   {
     id: 'ds-01',
     category: 'day-shapes',
+    level: 1,
     prompt: 'By day, a vessel is showing one black ball in her fore part and no other shape. What is she?',
     options: [
       'A vessel not under command',
@@ -1116,6 +1200,7 @@ const dayShapesQuestions: ColregsQuestion[] = [
   {
     id: 'ds-03',
     category: 'day-shapes',
+    level: 1,
     prompt: 'A vessel with her sails set is showing, forward, a single black cone with its apex downwards. What is she?',
     options: [
       'A sailing vessel under sail alone',
@@ -1130,6 +1215,7 @@ const dayShapesQuestions: ColregsQuestion[] = [
   {
     id: 'ds-04',
     category: 'day-shapes',
+    level: 1,
     prompt: 'A single black diamond is the only shape a vessel is showing. What does it tell you?',
     options: [
       'She is part of a tow - the towing vessel, or a vessel or object being towed',
@@ -1144,6 +1230,7 @@ const dayShapesQuestions: ColregsQuestion[] = [
   {
     id: 'ds-07',
     category: 'day-shapes',
+    level: 1,
     prompt: 'A vessel is showing three black balls in a vertical line. What is she?',
     options: [
       'A vessel not under command',
@@ -1158,6 +1245,7 @@ const dayShapesQuestions: ColregsQuestion[] = [
   {
     id: 'ds-08',
     category: 'day-shapes',
+    level: 3,
     prompt:
       'A vessel is showing three black balls: one near the foremast head and one at each end of the fore yard. What is she?',
     options: [
@@ -1173,6 +1261,7 @@ const dayShapesQuestions: ColregsQuestion[] = [
   {
     id: 'ds-10',
     category: 'day-shapes',
+    level: 3,
     prompt:
       'A vessel engaged in fishing, other than trawling, is showing her two cones and, in addition, the single cone above with its apex upwards. What does that extra cone tell you?',
     options: [
@@ -1188,6 +1277,7 @@ const dayShapesQuestions: ColregsQuestion[] = [
   {
     id: 'ds-12',
     category: 'day-shapes',
+    level: 3,
     prompt: 'Which vessel at anchor is NOT required to exhibit the anchor ball?',
     options: [
       'A vessel of less than 7 metres, not in or near a narrow channel, fairway or anchorage',
@@ -1202,6 +1292,7 @@ const dayShapesQuestions: ColregsQuestion[] = [
   {
     id: 'ds-13',
     category: 'day-shapes',
+    level: 3,
     prompt: 'Which vessel aground is NOT required to exhibit the three balls?',
     options: [
       'A vessel of less than 12 metres in length',
@@ -1216,6 +1307,7 @@ const dayShapesQuestions: ColregsQuestion[] = [
   {
     id: 'ds-16',
     category: 'day-shapes',
+    level: 3,
     prompt: 'Under Annex I, what is the minimum diameter of a ball shape on a vessel of 20 metres or more?',
     options: ['0.6 metres', '0.3 metres', '1.0 metres', '1.5 metres'],
     correctAnswer: '0.6 metres',
@@ -1240,6 +1332,7 @@ const vesselTypesQuestions: ColregsQuestion[] = [
   {
     id: 'vt-01',
     category: 'vessel-types',
+    level: 1,
     alsoOn: ['day-shapes'],
     prompt: 'This vessel is showing two black balls in a vertical line. What is she?',
     options: [
@@ -1255,6 +1348,7 @@ const vesselTypesQuestions: ColregsQuestion[] = [
   {
     id: 'vt-02',
     category: 'vessel-types',
+    level: 1,
     alsoOn: ['day-shapes'],
     prompt: 'This vessel displays a ball, a diamond and a ball in a vertical line. What is she?',
     options: [
@@ -1270,6 +1364,7 @@ const vesselTypesQuestions: ColregsQuestion[] = [
   {
     id: 'vt-03',
     category: 'vessel-types',
+    level: 1,
     alsoOn: ['day-shapes'],
     prompt: 'This vessel displays a single black cylinder. What is she?',
     options: [
@@ -1285,6 +1380,7 @@ const vesselTypesQuestions: ColregsQuestion[] = [
   {
     id: 'vt-04',
     category: 'vessel-types',
+    level: 1,
     alsoOn: ['day-shapes'],
     prompt: 'This vessel displays two cones with their apexes together, and has gear streaming astern. What is she?',
     options: [
@@ -1300,6 +1396,7 @@ const vesselTypesQuestions: ColregsQuestion[] = [
   {
     id: 'vt-05',
     category: 'vessel-types',
+    level: 1,
     alsoOn: ['day-shapes'],
     prompt: 'This vessel is under sail and carries no day shape at all. What is she?',
     options: [
@@ -1319,6 +1416,7 @@ const vesselTypesQuestions: ColregsQuestion[] = [
   {
     id: 'vt-06',
     category: 'vessel-types',
+    level: 3,
     alsoOn: ['day-shapes'],
     prompt: 'This vessel displays a single black diamond and has another vessel on a towline astern. What is she?',
     options: [
@@ -1348,6 +1446,7 @@ const anchorTypesQuestions: ColregsQuestion[] = [
   {
     id: 'an-01',
     category: 'anchor-types',
+    level: 1,
     prompt:
       'This anchor has two broad flat plates hinged at the crown, with a stock laid across it. What type is it?',
     options: ['Fluke anchor', 'Plow anchor', 'Claw anchor', 'Mushroom anchor'],
@@ -1358,6 +1457,7 @@ const anchorTypesQuestions: ColregsQuestion[] = [
   {
     id: 'an-02',
     category: 'anchor-types',
+    level: 1,
     prompt:
       'This anchor carries a single plowshare on the end of its shank, two wings rising to either side of one point. What type is it?',
     options: ['Plow anchor', 'Fluke anchor', 'Grapnel', 'Claw anchor'],
@@ -1368,6 +1468,7 @@ const anchorTypesQuestions: ColregsQuestion[] = [
   {
     id: 'an-03',
     category: 'anchor-types',
+    level: 1,
     prompt:
       'This anchor is a single casting with three heavy curved tines off one crown, a short shank and no stock. What type is it?',
     options: ['Claw anchor', 'Fluke anchor', 'Plow anchor', 'Mushroom anchor'],
@@ -1378,6 +1479,7 @@ const anchorTypesQuestions: ColregsQuestion[] = [
   {
     id: 'an-04',
     category: 'anchor-types',
+    level: 1,
     prompt:
       'This anchor has several thin hooked tines spaced around a long bare shaft. What type is it?',
     options: ['Grapnel', 'Claw anchor', 'Fluke anchor', 'Plow anchor'],
@@ -1388,6 +1490,7 @@ const anchorTypesQuestions: ColregsQuestion[] = [
   {
     id: 'an-05',
     category: 'anchor-types',
+    level: 1,
     prompt:
       'This anchor is an inverted bowl on a plain shank, with no fluke, point or tine anywhere on it. What type is it?',
     options: ['Mushroom anchor', 'Claw anchor', 'Plow anchor', 'Grapnel'],
@@ -1398,6 +1501,7 @@ const anchorTypesQuestions: ColregsQuestion[] = [
   {
     id: 'an-06',
     category: 'anchor-types',
+    level: 2,
     prompt:
       'You are anchoring on a firm sand bottom and want the most holding power you can get for the weight of gear you are able to handle. Which type is the strongest choice?',
     options: ['Fluke anchor', 'Grapnel', 'Mushroom anchor', 'Claw anchor'],
@@ -1408,6 +1512,7 @@ const anchorTypesQuestions: ColregsQuestion[] = [
   {
     id: 'an-07',
     category: 'anchor-types',
+    level: 2,
     prompt: 'A fluke anchor is at its best in sand and mud. On which bottom is it least reliable?',
     options: ['Rock', 'Soft mud', 'Firm sand', 'Silt'],
     correctAnswer: 'Rock',
@@ -1417,6 +1522,7 @@ const anchorTypesQuestions: ColregsQuestion[] = [
   {
     id: 'an-08',
     category: 'anchor-types',
+    level: 2,
     prompt:
       'You are lying to one anchor overnight and expect wind and tide to swing the boat right around. Which type is best known for resetting itself when the pull comes from a new direction?',
     options: ['Plow anchor', 'Grapnel', 'Mushroom anchor', 'Fluke anchor'],
@@ -1427,6 +1533,7 @@ const anchorTypesQuestions: ColregsQuestion[] = [
   {
     id: 'an-09',
     category: 'anchor-types',
+    level: 2,
     prompt: 'A plow anchor holds well on most bottoms. Which one is its known weak point?',
     options: ['Thick grass', 'Firm sand', 'Soft mud', 'Gravel'],
     correctAnswer: 'Thick grass',
@@ -1436,6 +1543,7 @@ const anchorTypesQuestions: ColregsQuestion[] = [
   {
     id: 'an-10',
     category: 'anchor-types',
+    level: 3,
     prompt: 'The CQR and the Delta are both plow anchors. What distinguishes one from the other?',
     options: [
       'The CQR has a hinged shank; the Delta\'s shank is fixed',
@@ -1450,6 +1558,7 @@ const anchorTypesQuestions: ColregsQuestion[] = [
   {
     id: 'an-11',
     category: 'anchor-types',
+    level: 2,
     prompt:
       'Which type sets quickly at almost any angle of approach and is a dependable choice on rock and on mixed bottoms?',
     options: ['Claw anchor', 'Fluke anchor', 'Mushroom anchor', 'Plow anchor'],
@@ -1460,6 +1569,7 @@ const anchorTypesQuestions: ColregsQuestion[] = [
   {
     id: 'an-12',
     category: 'anchor-types',
+    level: 2,
     prompt:
       'A dinghy needs to anchor over a rocky, debris-strewn bottom where the anchor has to catch in a crevice rather than bury itself. Which type is made for that?',
     options: ['Grapnel', 'Fluke anchor', 'Mushroom anchor', 'Plow anchor'],
@@ -1470,6 +1580,7 @@ const anchorTypesQuestions: ColregsQuestion[] = [
   {
     id: 'an-13',
     category: 'anchor-types',
+    level: 2,
     prompt:
       'Why is a mushroom anchor unsuitable as the working anchor for an overnight stop?',
     options: [
@@ -1507,6 +1618,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-01',
     category: 'buoyage',
+    level: 1,
     prompt:
       'Entering a channel from seaward in the United States, you see a flat-topped cylindrical buoy painted solid green. What is it?',
     options: [
@@ -1522,6 +1634,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-02',
     category: 'buoyage',
+    level: 1,
     prompt:
       'Entering a channel from seaward in the United States, you see a buoy that tapers to a blunt point at the top and is painted solid red. What is it?',
     options: [
@@ -1537,6 +1650,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-03',
     category: 'buoyage',
+    level: 1,
     prompt: 'What does the phrase "red right returning" actually instruct you to do?',
     options: [
       'Keep the red marks on your starboard side when returning from seaward toward a harbour or upstream',
@@ -1552,6 +1666,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-04',
     category: 'buoyage',
+    level: 3,
     prompt:
       'A pillar buoy is painted black above yellow and carries two black cones one above the other, both pointing upward. What is it?',
     options: [
@@ -1567,6 +1682,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-05',
     category: 'buoyage',
+    level: 3,
     prompt:
       'A pillar buoy is painted yellow above black and carries two black cones one above the other, both pointing downward. What is it?',
     options: [
@@ -1582,6 +1698,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-06',
     category: 'buoyage',
+    level: 3,
     prompt:
       'A pillar buoy is painted black, yellow, black in horizontal bands and carries two black cones mounted base to base. What is it?',
     options: [
@@ -1597,6 +1714,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-07',
     category: 'buoyage',
+    level: 3,
     prompt:
       'A pillar buoy is painted yellow, black, yellow in horizontal bands and carries two black cones mounted point to point. What is it?',
     options: [
@@ -1612,6 +1730,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-08',
     category: 'buoyage',
+    level: 3,
     prompt: 'What is a cardinal mark telling you?',
     options: [
       'The named side of the mark is where the safe water is',
@@ -1626,6 +1745,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-09',
     category: 'buoyage',
+    level: 1,
     prompt:
       'A buoy is painted black with one broad red horizontal band and carries two black spheres one above the other. What is it?',
     options: [
@@ -1641,6 +1761,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-10',
     category: 'buoyage',
+    level: 1,
     prompt: 'What does an isolated danger mark tell you about the water around it?',
     options: [
       'It is moored on or near a danger of limited extent that has navigable water all around it',
@@ -1656,6 +1777,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-11',
     category: 'buoyage',
+    level: 1,
     prompt:
       'A buoy is painted in red and white vertical stripes and carries a single red sphere as a topmark. What is it?',
     options: [
@@ -1671,6 +1793,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-12',
     category: 'buoyage',
+    level: 1,
     prompt:
       'A buoy is painted solid yellow and carries a single yellow X-shaped topmark. What is it?',
     options: [
@@ -1686,6 +1809,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-13',
     category: 'buoyage',
+    level: 1,
     prompt: 'What is a special mark there to indicate?',
     options: [
       'A special area or feature described in the chart or the Notices to Mariners, not a navigational channel side',
@@ -1701,6 +1825,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-14',
     category: 'buoyage',
+    level: 3,
     prompt:
       'A buoy on the Intracoastal Waterway carries a yellow triangle painted on it. Which side do you leave it on, following the ICW in the conventional direction?',
     options: [
@@ -1716,6 +1841,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-15',
     category: 'buoyage',
+    level: 3,
     prompt:
       'A buoy on the Intracoastal Waterway carries a yellow square painted on it. Which side do you leave it on, following the ICW in the conventional direction?',
     options: [
@@ -1731,6 +1857,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-16',
     category: 'buoyage',
+    level: 3,
     prompt:
       'You are running the ICW and come to a red nun buoy with a yellow SQUARE painted on it. How do you pass it?',
     options: [
@@ -1747,6 +1874,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-17',
     category: 'buoyage',
+    level: 3,
     prompt:
       'You have chartered in Europe, which buoys under IALA Region A. What is different there from the system used in the United States?',
     options: [
@@ -1763,6 +1891,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-18',
     category: 'buoyage',
+    level: 3,
     prompt:
       'Which marks mean exactly the same thing in IALA Region A as they do in IALA Region B?',
     options: [
@@ -1782,6 +1911,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-19',
     category: 'buoyage',
+    level: 2,
     prompt:
       'Returning from seaward, you come to a nun buoy banded red, green, red - red on top - where the channel divides. How do you pass it to stay in the preferred channel?',
     options: [
@@ -1797,6 +1927,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-20',
     category: 'buoyage',
+    level: 2,
     prompt:
       'Returning from seaward, you come to a can buoy banded green, red, green - green on top - where the channel divides. How do you pass it to stay in the preferred channel?',
     options: [
@@ -1816,6 +1947,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-21',
     category: 'buoyage',
+    level: 1,
     prompt:
       'Entering a channel from seaward, you see a piling carrying a green SQUARE board with a reflective green border. What is it?',
     options: [
@@ -1831,6 +1963,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-22',
     category: 'buoyage',
+    level: 1,
     prompt:
       'Entering a channel from seaward, you see a piling carrying a red TRIANGULAR board with a reflective red border. What is it?',
     options: [
@@ -1846,6 +1979,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-23',
     category: 'buoyage',
+    level: 2,
     prompt:
       'Why should you not treat a buoy\'s charted position as a fixed, exact position the way you can a daybeacon\'s?',
     options: [
@@ -1865,6 +1999,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-24',
     category: 'buoyage',
+    level: 2,
     prompt:
       'Ahead you see two marks on shore, one behind and higher than the other, and as you come on course the rear one appears directly above the front one. What are they telling you?',
     options: [
@@ -1880,6 +2015,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-25',
     category: 'buoyage',
+    level: 2,
     prompt:
       'Steering on a range, you see the rear mark appear to the RIGHT of the front mark. Which way are you off the line, and which way do you come back?',
     options: [
@@ -1899,6 +2035,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-26',
     category: 'buoyage',
+    level: 3,
     prompt:
       'On the Western Rivers system, what do the numbers on lights and daybeacons tell you?',
     options: [
@@ -1915,6 +2052,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-27',
     category: 'buoyage',
+    level: 3,
     prompt:
       'On the Western Rivers, a DIAMOND-shaped daymark stands on the river bank. What is it telling you?',
     options: [
@@ -1933,6 +2071,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-28',
     category: 'buoyage',
+    level: 1,
     prompt:
       'A white buoy carries an open orange DIAMOND, with nothing inside it. What category of regulatory mark is it?',
     options: [
@@ -1948,6 +2087,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-29',
     category: 'buoyage',
+    level: 1,
     prompt:
       'A white buoy carries an orange DIAMOND with an orange CROSS inside it. What does it mean?',
     options: [
@@ -1963,6 +2103,7 @@ const buoyageQuestions: ColregsQuestion[] = [
   {
     id: 'by-30',
     category: 'buoyage',
+    level: 1,
     prompt:
       'A white buoy carries an orange CIRCLE. What category of regulatory mark is it?',
     options: [
@@ -2001,6 +2142,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
   {
     id: 'cs-01',
     category: 'chart-symbols',
+    level: 1,
     prompt: 'A lighted buoy on the chart is annotated "Fl G 4s". What does that describe?',
     options: [
       'A green light flashing once every 4 seconds',
@@ -2015,6 +2157,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
   {
     id: 'cs-02',
     category: 'chart-symbols',
+    level: 1,
     prompt: 'What does the light character "Q" mean on a chart?',
     options: [
       'Quick flashing - a rapid, continuous flash of about 60 per minute',
@@ -2029,6 +2172,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
   {
     id: 'cs-03',
     category: 'chart-symbols',
+    level: 1,
     prompt: 'What does the light character "Iso" mean?',
     options: [
       'Isophase - equal periods of light and darkness',
@@ -2043,6 +2187,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
   {
     id: 'cs-04',
     category: 'chart-symbols',
+    level: 1,
     prompt: 'What does the light character "Occ" mean?',
     options: [
       'Occulting - the light is on longer than it is off',
@@ -2057,6 +2202,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
   {
     id: 'cs-05',
     category: 'chart-symbols',
+    level: 1,
     prompt: 'What does "F" mean when it opens a light description, as in "F R"?',
     options: [
       'Fixed - a steady light that does not flash at all',
@@ -2071,6 +2217,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
   {
     id: 'cs-06',
     category: 'chart-symbols',
+    level: 2,
     prompt: 'A buoy is charted as "Mo(A) W 8s". What is the light doing, and what kind of mark is it?',
     options: [
       'Flashing Morse code A - short then long - which is the light of a safe water mark',
@@ -2086,6 +2233,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
   {
     id: 'cs-07',
     category: 'chart-symbols',
+    level: 2,
     prompt: 'A buoy is charted as "Fl(2+1) R 6s". What does the (2+1) grouping tell you?',
     options: [
       'It is a composite group flashing light, the character of a preferred-channel junction mark',
@@ -2101,6 +2249,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
   {
     id: 'cs-08',
     category: 'chart-symbols',
+    level: 1,
     prompt: 'A sounding on the chart is annotated "Cy". What is the bottom there?',
     options: ['Clay', 'Coral', 'Cobbles', 'Chalk'],
     correctAnswer: 'Clay',
@@ -2110,6 +2259,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
   {
     id: 'cs-09',
     category: 'chart-symbols',
+    level: 2,
     prompt:
       'You are looking for somewhere to anchor and the soundings in the bay are annotated "Co". Why is that a poor choice of berth?',
     options: [
@@ -2126,6 +2276,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
   {
     id: 'cs-10',
     category: 'chart-symbols',
+    level: 1,
     prompt: 'A figure on the chart is printed underlined, as "3". What does the underline mean?',
     options: [
       'It is a drying height - the feature uncovers at low water, and the figure is how far it stands above chart datum',
@@ -2141,6 +2292,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
   {
     id: 'cs-11',
     category: 'chart-symbols',
+    level: 1,
     prompt: 'How do you know whether the soundings on a chart are in feet, fathoms or metres?',
     options: [
       'The chart says so in its title block, and often in the margin as well',
@@ -2155,6 +2307,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
   {
     id: 'cs-12',
     category: 'chart-symbols',
+    level: 1,
     prompt: 'A charted rock carries the note "PA". What is being said?',
     options: [
       'Position approximate - the feature exists, but where it is shown cannot be relied on',
@@ -2170,6 +2323,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
   {
     id: 'cs-13',
     category: 'chart-symbols',
+    level: 1,
     prompt: 'What does the abbreviation "Wk" mark?',
     options: [
       'A wreck',
@@ -2184,6 +2338,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
   {
     id: 'cs-14',
     category: 'chart-symbols',
+    level: 1,
     prompt: 'An aid to navigation is charted as "Bn". What kind of aid is it?',
     options: [
       'A beacon - a fixed aid built on the bottom or on shore, not a floating one',
@@ -2198,6 +2353,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
   {
     id: 'cs-15',
     category: 'chart-symbols',
+    level: 2,
     prompt: 'A magenta circle on the chart is labelled "Racon(B)". What is at that spot?',
     options: [
       'A radar transponder beacon, which paints the Morse letter B outward from its position on your radar',
@@ -2213,6 +2369,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
   {
     id: 'cs-16',
     category: 'chart-symbols',
+    level: 2,
     prompt: 'Lights, buoy light flares, restricted areas and recommended tracks are all printed in magenta. Why that colour?',
     options: [
       'It is the colour reserved for information the mariner must not miss, and it stays readable under a red night light',
@@ -2228,6 +2385,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
   {
     id: 'cs-17',
     category: 'chart-symbols',
+    level: 1,
     prompt: 'What is "U.S. Chart No. 1"?',
     options: [
       'The NOAA and NGA publication listing the symbols, abbreviations and terms used on US charts',
@@ -2263,6 +2421,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-01',
     category: 'distress-signals',
+    level: 1,
     prompt:
       'You see a bright red light burning as it descends slowly beneath a small canopy. What are you looking at?',
     options: [
@@ -2278,6 +2437,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-02',
     category: 'distress-signals',
+    level: 1,
     prompt:
       'A person is holding up a burning red light at the end of a short case. What are they signalling?',
     options: [
@@ -2293,6 +2453,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-03',
     category: 'distress-signals',
+    level: 1,
     prompt: 'A dense orange plume is rising from a small canister floating on the water. What is it?',
     options: [
       'A distress signal - a smoke signal giving off orange-coloured smoke',
@@ -2307,6 +2468,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-04',
     category: 'distress-signals',
+    level: 1,
     prompt:
       'A rocket climbs from a vessel and bursts into several separate red stars. Fired again a short while later, what is it?',
     options: [
@@ -2323,6 +2485,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-05',
     category: 'distress-signals',
+    level: 1,
     prompt:
       'A vessel hoists two code flags on one halyard: a blue and white chequered flag above a flag of five horizontal stripes, blue, white, red, white, blue. What is she saying?',
     options: [
@@ -2339,6 +2502,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-06',
     category: 'distress-signals',
+    level: 1,
     prompt:
       'A vessel has hoisted a plain square flag with a round black shape immediately above it. What does the pairing mean?',
     options: [
@@ -2355,6 +2519,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-07',
     category: 'distress-signals',
+    level: 1,
     prompt:
       'A person on a boat is slowly and repeatedly raising both outstretched arms to each side and lowering them again. What are they doing?',
     options: [
@@ -2371,6 +2536,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-08',
     category: 'distress-signals',
+    level: 1,
     prompt: 'What does a vessel showing flames on board, as from a burning tar barrel, indicate?',
     options: [
       'Distress - flames on the vessel are a listed distress signal',
@@ -2385,6 +2551,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-09',
     category: 'distress-signals',
+    level: 3,
     prompt:
       'A gun or other explosive signal is being fired as a distress signal. At what interval must it be fired?',
     options: [
@@ -2400,6 +2567,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-10',
     category: 'distress-signals',
+    level: 1,
     prompt: 'What does a continuous sounding with any fog-signalling apparatus mean?',
     options: [
       'Distress - it is a listed distress signal',
@@ -2414,6 +2582,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-11',
     category: 'distress-signals',
+    level: 1,
     prompt:
       'A signal is being made as three short, three long and three short, by flashing light. What is it, and how may it be sent?',
     options: [
@@ -2430,6 +2599,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-12',
     category: 'distress-signals',
+    level: 1,
     prompt: 'What is the listed distress signal sent by radiotelephony?',
     options: [
       'The spoken word "Mayday"',
@@ -2444,6 +2614,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-13',
     category: 'distress-signals',
+    level: 1,
     prompt:
       'A crew member activates the vessel\'s EPIRB. Is that a distress signal in the same sense as a flare?',
     options: [
@@ -2460,6 +2631,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-14',
     category: 'distress-signals',
+    level: 2,
     prompt:
       'You would like to use a red parachute flare to attract the attention of a friend ashore. What does the Convention say?',
     options: [
@@ -2476,6 +2648,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-15',
     category: 'distress-signals',
+    level: 3,
     prompt: 'What do the Rules require of a vessel in distress that requires assistance?',
     options: [
       'That she use or exhibit the signals set out in the annex on distress signals',
@@ -2490,6 +2663,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-16',
     category: 'distress-signals',
+    level: 1,
     prompt: 'Which of these is NOT a distress signal?',
     options: [
       'A white flare',
@@ -2507,6 +2681,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-17',
     category: 'distress-signals',
+    level: 3,
     prompt:
       'A DSC-equipped VHF set sends a distress alert when its red button is held. On which VHF channel does Annex IV list that alert?',
     options: ['Channel 70', 'Channel 16', 'Channel 13', 'Channel 9'],
@@ -2517,6 +2692,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-18',
     category: 'distress-signals',
+    level: 3,
     prompt:
       'A ship triggers a distress alert through her Inmarsat satellite terminal rather than by radio. Is that on the list of distress signals?',
     options: [
@@ -2533,6 +2709,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-19',
     category: 'distress-signals',
+    level: 3,
     prompt:
       'On your X-band radar a line of twelve dots appears, running outward from one bearing. What is producing it?',
     options: [
@@ -2553,6 +2730,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-20',
     category: 'distress-signals',
+    level: 3,
     prompt:
       'A vivid green-yellow stain is spreading across the water from a small packet. What is it, and where does it stand in Annex IV?',
     options: [
@@ -2569,6 +2747,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-21',
     category: 'distress-signals',
+    level: 3,
     prompt:
       'Survivors spread a sheet of orange canvas with a black square and a black circle on it. What is it for?',
     options: [
@@ -2588,6 +2767,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-22',
     category: 'distress-signals',
+    level: 3,
     prompt:
       'On US inland waters, a high-intensity white light is flashing from a small boat at about sixty times a minute. What does it mean?',
     options: [
@@ -2604,6 +2784,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-23',
     category: 'distress-signals',
+    level: 2,
     prompt:
       'You are not in distress, but you need to get the attention of a vessel that is standing into danger. What do the Rules allow?',
     options: [
@@ -2620,6 +2801,7 @@ const distressSignalsQuestions: ColregsQuestion[] = [
   {
     id: 'di-24',
     category: 'distress-signals',
+    level: 3,
     prompt:
       'Under the International Rules, what does Rule 36 say about using a strobe light to attract another vessel\'s attention?',
     options: [
@@ -2656,6 +2838,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
   {
     id: 'vf-01',
     category: 'vhf-procedure',
+    level: 1,
     prompt:
       'Which call is made when a vessel or a person is in grave and imminent danger and requires immediate assistance?',
     options: ['Mayday', 'Pan-Pan', 'Securite', 'Seelonce'],
@@ -2666,6 +2849,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
   {
     id: 'vf-02',
     category: 'vhf-procedure',
+    level: 1,
     prompt:
       'Which call is made for an urgent message about the safety of a vessel or a person, where nobody is in immediate danger of losing their life?',
     options: ['Pan-Pan', 'Mayday', 'Securite', 'Seelonce'],
@@ -2676,6 +2860,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
   {
     id: 'vf-03',
     category: 'vhf-procedure',
+    level: 1,
     prompt:
       'Which call announces a message about navigational safety or an important meteorological warning?',
     options: ['Securite', 'Pan-Pan', 'Mayday', 'Seelonce'],
@@ -2686,6 +2871,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
   {
     id: 'vf-04',
     category: 'vhf-procedure',
+    level: 1,
     prompt: 'On which VHF channel are all three of those calls made?',
     options: ['Channel 16', 'Channel 13', 'Channel 22A', 'Channel 9'],
     correctAnswer: 'Channel 16',
@@ -2695,6 +2881,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
   {
     id: 'vf-05',
     category: 'vhf-procedure',
+    level: 2,
     prompt: 'How many times is the word "Mayday" spoken at the start of a distress call?',
     options: ['Three times', 'Once', 'Twice', 'Continuously until answered'],
     correctAnswer: 'Three times',
@@ -2704,6 +2891,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
   {
     id: 'vf-06',
     category: 'vhf-procedure',
+    level: 2,
     prompt: 'What immediately follows "Mayday, Mayday, Mayday" in a distress call?',
     options: [
       '"This is" followed by the vessel\'s name, spoken three times',
@@ -2718,6 +2906,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
   {
     id: 'vf-07',
     category: 'vhf-procedure',
+    level: 2,
     prompt:
       'Having said "Mayday" once more and given your vessel\'s name, what is the next thing you pass?',
     options: [
@@ -2733,6 +2922,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
   {
     id: 'vf-08',
     category: 'vhf-procedure',
+    level: 2,
     prompt: 'After the position, what else does a distress call have to carry?',
     options: [
       'The nature of the distress, the assistance you want, and the number of persons on board',
@@ -2748,6 +2938,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
   {
     id: 'vf-09',
     category: 'vhf-procedure',
+    level: 2,
     prompt:
       'There is a fire in your engine compartment. It is spreading, you cannot control it, and you are preparing to abandon. Which call do you make?',
     options: ['Mayday', 'Pan-Pan', 'Securite', 'A routine call to the marina on a working channel'],
@@ -2758,6 +2949,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
   {
     id: 'vf-10',
     category: 'vhf-procedure',
+    level: 2,
     prompt:
       'Your engine has failed and you are drifting slowly toward a rocky shore about a mile downwind. Nobody is hurt and the boat is sound. Which call do you make?',
     options: ['Pan-Pan', 'Mayday', 'Securite', 'No call - wait until you are closer to the rocks'],
@@ -2768,6 +2960,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
   {
     id: 'vf-11',
     category: 'vhf-procedure',
+    level: 2,
     prompt:
       'You pass a half-submerged shipping container drifting in a busy fairway. Which call do you make?',
     options: ['Securite', 'Pan-Pan', 'Mayday', 'None - report it by telephone once ashore'],
@@ -2778,6 +2971,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
   {
     id: 'vf-12',
     category: 'vhf-procedure',
+    level: 2,
     prompt:
       'A coast station is about to broadcast a gale warning. Which word will open the announcement?',
     options: ['Securite', 'Mayday', 'Pan-Pan', 'Seelonce'],
@@ -2788,6 +2982,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
   {
     id: 'vf-13',
     category: 'vhf-procedure',
+    level: 2,
     prompt:
       'You hear a Mayday from a vessel some distance away. You are not in a position to help. What do you do?',
     options: [
@@ -2803,6 +2998,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
   {
     id: 'vf-14',
     category: 'vhf-procedure',
+    level: 2,
     prompt:
       'You can see a boat in serious trouble, and you have heard her try to call for help on a radio that is clearly not transmitting. What do you send?',
     options: [
@@ -2818,6 +3014,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
   {
     id: 'vf-15',
     category: 'vhf-procedure',
+    level: 2,
     prompt: 'You want to arrange a berth with a marina on VHF. How is the channel used?',
     options: [
       'Call briefly on 16, agree a working channel, and pass the whole message there',
@@ -2832,6 +3029,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
   {
     id: 'vf-16',
     category: 'vhf-procedure',
+    level: 1,
     prompt: 'What is the difference between "Over" and "Out"?',
     options: [
       'Over invites a reply; Out ends the exchange, and the two are never said together',
@@ -2846,6 +3044,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
   {
     id: 'vf-17',
     category: 'vhf-procedure',
+    level: 2,
     prompt: 'You have sent a DSC distress alert from your radio. What do you do next?',
     options: [
       'Follow it immediately with a spoken Mayday call on Channel 16',
@@ -2883,6 +3082,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-01',
     category: 'pfd-types',
+    level: 1,
     prompt:
       'This device has a deep collar that sits behind the wearer\'s head and two heavy chest panels. Under the older labelling, what is it?',
     options: [
@@ -2898,6 +3098,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-02',
     category: 'pfd-types',
+    level: 1,
     prompt:
       'This device is a zip-fronted vest with armholes, no collar, and it stops at the waist. Under the older labelling, what is it?',
     options: [
@@ -2913,6 +3114,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-03',
     category: 'pfd-types',
+    level: 1,
     prompt:
       'This device is a ring with grab lines seized round the outside of it. Under the older labelling, what is it?',
     options: [
@@ -2928,6 +3130,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-04',
     category: 'pfd-types',
+    level: 1,
     prompt:
       'This device is a square foam cushion with a grab strap on each side. Under the older labelling, what is it?',
     options: [
@@ -2943,6 +3146,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-05',
     category: 'pfd-types',
+    level: 1,
     prompt:
       'This device is worn flat and deflated, with suspender straps, a small gas cylinder and a pull tab. Under the older labelling, what is it?',
     options: [
@@ -2958,6 +3162,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-06',
     category: 'pfd-types',
+    level: 1,
     prompt: 'Which of the wearable types is designed to turn most unconscious wearers face-up?',
     options: [
       'Type I',
@@ -2972,6 +3177,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-07',
     category: 'pfd-types',
+    level: 3,
     prompt: 'What is the minimum buoyancy of an adult Type I offshore life jacket?',
     options: ['22 pounds', '15.5 pounds', '7 pounds', '35 pounds'],
     correctAnswer: '22 pounds',
@@ -2981,6 +3187,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-08',
     category: 'pfd-types',
+    level: 1,
     prompt:
       'Which wearable type is intended for calm inland water where a quick rescue is likely, and carries 15.5 pounds of buoyancy for an adult?',
     options: [
@@ -2996,6 +3203,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-09',
     category: 'pfd-types',
+    level: 2,
     prompt: 'Why can a Type IV device never be counted as one of the wearable PFDs a boat carries?',
     options: [
       'It is designed to be thrown to a person in the water, not worn, so it does nothing for someone who is knocked overboard unconscious',
@@ -3011,6 +3219,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-10',
     category: 'pfd-types',
+    level: 2,
     prompt: 'Under what condition does a Type V special-use device satisfy the carriage requirement?',
     options: [
       'Only when it is worn, and worn in the way its own label specifies',
@@ -3025,6 +3234,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-11',
     category: 'pfd-types',
+    level: 2,
     prompt:
       'You are crossing offshore in cold water, hours from the nearest help, and you may end up in the water for a long time. Which device do you want?',
     options: [
@@ -3040,6 +3250,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-12',
     category: 'pfd-types',
+    level: 2,
     prompt:
       'You are paddling and dinghy sailing on a lake, close to shore and in company, and you need to move freely. Which device fits the use?',
     options: [
@@ -3055,6 +3266,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-13',
     category: 'pfd-types',
+    level: 3,
     prompt:
       'The Coast Guard is retiring the Type I to Type V codes. What is replacing them on new labels?',
     options: [
@@ -3071,6 +3283,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-14',
     category: 'pfd-types',
+    level: 3,
     prompt:
       'A new life jacket is labelled Level 150. Which of the older type codes is it closest to?',
     options: ['Type I', 'Type III', 'Type IV', 'Type V'],
@@ -3081,6 +3294,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-15',
     category: 'pfd-types',
+    level: 2,
     prompt:
       'Your life jackets are labelled with the old type codes. Are they still acceptable now that performance levels are appearing?',
     options: [
@@ -3097,6 +3311,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-16',
     category: 'pfd-types',
+    level: 3,
     prompt: 'What do the icons on a new performance-level label tell you?',
     options: [
       'Where the device is suitable to use, and what it should not be relied on for',
@@ -3114,6 +3329,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-17',
     category: 'pfd-types',
+    level: 3,
     prompt:
       'Under the federal rule, when must a child under 13 aboard a recreational vessel be wearing a Coast Guard-approved PFD?',
     options: [
@@ -3130,6 +3346,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-18',
     category: 'pfd-types',
+    level: 3,
     prompt: 'A child weighs 40 pounds. Which size of PFD is labelled for them?',
     options: [
       'Child - 30 to 50 pounds',
@@ -3144,6 +3361,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-19',
     category: 'pfd-types',
+    level: 2,
     prompt:
       'An adult life jacket is put on a 45-pound child, with every strap cinched as tight as it goes. Does it meet the carriage requirement for that child?',
     options: [
@@ -3159,6 +3377,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-20',
     category: 'pfd-types',
+    level: 2,
     prompt:
       'You have fastened a life jacket on someone. What is the quick check that it actually fits?',
     options: [
@@ -3177,6 +3396,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-21',
     category: 'pfd-types',
+    level: 3,
     prompt: 'Who are inflatable life jackets NOT approved for?',
     options: [
       'Anyone under 16, or anyone weighing less than 80 pounds',
@@ -3191,6 +3411,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-22',
     category: 'pfd-types',
+    level: 1,
     prompt: 'What is the difference between a manual and an automatic inflatable life jacket?',
     options: [
       'A manual one inflates only when the wearer pulls the tab; an automatic one also fires by itself when it is immersed',
@@ -3206,6 +3427,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-23',
     category: 'pfd-types',
+    level: 2,
     prompt: 'What must be true of an inflatable life jacket for it to be in serviceable condition?',
     options: [
       'Its inflation system is armed with a full gas cylinder, its status indicators show it ready, and its oral tube and chamber are sound',
@@ -3221,6 +3443,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-24',
     category: 'pfd-types',
+    level: 2,
     prompt: 'Your inflatable fired when you went over the side. What has to happen before it counts as a life jacket again?',
     options: [
       'It must be rearmed with a new cylinder and fresh firing parts, then checked, before it is worn again',
@@ -3236,6 +3459,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-25',
     category: 'pfd-types',
+    level: 1,
     prompt: 'What is the oral inflation tube on an inflatable life jacket for?',
     options: [
       'To inflate or top up the chamber by mouth if the cylinder fails, or to add air after it fires',
@@ -3253,6 +3477,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-26',
     category: 'pfd-types',
+    level: 2,
     prompt:
       'An old foam jacket has a torn cover with foam showing, and the foam inside has gone hard. Does it still count toward the carriage requirement?',
     options: [
@@ -3269,6 +3494,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-27',
     category: 'pfd-types',
+    level: 2,
     prompt:
       'The wearable life jackets are still in their plastic wrap, locked in a forward locker. What does the stowage rule require?',
     options: [
@@ -3285,6 +3511,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-28',
     category: 'pfd-types',
+    level: 3,
     prompt: 'A 17-foot canoe carries a wearable PFD for each person. Does it also need a throwable?',
     options: [
       'No - canoes and kayaks 16 feet or more are exempt from carrying the additional throwable',
@@ -3300,6 +3527,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-29',
     category: 'pfd-types',
+    level: 3,
     prompt: 'Which of these is exempt from the requirement to carry ANY PFD?',
     options: [
       'A sailboard',
@@ -3314,6 +3542,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
   {
     id: 'pf-30',
     category: 'pfd-types',
+    level: 3,
     prompt: 'A new life jacket is labelled Level 100. Which of the older type codes is it closest to?',
     options: ['Type II', 'Type I', 'Type IV', 'Type V'],
     correctAnswer: 'Type II',
@@ -3340,6 +3569,7 @@ const fireSafetyQuestions: ColregsQuestion[] = [
   {
     id: 'fs-01',
     category: 'fire-safety',
+    level: 1,
     prompt: 'What burns in a Class A fire?',
     options: [
       'Ordinary combustibles - wood, cloth, paper, canvas',
@@ -3354,6 +3584,7 @@ const fireSafetyQuestions: ColregsQuestion[] = [
   {
     id: 'fs-02',
     category: 'fire-safety',
+    level: 1,
     prompt: 'What burns in a Class B fire?',
     options: [
       'Flammable liquids - petrol, diesel, oil, grease',
@@ -3368,6 +3599,7 @@ const fireSafetyQuestions: ColregsQuestion[] = [
   {
     id: 'fs-03',
     category: 'fire-safety',
+    level: 1,
     prompt: 'What burns in a Class C fire?',
     options: [
       'Energised electrical equipment - wiring, panels, motors',
@@ -3382,6 +3614,7 @@ const fireSafetyQuestions: ColregsQuestion[] = [
   {
     id: 'fs-04',
     category: 'fire-safety',
+    level: 1,
     prompt: 'What burns in a Class D fire?',
     options: [
       'Combustible metals - magnesium, titanium, sodium',
@@ -3396,6 +3629,7 @@ const fireSafetyQuestions: ColregsQuestion[] = [
   {
     id: 'fs-05',
     category: 'fire-safety',
+    level: 1,
     prompt: 'What burns in a Class K fire, and what puts it out?',
     options: [
       'Cooking oils and fats - put out with a wet chemical agent',
@@ -3410,6 +3644,7 @@ const fireSafetyQuestions: ColregsQuestion[] = [
   {
     id: 'fs-06',
     category: 'fire-safety',
+    level: 2,
     prompt: 'Why must water never be used on a burning fuel spill?',
     options: [
       'The fuel floats on the water and the fire is carried wherever the water runs',
@@ -3425,6 +3660,7 @@ const fireSafetyQuestions: ColregsQuestion[] = [
   {
     id: 'fs-07',
     category: 'fire-safety',
+    level: 1,
     prompt: 'What three things must be present together for a fire to burn?',
     options: [
       'Fuel, heat and oxygen',
@@ -3439,6 +3675,7 @@ const fireSafetyQuestions: ColregsQuestion[] = [
   {
     id: 'fs-08',
     category: 'fire-safety',
+    level: 1,
     prompt: 'What do the four steps of PASS stand for when using a portable extinguisher?',
     options: [
       'Pull the pin, Aim at the base, Squeeze the handle, Sweep side to side',
@@ -3453,6 +3690,7 @@ const fireSafetyQuestions: ColregsQuestion[] = [
   {
     id: 'fs-09',
     category: 'fire-safety',
+    level: 2,
     prompt: 'Where do you aim the extinguisher?',
     options: [
       'At the base of the flames, where the fuel is',
@@ -3467,6 +3705,7 @@ const fireSafetyQuestions: ColregsQuestion[] = [
   {
     id: 'fs-10',
     category: 'fire-safety',
+    level: 2,
     prompt:
       'You have a fire in the engine compartment and the boat is under way. What do you do before fighting it?',
     options: [
@@ -3483,6 +3722,7 @@ const fireSafetyQuestions: ColregsQuestion[] = [
   {
     id: 'fs-11',
     category: 'fire-safety',
+    level: 2,
     prompt:
       'Why should you not throw open the engine hatch to fight a fire in the compartment?',
     options: [
@@ -3499,6 +3739,7 @@ const fireSafetyQuestions: ColregsQuestion[] = [
   {
     id: 'fs-12',
     category: 'fire-safety',
+    level: 1,
     prompt: 'What does the letter in an extinguisher rating such as B-I tell you?',
     options: [
       'The class of fire the extinguisher is rated to fight',
@@ -3536,6 +3777,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-01',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'What is the forward part of a boat called?',
     options: ['The bow', 'The stern', 'The beam', 'The transom'],
     correctAnswer: 'The bow',
@@ -3545,6 +3787,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-02',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'What is the after part of a boat called?',
     options: ['The stern', 'The bow', 'The keel', 'The quarter'],
     correctAnswer: 'The stern',
@@ -3554,6 +3797,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-03',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'What is the flat surface closing the after end of the hull called?',
     options: ['The transom', 'The stern', 'The thwart', 'The gunwale'],
     correctAnswer: 'The transom',
@@ -3563,6 +3807,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-04',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'What is the backbone running fore and aft along the bottom of the hull called?',
     options: ['The keel', 'The chine', 'The rudder', 'The gunwale'],
     correctAnswer: 'The keel',
@@ -3572,6 +3817,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-05',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'What is the upper edge of a boat\'s side called?',
     options: ['The gunwale', 'The thwart', 'The transom', 'The waterline'],
     correctAnswer: 'The gunwale',
@@ -3581,6 +3827,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-06',
     category: 'deck-seamanship',
+    level: 1,
     prompt:
       'What is the distance from the waterline up to the lowest point of the gunwale called?',
     options: ['Freeboard', 'Draft', 'Beam', 'Trim'],
@@ -3591,6 +3838,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-07',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'What is the distance from the waterline down to the lowest point of the hull called?',
     options: ['Draft', 'Freeboard', 'Beam', 'Bilge'],
     correctAnswer: 'Draft',
@@ -3600,6 +3848,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-08',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'What is the blade hung aft, below the waterline, that steers the boat called?',
     options: ['The rudder', 'The keel', 'The tiller', 'The transom'],
     correctAnswer: 'The rudder',
@@ -3609,6 +3858,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-09',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'What is the line where the hull meets the surface of the water called?',
     options: ['The waterline', 'The chine', 'The gunwale', 'The keel line'],
     correctAnswer: 'The waterline',
@@ -3618,6 +3868,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-10',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'What is the width of a boat at her widest point called?',
     options: ['The beam', 'The freeboard', 'The draft', 'The bilge'],
     correctAnswer: 'The beam',
@@ -3627,6 +3878,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-11',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'What is a seat fitted athwartships in an open boat called?',
     options: ['A thwart', 'A gunwale', 'A bulkhead', 'A sole'],
     correctAnswer: 'A thwart',
@@ -3636,6 +3888,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-12',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'What is the middle part of a boat, along her length, called?',
     options: ['Amidships', 'Abeam', 'Abaft', 'Aloft'],
     correctAnswer: 'Amidships',
@@ -3645,6 +3898,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-13',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'Looking forward from the stern, which side of the boat is the port side?',
     options: [
       'The left-hand side',
@@ -3659,6 +3913,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-14',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'What is a bend?',
     options: [
       'A knot that joins two ropes together',
@@ -3673,6 +3928,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-15',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'What is a hitch?',
     options: [
       'A knot that makes a rope fast to an object such as a ring, a rail or a spar',
@@ -3687,6 +3943,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-16',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'What is the bitter end of a rope?',
     options: [
       'The free end - the last of the rope, the end not made fast or in use',
@@ -3701,6 +3958,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-17',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'What is the standing part of a rope?',
     options: [
       'The part not being worked - the length between the working end and the bitter end',
@@ -3716,6 +3974,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-18',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'What is a bight?',
     options: [
       'A curve or slack loop in a rope where the ends do not cross',
@@ -3730,6 +3989,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-19',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'What does the lay of a rope refer to?',
     options: [
       'The direction in which its strands are twisted together',
@@ -3744,6 +4004,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-20',
     category: 'deck-seamanship',
+    level: 1,
     prompt: 'What is a hawser?',
     options: [
       'A heavy rope or cable used for towing or mooring',
@@ -3758,6 +4019,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-21',
     category: 'deck-seamanship',
+    level: 2,
     prompt:
       'Why is nylon the usual choice for an anchor rode and for dock lines, rather than polyester or polypropylene?',
     options: [
@@ -3774,6 +4036,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-22',
     category: 'deck-seamanship',
+    level: 2,
     prompt: 'Which rope floats, and what is that useful for?',
     options: [
       'Polypropylene - it makes a heaving line or a rescue line that stays on the surface',
@@ -3789,6 +4052,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-23',
     category: 'deck-seamanship',
+    level: 2,
     prompt: 'The order "midships" is given. What does the helmsman do?',
     options: [
       'Bring the rudder to the centreline, so there is no rudder angle either way',
@@ -3803,6 +4067,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-24',
     category: 'deck-seamanship',
+    level: 2,
     prompt: 'The order "steady as she goes" is given. What does the helmsman do?',
     options: [
       'Hold the heading the boat is on at the moment the order is given, and report that heading',
@@ -3818,6 +4083,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-25',
     category: 'deck-seamanship',
+    level: 2,
     prompt: 'The order "shift your rudder" is given. What does the helmsman do?',
     options: [
       'Put on the same amount of rudder on the opposite side',
@@ -3832,6 +4098,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-26',
     category: 'deck-seamanship',
+    level: 2,
     prompt: 'The order "meet her" is given while the boat is swinging. What does the helmsman do?',
     options: [
       'Use rudder the opposite way to check the swing, without turning the boat back',
@@ -3846,6 +4113,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
   {
     id: 'dk-27',
     category: 'deck-seamanship',
+    level: 2,
     prompt: 'What does a helmsman do on receiving a helm order?',
     options: [
       'Repeat the order back word for word, carry it out, and report when it has been carried out',
@@ -3889,6 +4157,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-01',
     category: 'weather',
+    level: 1,
     prompt: 'What does the Beaufort scale measure?',
     options: [
       'Wind force, estimated from its observed effect on the sea and on shore',
@@ -3904,6 +4173,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-02',
     category: 'weather',
+    level: 1,
     prompt: 'How many forces does the Beaufort scale have?',
     options: [
       '13, numbered 0 to 12',
@@ -3918,6 +4188,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-03',
     category: 'weather',
+    level: 1,
     prompt: 'What is force 0 on the Beaufort scale called?',
     options: ['Calm', 'Light air', 'Slack', 'Still'],
     correctAnswer: 'Calm',
@@ -3927,6 +4198,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-04',
     category: 'weather',
+    level: 1,
     prompt: 'The sea is like a mirror, without a ripple anywhere on it. What force is this?',
     options: ['Force 0', 'Force 1', 'Force 2', 'Force 3'],
     correctAnswer: 'Force 0',
@@ -3936,6 +4208,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-05',
     category: 'weather',
+    level: 1,
     prompt: 'What is force 12, the top of the Beaufort scale, called?',
     options: ['Hurricane force', 'Violent storm', 'Severe storm', 'Typhoon force'],
     correctAnswer: 'Hurricane force',
@@ -3945,6 +4218,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-06',
     category: 'weather',
+    level: 1,
     prompt: 'What is force 8 called?',
     options: ['Gale', 'Near gale', 'Strong gale', 'Strong breeze'],
     correctAnswer: 'Gale',
@@ -3954,6 +4228,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-07',
     category: 'weather',
+    level: 1,
     prompt: 'What is force 7 called?',
     options: ['Near gale', 'Gale', 'Strong breeze', 'Moderate gale'],
     correctAnswer: 'Near gale',
@@ -3963,6 +4238,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-08',
     category: 'weather',
+    level: 3,
     prompt: 'At roughly what wind speed does force 8, a gale, begin?',
     options: ['About 34 knots', 'About 12 knots', 'About 22 knots', 'About 64 knots'],
     correctAnswer: 'About 34 knots',
@@ -3972,6 +4248,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-09',
     category: 'weather',
+    level: 1,
     prompt: 'At about which force do whitecaps first begin to appear on the sea?',
     options: ['Force 3', 'Force 1', 'Force 6', 'Force 8'],
     correctAnswer: 'Force 3',
@@ -3981,6 +4258,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-10',
     category: 'weather',
+    level: 1,
     prompt: 'What is force 6 called?',
     options: ['Strong breeze', 'Fresh breeze', 'Near gale', 'Moderate breeze'],
     correctAnswer: 'Strong breeze',
@@ -3990,6 +4268,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-11',
     category: 'weather',
+    level: 1,
     prompt: 'What is force 11 called?',
     options: ['Violent storm', 'Storm', 'Strong gale', 'Hurricane force'],
     correctAnswer: 'Violent storm',
@@ -3999,6 +4278,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-12',
     category: 'weather',
+    level: 3,
     prompt:
       'Two published Beaufort tables give slightly different wind speeds for the same force. What explains this?',
     options: [
@@ -4015,6 +4295,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-13',
     category: 'weather',
+    level: 2,
     prompt:
       'High, thin, wispy streaks of cloud with hooked tails - mares\' tails - appear. What do they foretell?',
     options: [
@@ -4031,6 +4312,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-14',
     category: 'weather',
+    level: 2,
     prompt:
       'Detached heaped clouds with flat bases and bright cauliflower tops drift across a blue sky. What do they indicate?',
     options: [
@@ -4046,6 +4328,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-15',
     category: 'weather',
+    level: 2,
     prompt:
       'A cloud has grown into a towering dark mass with a flattened, spreading top. What does it mean for a small boat?',
     options: [
@@ -4061,6 +4344,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-16',
     category: 'weather',
+    level: 2,
     prompt:
       'The sky fills with small white cloudlets in a rippled, regular pattern - a mackerel sky. What does it foretell?',
     options: [
@@ -4076,6 +4360,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-17',
     category: 'weather',
+    level: 2,
     prompt: 'A bright ring appears around the sun. What does it usually indicate?',
     options: [
       'An approaching front, with a change of weather to follow',
@@ -4090,6 +4375,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-18',
     category: 'weather',
+    level: 2,
     prompt: 'What causes a halo around the sun or the moon?',
     options: [
       'Light refracted through ice crystals in high cloud',
@@ -4104,6 +4390,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-19',
     category: 'weather',
+    level: 2,
     prompt: 'Which cloud form calls for action now rather than a forecast for tomorrow?',
     options: ['Cumulonimbus', 'Cirrus', 'Cirrocumulus', 'Fair-weather cumulus'],
     correctAnswer: 'Cumulonimbus',
@@ -4113,6 +4400,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-20',
     category: 'weather',
+    level: 2,
     prompt:
       'A tall storm cloud has spread out into a flat anvil shape at its top. What does the anvil tell you?',
     options: [
@@ -4129,6 +4417,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-21',
     category: 'weather',
+    level: 1,
     prompt: 'What does "red sky at night, sailor\'s delight" traditionally mean?',
     options: [
       'Fair weather is likely, because the clear air is to the west where the weather comes from',
@@ -4144,6 +4433,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-22',
     category: 'weather',
+    level: 1,
     prompt: 'What does "red sky at morning, sailors take warning" traditionally mean?',
     options: [
       'Bad weather is likely, because the clear air is to the east and has already gone past',
@@ -4159,6 +4449,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-23',
     category: 'weather',
+    level: 2,
     prompt: 'The wind is backing. What is it doing, and what does it suggest?',
     options: [
       'Shifting counterclockwise, suggesting a low pressure system approaching and worsening weather',
@@ -4174,6 +4465,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-24',
     category: 'weather',
+    level: 2,
     prompt: 'The wind is veering. What is it doing, and what does it suggest?',
     options: [
       'Shifting clockwise, suggesting high pressure and generally improving weather',
@@ -4189,6 +4481,7 @@ const weatherQuestions: ColregsQuestion[] = [
   {
     id: 'wx-25',
     category: 'weather',
+    level: 2,
     prompt:
       'The wind has shifted from southwest round to west, and then to northwest. What has it done?',
     options: ['Veered', 'Backed', 'Hauled aft', 'Freshened'],
@@ -4225,6 +4518,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-01',
     category: 'tides',
+    level: 1,
     prompt: 'What is a flood tide?',
     options: [
       'The incoming tide, when the water level is rising',
@@ -4239,6 +4533,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-02',
     category: 'tides',
+    level: 1,
     prompt: 'What is an ebb tide?',
     options: [
       'The outgoing tide, when the water level is falling',
@@ -4253,6 +4548,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-03',
     category: 'tides',
+    level: 1,
     prompt: 'What is slack water?',
     options: [
       'The brief period around the turn when there is little or no current running',
@@ -4268,6 +4564,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-04',
     category: 'tides',
+    level: 1,
     prompt: 'What is a spring tide?',
     options: [
       'A tide with an unusually large range, at new and full moon',
@@ -4282,6 +4579,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-05',
     category: 'tides',
+    level: 1,
     prompt: 'What is a neap tide?',
     options: [
       'A tide with an unusually small range, at the quarter moons',
@@ -4296,6 +4594,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-06',
     category: 'tides',
+    level: 1,
     prompt: 'At which phases of the moon do spring tides occur?',
     options: [
       'New moon and full moon',
@@ -4310,6 +4609,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-07',
     category: 'tides',
+    level: 1,
     prompt: 'At which phases of the moon do neap tides occur?',
     options: [
       'The first and last quarter moons',
@@ -4324,6 +4624,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-08',
     category: 'tides',
+    level: 2,
     prompt: 'Why do spring tides have the largest range?',
     options: [
       'The sun and moon are in line, so their pulls add together',
@@ -4338,6 +4639,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-09',
     category: 'tides',
+    level: 2,
     prompt: 'Why do neap tides have the smallest range?',
     options: [
       'The sun and moon are at right angles, so their pulls work against each other',
@@ -4353,6 +4655,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-10',
     category: 'tides',
+    level: 1,
     prompt: 'What is a king tide?',
     options: [
       'An especially high spring tide, well above the ordinary run of them',
@@ -4367,6 +4670,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-11',
     category: 'tides',
+    level: 1,
     prompt: 'What is the range of a tide?',
     options: [
       'The difference in height between high water and the low water beside it',
@@ -4382,6 +4686,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-12',
     category: 'tides',
+    level: 1,
     prompt: 'On most coasts of the United States, how many high tides are there in a day?',
     options: [
       'Two, roughly every 12 hours and 25 minutes',
@@ -4396,6 +4701,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-13',
     category: 'tides',
+    level: 2,
     prompt: 'A spring tide is predicted for late December. Is that possible?',
     options: [
       'Yes - "spring" refers to the water springing up, not to the season',
@@ -4410,6 +4716,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-14',
     category: 'tides',
+    level: 1,
     prompt: 'What is the difference between a tide and a tidal current?',
     options: [
       'A tide is the vertical rise and fall of the water; a tidal current is its horizontal movement',
@@ -4425,6 +4732,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-15',
     category: 'tides',
+    level: 2,
     prompt: 'Does the tidal current always turn at the same moment as high or low water?',
     options: [
       'No - the current can go on running for some time after the tide has turned',
@@ -4440,6 +4748,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-16',
     category: 'tides',
+    level: 1,
     prompt: 'Which way does a flood current run?',
     options: [
       'Toward shore and up into harbours, bays and rivers',
@@ -4454,6 +4763,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-17',
     category: 'tides',
+    level: 1,
     prompt: 'Which way does an ebb current run?',
     options: [
       'Seaward, out of harbours, bays and rivers',
@@ -4468,6 +4778,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-18',
     category: 'tides',
+    level: 2,
     prompt: 'You must anchor in a narrow channel with a strong stream. Which moment is easiest?',
     options: [
       'Slack water, when there is little current to set the boat',
@@ -4482,6 +4793,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-19',
     category: 'tides',
+    level: 2,
     prompt:
       'A boat makes 6 knots through the water against a 2 knot current. What is her speed over the ground?',
     options: ['4 knots', '8 knots', '6 knots', '3 knots'],
@@ -4492,6 +4804,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-20',
     category: 'tides',
+    level: 2,
     prompt: 'Why is "wind against tide" a warning?',
     options: [
       'Wind blowing against the current builds a short, steep and dangerous sea',
@@ -4507,6 +4820,7 @@ const tidesQuestions: ColregsQuestion[] = [
   {
     id: 'ti-21',
     category: 'tides',
+    level: 2,
     prompt:
       'The chart shows 4 feet of water at a spot and the tide table gives a height of 3 feet at the time you will be there. What depth should you expect?',
     options: [
@@ -4549,6 +4863,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-01',
     category: 'signal-flags',
+    level: 1,
     prompt: 'A vessel flies a swallow-tailed flag, white at the hoist and blue at the fly. What is she telling you?',
     options: [
       'I have a diver down; keep well clear at slow speed',
@@ -4563,6 +4878,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-02',
     category: 'signal-flags',
+    level: 1,
     prompt: 'A vessel flies a plain red swallow-tailed flag. What is she telling you?',
     options: [
       'I am taking in, discharging or carrying dangerous goods',
@@ -4577,6 +4893,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-03',
     category: 'signal-flags',
+    level: 1,
     prompt: 'A vessel flies a flag of five horizontal bands - blue, white, red, white, blue. What does it mean?',
     options: ['Affirmative - yes', 'Negative - no', 'I require a pilot', 'Man overboard'],
     correctAnswer: 'Affirmative - yes',
@@ -4586,6 +4903,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-04',
     category: 'signal-flags',
+    level: 1,
     prompt: 'A vessel flies a flag with a broad blue band between two yellow ones. What is she telling you?',
     options: [
       'Keep clear of me; I am manoeuvring with difficulty',
@@ -4600,6 +4918,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-05',
     category: 'signal-flags',
+    level: 1,
     prompt: 'A vessel flies a flag divided horizontally, blue over red. What is she telling you?',
     options: [
       'I am altering my course to starboard',
@@ -4614,6 +4933,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-06',
     category: 'signal-flags',
+    level: 1,
     prompt: 'A vessel flies a white flag with a red diamond in the centre. What is she telling you?',
     options: [
       'I am disabled; communicate with me',
@@ -4628,6 +4948,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-07',
     category: 'signal-flags',
+    level: 1,
     prompt: 'A vessel flies a flag of six vertical stripes, yellow and blue alternating. What is she asking for?',
     options: [
       'I require a pilot',
@@ -4642,6 +4963,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-08',
     category: 'signal-flags',
+    level: 1,
     prompt: 'A vessel flies a flag divided vertically, white at the hoist and red at the fly. What is she telling you?',
     options: [
       'I have a pilot on board',
@@ -4656,6 +4978,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-09',
     category: 'signal-flags',
+    level: 1,
     prompt: 'A vessel flies a yellow flag with a black disc in the centre. What is she telling you?',
     options: [
       'I am altering my course to port',
@@ -4670,6 +4993,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-10',
     category: 'signal-flags',
+    level: 1,
     prompt: 'A vessel flies a flag of blue and white squares in a chequer. What does it mean?',
     options: ['Negative - no', 'Affirmative - yes', 'Man overboard', 'I require a pilot'],
     correctAnswer: 'Negative - no',
@@ -4679,6 +5003,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-11',
     category: 'signal-flags',
+    level: 1,
     prompt: 'A vessel flies a flag divided corner to corner, red above and yellow below. What is she telling you?',
     options: [
       'Man overboard',
@@ -4693,6 +5018,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-12',
     category: 'signal-flags',
+    level: 1,
     prompt: 'A vessel in harbour flies a blue flag with a white rectangle in the centre. What is she telling her crew?',
     options: [
       'All persons should report on board; the vessel is about to proceed to sea',
@@ -4708,6 +5034,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-13',
     category: 'signal-flags',
+    level: 1,
     prompt: 'A vessel newly arrived from abroad flies a plain yellow flag. What is she telling you?',
     options: [
       'My vessel is healthy and I request free pratique',
@@ -4722,6 +5049,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-14',
     category: 'signal-flags',
+    level: 1,
     prompt: 'A vessel flies a white flag with a blue rectangle in the centre. What is she telling you?',
     options: [
       'I am operating astern propulsion',
@@ -4736,6 +5064,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-15',
     category: 'signal-flags',
+    level: 1,
     prompt: 'A vessel flies a white flag with a red diagonal cross on it. What is she telling you?',
     options: [
       'I require assistance',
@@ -4750,6 +5079,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-16',
     category: 'signal-flags',
+    level: 1,
     prompt: 'What is the International Code of Signals for?',
     options: [
       'Passing safety messages between vessels that share no common language',
@@ -4765,6 +5095,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-17',
     category: 'signal-flags',
+    level: 1,
     prompt: 'What does it mean when a single letter flag is flown by itself?',
     options: [
       'It carries a complete meaning of its own, and those meanings are the most urgent in the Code',
@@ -4780,6 +5111,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-18',
     category: 'signal-flags',
+    level: 2,
     prompt: 'You see a vessel flying a flag meaning she has a diver in the water. What must you do?',
     options: [
       'Keep well clear of her and pass at slow speed',
@@ -4794,6 +5126,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-19',
     category: 'signal-flags',
+    level: 1,
     prompt: 'Which single flag is flown to signal a man overboard?',
     options: ['Oscar', 'Victor', 'Delta', 'November'],
     correctAnswer: 'Oscar',
@@ -4803,6 +5136,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
   {
     id: 'sf-20',
     category: 'signal-flags',
+    level: 1,
     prompt: 'Which flag is known as the Blue Peter?',
     options: ['Papa', 'Bravo', 'Sierra', 'Quebec'],
     correctAnswer: 'Papa',
