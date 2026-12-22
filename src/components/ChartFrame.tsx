@@ -223,6 +223,38 @@ a.ct-icon { text-decoration: none; }
 .ct-reftable td:nth-child(2) { white-space: nowrap; }
 .ct-reftable td { font-family: var(--ct-font-mono); font-weight: 500; font-size: 14px; }
 
+/* The semaphore game: the figure, one dial of eight positions for each arm, and
+   the chart beside the game, or under it when there is no room. */
+.ct-semgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ct-space-4); align-items: start; margin-top: 24px; }
+@media (min-width: 1024px) {
+  .ct-semgrid.has-chart { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); }
+}
+.ct-signaller { --ct-sem-ground: var(--ct-panel); display: block; width: 100%; max-width: 230px; }
+.ct-semtop { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--ct-muted); }
+.ct-semplay { display: grid; justify-items: start; gap: 16px; margin-top: 16px; }
+.ct-semplay > div { max-width: 100%; }
+.ct-semfigures { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+.ct-semfigures > .ct-signaller { width: 230px; }
+.ct-semfigures figure { margin: 0; width: 120px; }
+.ct-dials { display: flex; flex-wrap: wrap; gap: 16px 24px; }
+.ct-picker > .ct-dial { display: grid; grid-template: repeat(3, 44px) / repeat(3, 44px); gap: 2px; }
+.ct-dial .ct-pick { padding: 0; justify-content: center; }
+.ct-semwords { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 14px 0 0; font-family: var(--ct-font-mono); font-weight: 500; font-size: 28px; color: var(--ct-heading); }
+.ct-semwords .is-sent { color: var(--ct-muted); }
+.ct-semwords .is-next { box-shadow: 0 3px 0 var(--ct-selected); }
+.ct-semanswer { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.ct-semanswer li { display: flex; align-items: center; gap: 12px; }
+.ct-semanswer .ct-signaller { flex: none; width: 76px; }
+.ct-semresult { margin-top: 24px; max-width: 420px; }
+.ct-semresult table { width: 100%; }
+.ct-semchart ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ct-semchart li { text-align: center; line-height: 1.2; font-size: 15px; color: var(--ct-ink); }
+.ct-sem-wave { animation: ct-sem-wave 700ms ease-in-out infinite alternate; }
+/* The other arm the other way, so the flags open and close like scissors. */
+.ct-sem-wave.is-left { animation-direction: alternate-reverse; }
+@keyframes ct-sem-wave { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+@media (prefers-reduced-motion: reduce) { .ct-sem-wave { animation: none; } }
+
 /* Cards (design/components/TopicCard) --------------------------------- */
 /* A tile floats over the map: surface, card radius, the one shadow. The
    border is transparent at rest so the hover state does not shift layout. */

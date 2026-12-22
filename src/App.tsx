@@ -135,7 +135,7 @@ function Shell() {
 
   const settingGroups: SettingGroup[] = useMemo(() => {
     const toggle = (
-      key: 'colorblind' | 'haptics' | 'showCitations' | 'showDescriptions',
+      key: 'colorblind' | 'haptics' | 'showCitations' | 'showDescriptions' | 'showSemaphoreChart',
       label: string,
       help: string
     ) => ({
@@ -182,6 +182,11 @@ function Shell() {
             'showCitations',
             'Rule citations',
             'Show the rule a question is drawn from beside the verdict.'
+          ),
+          toggle(
+            'showSemaphoreChart',
+            'Show the semaphore chart',
+            'Keeps the alphabet beside the semaphore game, as the event does. Turn it off to practise from memory; best scores are kept separately.'
           ),
           toggle(
             'haptics',

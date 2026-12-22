@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { CompetitionChoice, isCompetitionChoice } from './competitions';
+import { DEFAULT_PACE, PACES } from '../drills/semaphore/table';
 import { ThemeName } from './theme';
 import { readJSON, writeJSON } from './storage';
 
@@ -28,6 +29,11 @@ export interface Prefs {
   // The Mastery page's "Preparing for" switch. It narrows what is asked and
   // counted (poolFor in ./syllabus) and never touches the ledger.
   competition: CompetitionChoice;
+  // The semaphore chart beside the game. On by default, because AMR T-19 puts
+  // one in front of the team; off is practice from memory.
+  showSemaphoreChart: boolean;
+  // How fast the semaphore figure signals, in letters a minute.
+  semaphorePace: number;
 }
 
 // Night helm is the default lighting. A chart table is read at the wheel more
@@ -42,6 +48,8 @@ export const DEFAULT_PREFS: Prefs = {
   showDescriptions: false,
   examLength: DEFAULT_EXAM_LENGTH,
   competition: 'all',
+  showSemaphoreChart: true,
+  semaphorePace: DEFAULT_PACE,
 };
 
 // Hand-edited or older-shaped storage reads as the default rather than
@@ -64,6 +72,11 @@ export function readPrefs(): Prefs {
         ? r.examLength
         : DEFAULT_EXAM_LENGTH,
     competition: isCompetitionChoice(r.competition) ? r.competition : DEFAULT_PREFS.competition,
+    showSemaphoreChart: r.showSemaphoreChart !== false,
+    semaphorePace:
+      typeof r.semaphorePace === 'number' && PACES.includes(r.semaphorePace)
+        ? r.semaphorePace
+        : DEFAULT_PACE,
   };
 }
 
