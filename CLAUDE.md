@@ -511,9 +511,10 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
 - **No horizontal scroll, checked from 320px up.** Any layout change is
   measured on `npm run preview` at 320, 375, 768 and 1280
   (`document.documentElement.scrollWidth <= innerWidth`, on every kind of
-  screen it touches). 320 is in the list since 2026-12-22, when the masthead
-  was found 5px too wide there; below 360px `.ct-topbar`'s gap drops from 8px
-  to 4px and the buttons keep their size. jsdom has no layout, so no unit
+  screen it touches), and the masthead must end inside `.ct-sheet`: an overhang
+  smaller than the page margin does not scroll. 320 is in the list since
+  2026-12-22, when the masthead was found too wide there; below 360px its
+  button gap is 4px (from 8) and their side padding 7px (from 9). jsdom has no layout, so no unit
   test can hold this.
 - The sheet is responsive: 760px, stepping to 960 / 1180 / 1280 at 1024 /
   1440 / 1800. Prose caps itself at `.ct-measure`, and the quiz and rose
