@@ -63,11 +63,11 @@ https://iangopen.github.io/fathom/
     the blurb is visually hidden (still in the accessible name), because a
     150px square does not hold it and a picture.
   - **The games are the `GAMES` array in `src/lib/games.ts`**, today Compass
-    bearings, Relative bearings and Bells and time. **To add a game, add one entry**: `id`,
+    bearings, Relative bearings, Bells and time and Semaphore. **To add a game, add one entry**: `id`,
     `title`, `description`, `drillId` (an id in src/drills/index.ts), `focus`
     (what that drill opens on) and **`picture`**, a component. The tile and the
     trail follow. A picture is inline SVG in the `--ct-*` colours, `aria-hidden`
-    (it must never add to the tile's name). The two today are in
+    (it must never add to the tile's name). The compass two are in
     `src/drills/compass/GamePictures.tsx`, their ticks drawn from
     COMPASS_POINTS / RELATIVE_POINTS. `fromSyllabus(id)` takes the title from the syllabus card.
     **The description is shared with the drill's own menu**, one sentence
@@ -95,9 +95,13 @@ https://iangopen.github.io/fathom/
   the road, Signals and communication, Aids to navigation, Seamanship,
   Weather and tides — and `sections()` is what the hub and About both read,
   so adding a seventh to SECTION_ORDER adds a card and an About line with no
-  other edit. Nothing hardcodes the section count. (19 cards: 16 on the
-  question bank, 2 on the compass rose, 1 on the bells game; counted
-  2026-12-21.)
+  other edit. Nothing hardcodes the section count. (20 cards: 16 on the
+  question bank, 2 on the compass rose, 2 on games of their own (bells,
+  semaphore); counted 2026-12-22.)
+- **Card status `'game'`** (it was `'bells'`): a card drilled by a game whose
+  drill id is the card's own id. Its items come from `GAME_ITEMS` in
+  syllabus.ts and its wording on the category screen from `GAME_COPY` in
+  CategoryDetail. Another such game is one entry in each.
 - A section card opens `SectionScreen`, that section's own category list.
   `drillTargetFor()` says which drill answers a category, and there are more
   cards than drills, on purpose.
@@ -194,6 +198,7 @@ Guide) and the Rendezvous (2025 Rendezvous Manual).
   |---|---|---|
   | hierarchy, lights, types, shapes, sound, buoyage | T-17 | T-13 |
   | flags | T-18 | T-16 |
+  | semaphore | T-19 | not tested |
   | compass, relative | S-5 | S-4 |
   | vhf, distress | T-7 | T-3 |
   | chart, tides | T-14 | T-4 |
@@ -227,7 +232,7 @@ Guide) and the Rendezvous (2025 Rendezvous Manual).
   else. An untested category's pool is empty; the mixed 'all' run draws on
   every covered category. AMR takes levels 1-3 (320 questions), the
   Rendezvous 264: levels 1-2 on the T-13 categories,
-  everything elsewhere but weather. `competitions.test.ts` holds pool = missing list = bar
+  everything elsewhere but weather and semaphore. `competitions.test.ts` holds pool = missing list = bar
   on every card under each choice.
 - **Pass the choice.** Those functions default to 'all', so a screen that
   forgets `usePrefs().prefs.competition` shows All topics figures.
@@ -242,13 +247,13 @@ Guide) and the Rendezvous (2025 Rendezvous Manual).
 - **To add an event:** one entry in `events`, removed from `uncovered`. **To
   add a competition:** its id in `CompetitionId` and one entry in
   `COMPETITIONS`; the switch, page and preference follow.
-- **Open, not in Fathom:** AMR T-12 (A) Sailing, T-16 First Aid, T-19
-  Semaphore; Rendezvous T-2 First Aid, T-9 Sailing. Only in part: AMR S-3
+- **Open, not in Fathom:** AMR T-12 (A) Sailing, T-16 First Aid; Rendezvous T-2 First Aid, T-9 Sailing. Only in part: AMR S-3
   (other Apprentice and Ordinary requirements), T-7 (practical drill), T-14
-  (chart work); Rendezvous S-6 (Sea Scouting, customs, station bill,
+  (chart work), T-19 (reading aloud to a teammate who records); Rendezvous S-6 (Sea Scouting, customs, station bill,
   drill and lookout topics), T-11 (motor boating).
 - **Covered since 2026-12-21:** watches, bell time and the 24-hour clock (the
   bells game), for AMR S-3 and Rendezvous S-6.
+- **Covered since 2026-12-22:** semaphore, for AMR T-19 only.
 - **Open:** category blurbs and "Covered" lists are the same under every
   choice, so under the Rendezvous Buoyage still mentions the ICW.
 
@@ -508,10 +513,18 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
     ChartFrame lifts the diagrams' 10px captions (Tailwind `text-slate-500`,
     3.7:1) for F-03 without touching the diagram files. Delete it in the
     diagrams' own session.
-- **No horizontal scroll, checked from 320px up.** Any layout change is
-  measured on `npm run preview` at 320, 375, 768 and 1280
-  (`document.documentElement.scrollWidth <= innerWidth`, on every kind of
-  screen it touches), and the masthead must end inside `.ct-sheet`: an overhang
+- **No horizontal scroll, checked from 320px up: `npm run check:layout`.** Run
+  it after any layout change. `scripts/check-layout.mjs` builds, serves the
+  preview on port 4399 and walks every screen through the app's own buttons at
+  320, 375, 768 and 1280 in both themes (103 screens a pass, 824 in all, about
+  10 seconds; 2026-12-22). It fails on
+  `document.documentElement.scrollWidth > innerWidth` or a masthead past
+  `.ct-sheet`. Sections and cards are found by walking the page; **a new game
+  or a new kind of screen needs its lines in `visit()`**. It needs a browser
+  (installed Chrome, else `npx playwright install chromium`), so it is not in
+  `npm test` or CI, and `playwright` is a devDependency for it alone, pinned
+  exactly. Proven to fail: with the 320px masthead fix removed, both 320px
+  passes report the 5px scroll. The masthead must end inside `.ct-sheet`: an overhang
   smaller than the page margin does not scroll. 320 is in the list since
   2026-12-22, when the masthead was found too wide there; below 360px its
   button gap is 4px (from 8) and their side padding 7px (from 9). jsdom has no layout, so no unit
@@ -535,7 +548,7 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
   On an inset tile the empty bar is `--ct-track-inset` (night #22376e, 1.4:1
   on the inset, gold on it 6.4:1; Day #e3e8f3 as before), because the night
   track is 1.01:1 on the night inset. An odd tile left over in two columns
-  (Seamanship has 5 tiles, the flags events 1) spans the whole row.
+  (Seamanship and Signals have 5 tiles, the flags events 1) spans the whole row.
 - Not done yet, in design/ but out of scope for the restyle: the
   "Quiz ready" / mastery-quiz card states (`--ct-quiz-ready` is
   defined, unused), sounds, the copy changes the brand book's voice section
@@ -553,7 +566,7 @@ prefixes in `prefs.tsx` and `progress.ts` stay as they are, for the same
 reason the `nauticalmaster` namespace does.
 
 ## Bells and time (the third game, 2026-12-21)
-`src/drills/bells/`, drill id and syllabus id `bells`, status `'bells'`
+`src/drills/bells/`, drill id and syllabus id `bells`, status `'game'`
 (Seamanship). Ship's bells, the watches and the 24-hour clock.
 - **`WATCHES` in table.ts is the one table.** Half hours, questions, answers,
   explanations, the menu's reference and the strike descriptions all derive
@@ -583,6 +596,50 @@ reason the `nauticalmaster` namespace does.
 - The one live region also says the strike count and what is missing while a
   question is open; it is emptied by the next edit or question.
 - `strikeGroups()` is the data a sound module can ring. There is no audio yet.
+
+## Semaphore (the fourth game, 2026-12-22)
+`src/drills/semaphore/`, drill id and syllabus id `semaphore`, status
+`'game'` (Signals and communication). For AMR T-19.
+- **Source: Sea Scout Manual, 12th ed. (BSA 33239), printed p. 97**, its chart
+  checked by eye against all 26 letters and the interval on 2026-12-22.
+- **`LETTERS` in table.ts is the one table**: per letter, a direction for each
+  arm, 0 (down) to 7, clockwise in eighths as you see a signaller facing you.
+  The figure, chart, tile, answer key and descriptions all read it; K, C, R and
+  AR are spelled from it. Answers compare the UNORDERED pair, because the flags
+  are alike. `semaphoreTable.test.ts` pins letters by hand.
+- **Procedure signals**: attention is U's arms WAVED overhead (the Manual's
+  scissor motion); the event sheet calls it "waving J", so a waved J is
+  accepted too. Interval is both flags down in front, staffs crossed.
+- **`Signaller.tsx` is the only figure.** It is named by arm positions
+  ("right arm low; left arm straight down"), never by the letter. The live
+  region says the same as it signals, so Receive can be played by ear.
+- **The chart setting**: `prefs.showSemaphoreChart`, on unless stored `false`,
+  in Settings and on the game's menu, not changeable mid-run. The chart is
+  reference, not a leak. With it off, `semaphoreGame.test.tsx` requires all 26
+  questions' markup to be identical apart from the arms and their description.
+  `prefs.semaphorePace` is one of `PACES`, default 20 letters a minute.
+- **Runs**: Receive or Send, single letters or random 2-3 letter words;
+  practice, 60s timed attack, exam. From the topic both directions are mixed,
+  and the exam is one message received and then one sent. A new run must never
+  show its last run's place: `usePlayer` keys it by run, because one stale
+  render flashed the next word's letter.
+- **The exam (`Message.tsx`) is one message**: attention, four two-letter
+  words and one of three, the interval after EVERY word, AR. Random letters.
+  No feedback before the result, no replay, and nothing hints that a procedure
+  signal is due.
+- **Scoring**: letters out of 11, procedure out of 7 (sending: attention, five
+  intervals, AR; receiving: K, five C, R), total time, and letters a minute,
+  which counts correct letters only. A skipped signal costs itself and does not
+  shift what follows (`judge`). In practice the clock stops while feedback is
+  read.
+- **Ledger keys** are `semaphore:<receive|send>:<letter>`, 52 items on card
+  `semaphore`; procedure signals are not in it. Bests are
+  `best:semaphore:<way>:<letters|words|message>:<mode>:<chart|nochart>`, plus
+  `:lpm` for the exam.
+- Left out: the Manual's IMI (repeat), eight E's (error) and NUMERAL.
+- **Open, to check against the event sheet:** "waving J", and whether the
+  interval also follows the last word (the 14 points only add up if it does).
+- Screenshots: `docs/screenshots/semaphore-2026-12/`.
 
 ## Drill Pattern
 Every drill follows this structure:
@@ -1007,8 +1064,8 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
   so. GitHub detects the repo as MIT.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
-  the 6 cross-listed, 6 sections, 18 cards). Recount when the bank changes.
-- Tests: 31 files / 1309 tests (2026-12-22, after the T-13 level cut). Plain `npm test`, no flags, on
+  the 6 cross-listed, 6 sections; 20 cards on 2026-12-22). Recount when the bank changes.
+- Tests: 33 files / 1363 tests (2026-12-22, after semaphore). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on

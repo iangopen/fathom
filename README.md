@@ -13,10 +13,10 @@ Live at https://iangopen.github.io/fathom/
 
 ## What's in it
 
-The welcome page has three games: compass bearings, relative bearings, and
-bells and time. The Mastery page lists six
+The welcome page has four games: compass bearings, relative bearings, bells
+and time, and semaphore. The Mastery page lists six
 sections, and each section opens its own cards.
-Every card is drilled by one of three drills.
+Every card is drilled by one of four drills.
 
 The compass drill covers the 32-point rose and the relative bearing scale.
 Both are generated from a table of 32 points rather than a fixed question
@@ -26,6 +26,11 @@ the by-points (NxE, SWxS, and the rest).
 The bells drill covers ship's bells, the watches and the 24-hour clock, all
 generated from one table of the seven watches. The answer is typed or struck
 rather than picked: 48 questions in each of three rounds.
+
+The semaphore drill covers the twenty-six letters both ways: read a signaller
+at a set pace, or set the arms yourself. Its exam is one whole message with its
+procedure signals, scored on letters, procedure and time. The alphabet chart
+sits beside the game unless you turn it off.
 
 Every other card draws on one fixed bank of 320 multiple-choice questions:
 
@@ -41,6 +46,7 @@ Every other card draws on one fixed bank of 320 multiple-choice questions:
 | Signals and communication | Distress signals | 24 |
 | Signals and communication | VHF procedure | 17 |
 | Signals and communication | Signal flags | 20 |
+| Signals and communication | Semaphore | 52, generated |
 | Aids to navigation | Buoyage / IALA marks | 30 |
 | Aids to navigation | Chart symbols | 17 |
 | Seamanship | Anchor types | 13 |
@@ -62,7 +68,7 @@ the signal rather than naming it, so the answer has to come from the display
 itself. Anchors, clouds and some buoys, distress signals and PFDs are
 photographs instead.
 
-Practice mode in either drill is open-ended: no clock, questions keep coming,
+Practice mode in every drill is open-ended: no clock, questions keep coming,
 and you quit when you want. Exam mode works through a fixed deck with 15
 seconds on each question and shows your progress through it. The compass drill
 adds a third option, Timed Attack, which is a 60-second run for score. A
