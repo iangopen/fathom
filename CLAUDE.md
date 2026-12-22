@@ -504,7 +504,7 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
   count divides by 3 and two when it divides by 2 (or by neither); a
   container query on `.ct-tilegrid-host` applies two from 530px and three
   from 800px of container width, which keeps every tile at least 260px. The
-  hub (6) is 3 / 2 / 1; a section screen (2 or 4) is 2 / 1. Measured on
+  hub (6) is 3 / 2 / 1; a section screen (2, 4 or 5) is 2 / 1. Measured on
   `npm run preview`: hub 3 columns at 1024-1920 (tiles 300-407px), 2 at
   768 and 900, 1 at 375 and 560; Rules of the road 2 columns at 1280 (it
   was 3 with two empty slots). Old hub: 4 columns from 1440. The bar is the
@@ -514,7 +514,7 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
   On an inset tile the empty bar is `--ct-track-inset` (night #22376e, 1.4:1
   on the inset, gold on it 6.4:1; Day #e3e8f3 as before), because the night
   track is 1.01:1 on the night inset. An odd tile left over in two columns
-  (AMR's S-3 has 5 tiles, the flags events 1) spans the whole row.
+  (Seamanship has 5 tiles, the flags events 1) spans the whole row.
 - Not done yet, in design/ but out of scope for the restyle: the
   "Quiz ready" / mastery-quiz card states (`--ct-quiz-ready` is
   defined, unused), sounds, the copy changes the brand book's voice section
@@ -550,7 +550,8 @@ reason the `nauticalmaster` namespace does.
 - **Answers are produced, never picked from candidates.** A slip (three digits,
   no watch) is reported and the question stays open; it is not recorded.
 - **Ledger keys** are `bells:<round>:<hhmm>`, tallied on card `bells`; its bar
-  and missing list are all 144. Bests are `best:bells:<round>:<mode>`. A run
+  and missing list are all 144. Bests are `best:bells:<round>:<mode>`, and
+  the menu lists all of the chosen round's, each named by its mode. A run
   from the category screen mixes the rounds (`mixed`).
 - **Modes**: practice is untimed and endless (Finish ends it) unless a plan
   shapes it; timed attack 60s; exam 20s a question (`BELLS_EXAM_MS`, not 15s,
@@ -986,7 +987,7 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
   the 6 cross-listed, 6 sections, 18 cards). Recount when the bank changes.
-- Tests: 31 files / 1307 tests (2026-12-21, after the bells game). Plain `npm test`, no flags, on
+- Tests: 31 files / 1308 tests (2026-12-22, after the bells menu fix). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on

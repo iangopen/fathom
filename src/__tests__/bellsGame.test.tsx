@@ -189,6 +189,24 @@ describe('the modes', () => {
     expect(readBestScore('best:bells:clock:exam')).toBe(48);
     expect(readBestScore('best:bells:toTime:exam')).toBe(0);
   });
+
+  it('names each best on the menu by the mode it was earned in', () => {
+    const root = 'nauticalmaster:best:bells';
+    localStorage.setItem(`${root}:toTime:practice`, '7');
+    localStorage.setItem(`${root}:toTime:exam`, '40');
+    localStorage.setItem(`${root}:clock:timed`, '12');
+    render(<BellsDrill focus="bells" />);
+    const best = () => document.querySelector('.ct-bests')?.textContent;
+    expect(best()).toBe('Best: practice 7 · exam 40');
+    // Coming back from a run must not relabel that run's best.
+    fireEvent.click(button(/^Exam/));
+    fireEvent.click(button('Abandon'));
+    expect(best()).toBe('Best: practice 7 · exam 40');
+    fireEvent.click(screen.getByRole('radio', { name: '24-hour clock' }));
+    expect(best()).toBe('Best: timed attack 12');
+    fireEvent.click(screen.getByRole('radio', { name: 'Time to bells' }));
+    expect(best()).toBeUndefined();
+  });
 });
 
 describe('in the app', () => {

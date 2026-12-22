@@ -38,6 +38,12 @@ const TIMED_MS = 60000;
 // A run from the category screen is on the whole card, so it mixes the rounds.
 type Round = BellsRound | 'mixed';
 
+const MODES: { id: GameMode; name: string }[] = [
+  { id: 'practice', name: 'practice' },
+  { id: 'timed', name: 'timed attack' },
+  { id: 'exam', name: 'exam' },
+];
+
 const roundName = (round: Round) => ROUNDS.find((r) => r.id === round)?.name ?? 'All three rounds';
 
 const metaRow: React.CSSProperties = {
@@ -316,6 +322,14 @@ export default function BellsDrill({ start, onExit }: DrillProps) {
   // ── The menu ──
   if (gameState === 'idle') {
     const count = BELLS_ITEMS.filter((i) => i.round === round).length;
+    // All of the round's bests, each named by its mode. `best` is only the last
+    // mode played, which the menu cannot assume was practice.
+    const bests = MODES.map(({ id, name }) => ({
+      name,
+      score: readBestScore(bestScoreKey('bells', round, id)),
+    }))
+      .filter((b) => b.score > 0)
+      .map((b) => `${b.name} ${b.score}`);
     return (
       <section className="ct-fade ct-panel" style={{ marginTop: 28 }}>
         <div style={metaRow}>Seamanship</div>
@@ -338,9 +352,9 @@ export default function BellsDrill({ start, onExit }: DrillProps) {
         <p className="ct-body" style={{ margin: '14px 0 0', fontSize: 15 }}>
           {ROUNDS.find((r) => r.id === round)?.blurb}
         </p>
-        {best > 0 && (
-          <div style={{ marginTop: 8, ...metaRow }}>
-            Best in practice {best}
+        {bests.length > 0 && (
+          <div className="ct-bests" style={{ marginTop: 8, ...metaRow }}>
+            Best: {bests.join(' · ')}
           </div>
         )}
 
