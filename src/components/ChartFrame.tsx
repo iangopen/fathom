@@ -129,6 +129,9 @@ a.ct-icon { text-decoration: none; }
   .ct-icon { padding: 0 9px; }
   .ct-icon > span { display: none; }
 }
+/* At 320px four buttons and the wordmark are 5px too wide with the full gap.
+   The gap gives way, not the buttons: they are touch targets. */
+@media (max-width: 359px) { .ct-topbar { gap: 4px; } }
 
 .ct-link {
   display: inline-flex; align-items: center; flex: none; white-space: nowrap;
