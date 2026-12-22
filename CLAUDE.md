@@ -636,9 +636,12 @@ reason the `nauticalmaster` namespace does.
   `semaphore`; procedure signals are not in it. Bests are
   `best:semaphore:<way>:<letters|words|message>:<mode>:<chart|nochart>`, plus
   `:lpm` for the exam.
-- Left out: the Manual's IMI (repeat), eight E's (error) and NUMERAL.
-- **Open, to check against the event sheet:** "waving J", and whether the
-  interval also follows the last word (the 14 points only add up if it does).
+- **Settled by the owner (2026-12-22), from the T-19 scoring guide:** the
+  interval and its C follow every word, the fifth included (7 signals and 7
+  replies, 14 points). Keep accepting both attentions, since a judge could
+  expect either; the figure shows the Manual's.
+- Left out on purpose: the Manual's IMI (repeat), eight E's (error) and
+  NUMERAL. T-19 messages are letters only and the guide never scores them.
 - Screenshots: `docs/screenshots/semaphore-2026-12/`.
 
 ## Drill Pattern
