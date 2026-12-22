@@ -33,7 +33,7 @@ beforeEach(() => {
       },
       items: {
         'nl-01': { answered: 2, correct: 2 },
-        'nl-03': { answered: 2, correct: 0 },
+        'nl-08': { answered: 2, correct: 0 },
         'ds-01': { answered: 2, correct: 2 },
         'ds-16': { answered: 2, correct: 0 },
       },
@@ -122,7 +122,7 @@ describe('Preparing for', () => {
     openMastery();
     choose('Rendezvous');
     fireEvent.click(screen.getByRole('button', { name: 'All rules of the road' }));
-    expect(document.querySelector('main')!.textContent).toContain('240 questions');
+    expect(document.querySelector('main')!.textContent).toContain('264 questions');
   });
 });
 

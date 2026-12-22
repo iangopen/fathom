@@ -6,7 +6,7 @@ import {
 } from '../drills/colregs/constants';
 import { BELLS_ITEMS } from '../drills/bells/table';
 import { COMPASS_POINTS, RELATIVE_POINTS } from '../drills/compass/constants';
-import { CompetitionChoice, competitionById, competitionCovers } from './competitions';
+import { CompetitionChoice, competitionById, competitionCovers, competitionDepth } from './competitions';
 import {
   Progress,
   itemsAnswered,
@@ -445,8 +445,8 @@ export function sectionByName(name: string): SyllabusSection | undefined {
 //
 // With 'all' it hands back the bank and the decks themselves, untouched. With
 // a competition: a category it does not test is empty, and a question deeper
-// than it tests is left out. 'all' as the FILTER is the mixed run, which draws
-// on every category the competition covers.
+// than the category's events test is left out. 'all' as the FILTER is the mixed
+// run: every question that is on at least one of the competition's cards.
 export function poolFor(
   filter: ColregsCategory | 'all',
   choice: CompetitionChoice = 'all'
@@ -455,15 +455,14 @@ export function poolFor(
   const competition = competitionById(choice);
   if (!competition) return deck;
 
-  const covered = (source: ColregsCategory) => {
+  const depth = (source: ColregsCategory) => {
     const card = categoryBySource(source);
-    return card !== undefined && competitionCovers(competition, card.id);
+    return card ? competitionDepth(competition, card.id) : 0;
   };
-  if (filter !== 'all' && !covered(filter)) return [];
-  return deck.filter(
-    (q) =>
-      q.level <= competition.maxLevel &&
-      (filter !== 'all' || [q.category, ...(q.alsoOn ?? [])].some(covered))
+  return deck.filter((q) =>
+    (filter === 'all' ? [q.category, ...(q.alsoOn ?? [])] : [filter]).some(
+      (source) => q.level <= depth(source)
+    )
   );
 }
 

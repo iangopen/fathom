@@ -10,7 +10,7 @@ import {
 // purpose: that is the prompt to apply the criteria beside QuestionLevel
 // rather than to copy the level of the question above it.
 const COUNTS: Record<ColregsCategory, [number, number, number]> = {
-  'navigation-lights': [15, 5, 13],
+  'navigation-lights': [15, 9, 9],
   'sound-signals': [3, 12, 1],
   'vessel-hierarchy': [3, 14, 3],
   'day-shapes': [4, 0, 5],
@@ -42,6 +42,6 @@ describe('question levels', () => {
 
   it('covers every category and adds up to the bank', () => {
     expect(Object.keys(COUNTS).sort()).toEqual(Object.keys(COLREGS_QUESTIONS_BY_CATEGORY).sort());
-    expect(countsOf(COLREGS_QUESTIONS)).toEqual([159, 104, 57]);
+    expect(countsOf(COLREGS_QUESTIONS)).toEqual([159, 108, 53]);
   });
 });

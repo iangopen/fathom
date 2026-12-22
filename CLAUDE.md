@@ -185,7 +185,8 @@ Guide) and the Rendezvous (2025 Rendezvous Manual).
 - **The profiles are data in `src/lib/competitions.ts`**: per event the code,
   name, format line (null when the source gives none; never guess one),
   references, the syllabus category ids that feed it and `missing` (the part
-  Fathom has nothing for); per competition `maxLevel` and `uncovered`. "All
+  Fathom has nothing for) and an optional `maxLevel`; per competition
+  `uncovered`. "All
   topics" is not a profile but the absence of one, and behaves as Fathom did
   before.
 
@@ -206,15 +207,27 @@ Guide) and the Rendezvous (2025 Rendezvous Manual).
   lengths, subparagraph distinctions, Annex material, Inland-only
   differences). Outside the Rules: 1 name it, 2 choose, do or explain,
   3 exact regulatory figures, label or annex text, and one-region systems
-  (ICW, Western Rivers, IALA cardinals). 159 / 104 / 57.
+  (ICW, Western Rivers, IALA cardinals). 159 / 108 / 53.
   `questionLevels.test.ts` pins the counts per category. The levels were
-  tagged from the question text, not checked against the Manual.
+  tagged from the question text, not checked against the Manual. The arcs of
+  visibility (nl-03, nl-06, nl-20) and the under-20-metre sailing lantern
+  (nl-13) are level 2 on purpose: past AMR papers (2015, 2018) ask them as
+  basics.
+- **The level cut is T-13 only (2026-12-22).** `maxLevel` sits on the EVENT,
+  and Rendezvous T-13 (hierarchy, lights, types, shapes, sound, buoyage) is the
+  only one that sets it, to 2. The levels were written for Rules depth, the
+  COLREGs text against the Manual's chapter. When the cut covered every category it
+  dropped 10 PFD, 9 distress and 1 anchor question that the other Rendezvous
+  events do test, as practical knowledge. Questions elsewhere keep their
+  `level`; it describes depth and filters nothing. `competitionDepth()` reads
+  a category's depth from its events (0 = not tested).
 - **`poolFor(filter, choice)` in syllabus.ts is the ONE filter.** getPool (so
   every planQueue queue), questionCount, itemsForCategory, cardMasteryPct and
   masteryTotals all read it. Never filter by level or competition anywhere
   else. An untested category's pool is empty; the mixed 'all' run draws on
   every covered category. AMR takes levels 1-3 (320 questions), the
-  Rendezvous 1-2 (240). `competitions.test.ts` holds pool = missing list = bar
+  Rendezvous 264: levels 1-2 on the T-13 categories,
+  everything elsewhere but weather. `competitions.test.ts` holds pool = missing list = bar
   on every card under each choice.
 - **Pass the choice.** Those functions default to 'all', so a screen that
   forgets `usePrefs().prefs.competition` shows All topics figures.
@@ -987,7 +1000,7 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
   the 6 cross-listed, 6 sections, 18 cards). Recount when the bank changes.
-- Tests: 31 files / 1308 tests (2026-12-22, after the bells menu fix). Plain `npm test`, no flags, on
+- Tests: 31 files / 1309 tests (2026-12-22, after the T-13 level cut). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on

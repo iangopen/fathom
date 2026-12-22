@@ -16,13 +16,17 @@ export type ColregsCategory =
   | 'tides'
   | 'signal-flags';
 
-// How deep a question goes, so a competition can leave out what it does not
-// test (src/lib/competitions.ts). Tag a new question by these criteria:
+// How deep a question goes, so an event can leave out what it does not test
+// (`maxLevel` in src/lib/competitions.ts; only the Rendezvous T-13 sets one).
+// Tag a new question by these criteria:
 //   1 - a term, definition or recognition the Sea Scout Manual states directly;
 //   2 - applying a rule to a situation: who gives way, what a signal means in
 //       context;
 //   3 - rule-text detail: exact arcs, ranges, lengths, subparagraph
 //       distinctions, Annex material, Inland-only differences.
+// Exception: the arcs of the basic lights and the under-20-metre sailing
+// lantern (nl-03, nl-06, nl-20, nl-13) are 2, because past AMR papers ask them
+// as basics.
 // Outside the Rules the same scale reads: 1 name it or recognise it; 2 choose,
 // do or explain; 3 exact regulatory figures, label or annex text, and systems
 // used only in one region (the ICW, the Western Rivers, IALA cardinals).
@@ -149,7 +153,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-03',
     category: 'navigation-lights',
-    level: 3,
+    level: 2,
     prompt: 'What is the arc of visibility for a vessel\'s masthead (steaming) light?',
     options: ['112.5°', '135°', '225°', '360°'],
     correctAnswer: '225°',
@@ -189,7 +193,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-06',
     category: 'navigation-lights',
-    level: 3,
+    level: 2,
     prompt: 'What is the arc of visibility for a sternlight?',
     options: ['112.5°', '135°', '225°', '360°'],
     correctAnswer: '135°',
@@ -284,7 +288,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-13',
     category: 'navigation-lights',
-    level: 3,
+    level: 2,
     prompt: 'A sailing vessel of less than 20 metres may combine her sidelights and sternlight in what single fitting?',
     options: [
       'One tricolour lantern at or near the top of the mast',
@@ -389,7 +393,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
   {
     id: 'nl-20',
     category: 'navigation-lights',
-    level: 3,
+    level: 2,
     prompt: 'Over what arc is each sidelight visible?',
     options: ['112.5 degrees', '135 degrees', '225 degrees', '360 degrees'],
     correctAnswer: '112.5 degrees',

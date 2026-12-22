@@ -210,6 +210,11 @@ a.ct-icon { text-decoration: none; }
   border-bottom: 1px solid color-mix(in srgb, var(--ct-line) 45%, transparent);
 }
 .ct-reftable thead th { font-weight: 600; }
+/* Tighter columns on a phone, so every row fits on one line at 375px. Narrower
+   than that the hours still never wrap; the other columns do. */
+@media (max-width: 480px) { .ct-reftable th, .ct-reftable td { padding-right: 14px; } }
+.ct-reftable tr > :last-child { padding-right: 0; }
+.ct-reftable td:nth-child(2) { white-space: nowrap; }
 .ct-reftable td { font-family: var(--ct-font-mono); font-weight: 500; font-size: 14px; }
 
 /* Cards (design/components/TopicCard) --------------------------------- */

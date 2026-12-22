@@ -76,11 +76,28 @@ describe('the one filter', () => {
     expect(getPool('all', 'amr')).toEqual(COLREGS_QUESTIONS);
   });
 
-  it('never gives the Rendezvous a level 3 question or a weather one', () => {
+  it('cuts level 3 from the Rendezvous only on the T-13 categories', () => {
+    const t13 = ['hierarchy', 'lights', 'types', 'shapes', 'sound', 'buoyage'];
+    const capped = COMPETITIONS.flatMap((c) =>
+      c.events.filter((e) => e.maxLevel).map((e) => [c.id, e.code, e.maxLevel, e.categories])
+    );
+    expect(capped).toEqual([['rendezvous', 'T-13', 2, t13]]);
+    for (const card of CATEGORIES.filter((c) => c.source && c.id !== 'weather')) {
+      const deck = getPool(card.source!);
+      expect(ids(getPool(card.source!, 'rendezvous')), card.id).toEqual(
+        ids(t13.includes(card.id) ? deck.filter((q) => q.level < 3) : deck)
+      );
+    }
     const mixed = getPool('all', 'rendezvous');
-    expect(mixed.filter((q) => q.level === 3 || q.category === 'weather')).toEqual([]);
-    // 263 at levels 1 and 2, less the 23 weather ones.
-    expect(mixed).toHaveLength(240);
+    expect(mixed.filter((q) => q.category === 'weather')).toEqual([]);
+    // 320, less 25 weather and the 31 level 3 questions on T-13 categories.
+    expect(mixed).toHaveLength(264);
+  });
+
+  it('asks the arcs and the sailing lantern at the Rendezvous', () => {
+    expect(ids(getPool('navigation-lights', 'rendezvous'))).toEqual(
+      expect.arrayContaining(['nl-03', 'nl-06', 'nl-13', 'nl-20'])
+    );
   });
 
   it('gives the Rendezvous these pools', () => {
@@ -92,15 +109,15 @@ describe('the one filter', () => {
     );
     expect(sizes).toEqual({
       hierarchy: [20, 17],
-      lights: [33, 20],
+      lights: [33, 24],
       types: [6, 5],
       shapes: [15, 9],
       sound: [16, 15],
-      distress: [24, 15],
+      distress: [24, 24],
       vhf: [17, 17],
       flags: [20, 20],
-      anchors: [13, 12],
-      pfd: [30, 20],
+      anchors: [13, 13],
+      pfd: [30, 30],
       fire: [12, 12],
       deck: [27, 27],
       weather: [25, 0],
@@ -149,10 +166,10 @@ describe.each(CHOICES)('under %s, the pool, the missing list and the bar agree',
         : itemsForCategory(c).length;
       p.cats[c.id] = { answered: home, correct: home, last: 1 };
     }
-    // 240 or 320 questions, the two roses' 64 points and the bells game's 144.
+    // 264 or 320 questions, the two roses' 64 points and the bells game's 144.
     expect(masteryTotals(p, choice)).toEqual({
       pct: 100,
-      answered: (choice === 'rendezvous' ? 240 : 320) + 64 + 144,
+      answered: (choice === 'rendezvous' ? 264 : 320) + 64 + 144,
     });
   });
 });
@@ -167,7 +184,7 @@ describe('a ledger from before per-item tallies', () => {
     expect(cardMasteryPct(p, shapes)).toBe(80);
     expect(cardMasteryPct(p, shapes, 'amr')).toBe(80);
     expect(cardMasteryPct(p, shapes, 'rendezvous')).toBe(0);
-    // Nothing on Signal flags is level 3, so its card is whole either way.
+    // Signal flags is not a T-13 category, so its card is whole either way.
     expect(cardMasteryPct(p, flags, 'rendezvous')).toBe(75);
   });
 

@@ -28,6 +28,10 @@ export interface CompetitionEvent {
   categories: string[];
   // The part of a covered event that Fathom has nothing for.
   missing?: string;
+  // The deepest question level the event tests (QuestionLevel in
+  // ../drills/colregs/constants). Left out, it tests every level. The levels
+  // measure depth of rule text, so only a Rules of the Road event sets this.
+  maxLevel?: 1 | 2;
 }
 
 export interface Competition {
@@ -36,9 +40,6 @@ export interface Competition {
   name: string;
   fullName: string;
   source: { title: string; year: number };
-  // The deepest question level it tests - see QuestionLevel in
-  // ../drills/colregs/constants.
-  maxLevel: 2 | 3;
   events: CompetitionEvent[];
   uncovered: { code: string; name: string }[];
 }
@@ -51,7 +52,6 @@ export const COMPETITIONS: Competition[] = [
     name: 'AMR',
     fullName: 'Ancient Mariner Regatta',
     source: { title: 'Boarding Guide', year: 2026 },
-    maxLevel: 3,
     events: [
       {
         code: 'S-3',
@@ -114,7 +114,6 @@ export const COMPETITIONS: Competition[] = [
     name: 'Rendezvous',
     fullName: 'Rendezvous',
     source: { title: 'Rendezvous Manual', year: 2025 },
-    maxLevel: 2,
     events: [
       {
         code: 'S-4',
@@ -161,6 +160,8 @@ export const COMPETITIONS: Competition[] = [
           'International and Inland Rules as published in the Sea Scout Manual, 12th ed., pp. 173-187',
         ],
         categories: RULES_AND_AIDS,
+        // The Manual's chapter, not the full rule text.
+        maxLevel: 2,
       },
       {
         code: 'T-16',
@@ -188,5 +189,16 @@ export function isCompetitionChoice(value: unknown): value is CompetitionChoice 
 }
 
 export function competitionCovers(competition: Competition, categoryId: string): boolean {
-  return competition.events.some((e) => e.categories.includes(categoryId));
+  return competitionDepth(competition, categoryId) > 0;
+}
+
+// The deepest question level a competition asks on a category: the deepest any
+// of the events it feeds asks, or 0 when none of them test it.
+export function competitionDepth(competition: Competition, categoryId: string): number {
+  return Math.max(
+    0,
+    ...competition.events
+      .filter((e) => e.categories.includes(categoryId))
+      .map((e) => e.maxLevel ?? 3)
+  );
 }
