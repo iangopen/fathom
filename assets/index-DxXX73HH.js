@@ -222,9 +222,12 @@ a.ct-icon { text-decoration: none; }
   .ct-icon { padding: 0 9px; }
   .ct-icon > span { display: none; }
 }
-/* At 320px four buttons and the wordmark are 5px too wide with the full gap.
-   The gap gives way, not the buttons: they are touch targets. */
-@media (max-width: 359px) { .ct-topbar { gap: 4px; } }
+/* At 320px the wordmark and four full-size buttons do not fit the sheet. These
+   leave the buttons 33 by 40px. */
+@media (max-width: 359px) {
+  .ct-topbar { gap: 4px; }
+  .ct-icon { padding: 0 7px; }
+}
 
 .ct-link {
   display: inline-flex; align-items: center; flex: none; white-space: nowrap;
