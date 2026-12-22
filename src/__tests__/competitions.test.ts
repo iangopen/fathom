@@ -49,11 +49,11 @@ describe('the profiles', () => {
     }
   });
 
-  it('AMR covers the whole syllabus; the Rendezvous covers all but weather', () => {
+  it('AMR covers the whole syllabus; the Rendezvous covers all but semaphore and weather', () => {
     const missing = COMPETITIONS.map((c) =>
       ids(CATEGORIES.filter((cat) => !competitionCovers(c, cat.id)))
     );
-    expect(missing).toEqual([[], ['weather']]);
+    expect(missing).toEqual([[], ['semaphore', 'weather']]);
   });
 
   it('reads anything but a known choice as no choice', () => {
@@ -166,10 +166,11 @@ describe.each(CHOICES)('under %s, the pool, the missing list and the bar agree',
         : itemsForCategory(c).length;
       p.cats[c.id] = { answered: home, correct: home, last: 1 };
     }
-    // 264 or 320 questions, the two roses' 64 points and the bells game's 144.
+    // 264 or 320 questions, the two roses' 64 points, the bells game's 144
+    // and, outside the Rendezvous, semaphore's 52.
     expect(masteryTotals(p, choice)).toEqual({
       pct: 100,
-      answered: (choice === 'rendezvous' ? 264 : 320) + 64 + 144,
+      answered: (choice === 'rendezvous' ? 264 : 320 + 52) + 64 + 144,
     });
   });
 });

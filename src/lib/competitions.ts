@@ -102,11 +102,18 @@ export const COMPETITIONS: Competition[] = [
         references: [],
         categories: ['flags'],
       },
+      {
+        code: 'T-19',
+        name: 'Semaphore',
+        format: 'Four Scouts · two teams · each sends one message and receives one',
+        references: ['Sea Scout Manual, 12th ed., p. 97'],
+        categories: ['semaphore'],
+        missing: 'reading aloud to a teammate who records',
+      },
     ],
     uncovered: [
       { code: 'T-12 (A)', name: 'Sailing' },
       { code: 'T-16', name: 'First Aid' },
-      { code: 'T-19', name: 'Semaphore' },
     ],
   },
   {

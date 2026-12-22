@@ -28,6 +28,21 @@ import {
 import { BELLS_EXAM_MS } from '../drills/bells/table';
 import { GameMode } from '../types';
 
+// What a game says about its own runs. From here a game mixes its rounds, or
+// its directions.
+const GAME_COPY: Record<string, { items: string; exam: string; note: string }> = {
+  bells: {
+    items: 'questions, three rounds mixed',
+    exam: `Exam · ${timerLabel(BELLS_EXAM_MS)} each`,
+    note: ' Timed attack runs for sixty seconds, whatever the count and the timer say.',
+  },
+  semaphore: {
+    items: 'letters, receiving and sending mixed',
+    exam: 'Exam · one message each way',
+    note: ' Timed attack runs for sixty seconds, and the exam is one message received and one sent, whatever these say.',
+  },
+};
+
 interface CategoryDetailProps {
   category: ChartCategory;
   progress: Progress;
@@ -122,8 +137,7 @@ export const CategoryDetail: React.FC<CategoryDetailProps> = ({
   const target = drillTargetFor(category);
   const live = category.status === 'live';
   const onTheRose = category.status === 'compass';
-  // The bells game mixes its three rounds when it is run from here.
-  const onTheBells = category.status === 'bells';
+  const game = category.status === 'game' ? GAME_COPY[category.id] : undefined;
 
   const items = useMemo(() => itemsForCategory(category, choice), [category, choice]);
   const labels = useMemo(
@@ -169,7 +183,7 @@ export const CategoryDetail: React.FC<CategoryDetailProps> = ({
         <span>{category.rule}</span>
         {live && <span>{count} questions</span>}
         {onTheRose && <span>{items.length} points</span>}
-        {onTheBells && <span>{items.length} questions, three rounds mixed</span>}
+        {game && <span>{items.length} {game.items}</span>}
         {competition && <span>Preparing for {competition.name}</span>}
       </div>
 
@@ -341,8 +355,10 @@ export const CategoryDetail: React.FC<CategoryDetailProps> = ({
           <p style={{ ...noteStyle, marginTop: 16 }}>
             {plan.weakSpotsOnly
               ? 'The ones you miss more often than you get right come first; if there are too few to fill the run, the rest of the category tops it up.'
-              : 'Left alone, these are the runs as they have always been: practice draws without end, the exam is one timed pass through the whole category.'}
-            {onTheBells && ' Timed attack runs for sixty seconds, whatever the count and the timer say.'}
+              : category.id === 'semaphore'
+                ? 'Left alone, practice draws without end.'
+                : 'Left alone, these are the runs as they have always been: practice draws without end, the exam is one timed pass through the whole category.'}
+            {game?.note}
             {!countAppliesToEveryMode && ' A question count applies to the exam — practice and timed attack run for sixty seconds instead.'}
           </p>
 
@@ -350,13 +366,13 @@ export const CategoryDetail: React.FC<CategoryDetailProps> = ({
             <button className="ct-solid" onClick={() => onStart('practice', plan)}>
               {practiceLabel}
             </button>
-            {(onTheRose || onTheBells) && (
+            {(onTheRose || game) && (
               <button className="ct-ghost" onClick={() => onStart('timed', plan)}>
                 Timed attack · 60s
               </button>
             )}
             <button className="ct-ghost" onClick={() => onStart('exam', plan)}>
-              Exam · {onTheBells ? timerLabel(BELLS_EXAM_MS) : '15s'} each
+              {game ? game.exam : 'Exam · 15s each'}
             </button>
           </div>
 

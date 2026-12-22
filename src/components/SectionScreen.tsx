@@ -22,7 +22,7 @@ export const SectionScreen: React.FC<SectionScreenProps> = ({
   progress,
   onOpenCategory,
 }) => {
-  const live = section.categories.filter((c) => c.status === 'live' || c.status === 'bells').length;
+  const live = section.categories.filter((c) => c.status === 'live' || c.status === 'game').length;
   const planned = section.categories.filter((c) => c.status === 'soon').length;
 
   return (

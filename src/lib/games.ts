@@ -3,6 +3,8 @@ import { BellsPicture } from '../drills/bells/BellsPicture';
 import { BELLS_BLURB } from '../drills/bells/table';
 import { CompassPicture, RelativePicture } from '../drills/compass/GamePictures';
 import { GAME_BLURBS } from '../drills/compass/blurbs';
+import { SemaphorePicture } from '../drills/semaphore/Chart';
+import { SEMAPHORE_BLURB } from '../drills/semaphore/table';
 import { categoryById } from './syllabus';
 
 // The games on the welcome page, one tile each, in this order. To add a game,
@@ -49,5 +51,12 @@ export const GAMES: Game[] = [
     drillId: 'bells',
     focus: 'bells',
     picture: BellsPicture,
+  },
+  {
+    ...fromSyllabus('semaphore'),
+    description: SEMAPHORE_BLURB,
+    drillId: 'semaphore',
+    focus: 'semaphore',
+    picture: SemaphorePicture,
   },
 ];

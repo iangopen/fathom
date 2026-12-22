@@ -1,6 +1,7 @@
 import { DrillConfig } from '../types';
 import CompassDrill from './compass';
 import BellsDrill from './bells';
+import SemaphoreDrill from './semaphore';
 import ColregsDrill from './colregs';
 
 // The hub is the syllabus index in src/lib/syllabus.ts, not this list. A drill
@@ -18,6 +19,12 @@ export const DRILLS: DrillConfig[] = [
     title: "Ship's Bells & 24-hour Time",
     description: "Ship's bells, the watches and the 24-hour clock.",
     component: BellsDrill,
+  },
+  {
+    id: 'semaphore',
+    title: 'Sending and receiving',
+    description: 'Flag semaphore, letter by letter and as a whole message.',
+    component: SemaphoreDrill,
   },
   {
     id: 'colregs',

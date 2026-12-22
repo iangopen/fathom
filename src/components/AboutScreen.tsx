@@ -81,7 +81,7 @@ export const AboutScreen: React.FC<AboutScreenProps> = ({ onOpenCredits }) => {
       </ul>
       <p className="ct-measure" style={prose}>
         Some topics are drilled from a written question bank, some against the
-        compass rose or the ship&rsquo;s bell, and some are on the syllabus with their questions still to
+        compass rose, the ship&rsquo;s bell or the semaphore flags, and some are on the syllabus with their questions still to
         be written. Each card says which it is rather than leaving you to find
         out by opening it.
       </p>
