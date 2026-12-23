@@ -77,8 +77,10 @@ interface ResolvedVisual {
   // Drawn with the accessibility props the panel hands it - see VISUAL_NAMES.
   node: (a11y?: SvgA11y) => React.ReactNode;
   photo?: { kind: PhotoKind; name: string };
-  // The text equivalent of a drawing, generated from the data that draws it.
-  // Photographs carry their own frame-describing alt instead, and have none.
+  // The text equivalent. A drawing's is generated from the data that draws it.
+  // The photographs of marks and distress signals have one too, because the
+  // picture drills ask about them without saying what they show. The other
+  // photographs (anchors, clouds, PFDs) have only their frame-describing alt.
   description?: string;
 }
 
@@ -190,7 +192,7 @@ function resolveVisual(questionId: string, revealed: boolean): ResolvedVisual | 
       'buoy',
       (a11y) => <BuoyDisplay type={buoy} label="Mark" a11y={a11y} />,
       photo('buoy', buoy, BUOY_IMAGES),
-      describeBuoy(buoy) ?? undefined
+      describeBuoy(buoy)
     );
   }
 
@@ -200,7 +202,7 @@ function resolveVisual(questionId: string, revealed: boolean): ResolvedVisual | 
       'distress',
       (a11y) => <DistressDisplay signal={distress} label="Signal" a11y={a11y} />,
       photo('distress', distress, DISTRESS_IMAGES),
-      describeDistress(distress) ?? undefined
+      describeDistress(distress)
     );
   }
 
@@ -303,8 +305,8 @@ export const VisualPanel: React.FC<VisualPanelProps> = ({ questionId, revealed }
           aria-describedby. Describe shows that SAME node as visible text; it
           never renders a second copy, so aria-describedby resolves to one node
           open or closed and a screen reader's view of the panel is unchanged
-          apart from aria-expanded. Photographs have no description, so they
-          get no button; a drawing held back until the answer has no resolved
+          apart from aria-expanded. A photograph without a description gets no
+          button; a drawing held back until the answer has no resolved
           visual before it, so its button arrives with it. */}
       {resolved.description && (
         <>

@@ -102,8 +102,8 @@ export const QUESTION_LIGHTS: Partial<Record<string, LightName[]>> = {
   'nl-29': ['allRoundRed1', 'allRoundWhite2', 'allRoundRed3'],
   // Rule 24(a)(i): two masthead lights for a tow of 200 m or less, three for
   // more. The old map drew one, which is no towing vessel at all.
-  'nl-30': ['masthead', 'masthead2', 'port', 'starboard', 'stern', 'allRoundYellow'],
-  'nl-31': ['masthead', 'masthead2', 'masthead3', 'port', 'starboard', 'stern', 'allRoundYellow'],
+  'nl-30': ['masthead', 'masthead2', 'port', 'starboard', 'stern', 'towing'],
+  'nl-31': ['masthead', 'masthead2', 'masthead3', 'port', 'starboard', 'stern', 'towing'],
   'nl-32': ['anchor', 'allRoundWhite'],
   'nl-33': ['masthead', 'port', 'starboard', 'stern', 'allRoundYellowFlashing'],
 };

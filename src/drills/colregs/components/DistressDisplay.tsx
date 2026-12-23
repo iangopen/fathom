@@ -26,7 +26,7 @@ type DrawnSignal = Exclude<DistressSignalName, PhotoSignal>;
 interface DistressDisplayProps {
   signal: DistressSignalName;
   label?: string;
-  // Applied to a drawn signal only; a photograph has its own alt text.
+  // A photograph keeps its own alt text and takes only the description.
   a11y?: SvgA11y;
 }
 
@@ -340,14 +340,27 @@ function signalBody(signal: DrawnSignal): React.ReactNode {
 
 // ── The text equivalent ──────────────────────────────────────────────────
 //
-// For the drawn signals only, generated from the tables above. It says what
-// the picture shows and never what it is: "flare", "rocket" and "distress"
-// are what the questions ask. A photographed signal returns null; its alt
-// text describes the frame.
-export function describeDistress(signal: DistressSignalName): string | null {
-  if (signal in DISTRESS_IMAGES) return null;
+// Generated from the tables above. It says what the picture shows and never
+// what it is: "flare", "rocket" and "distress" are what the questions ask.
+//
+// A photograph has no table, so its words are written here from the photograph.
+// Replace a photograph and its line has to be written again.
+const PHOTO_WORDS: Record<PhotoSignal, string> = {
+  'hand-flare':
+    'Photograph taken in the dark: a person in a helmet holds up a short stick at arm\'s length. Its top end burns ' +
+    'with a dazzling red light, and glowing smoke drifts away from it.',
+  'orange-smoke':
+    'Photograph taken by day: a small canister floats on the sea, and a thick orange plume pours from it and ' +
+    'spreads low across the water.',
+  'dye-marker':
+    'Photograph taken by day: a small packet floats on the sea at the end of a line, and a bright green stain ' +
+    'spreads away from it in the water.',
+};
+
+export function describeDistress(signal: DistressSignalName): string {
+  if (isPhoto(signal)) return PHOTO_WORDS[signal];
   const red = colourName(SIGNAL_RED);
-  switch (signal as DrawnSignal) {
+  switch (signal) {
     case 'parachute-flare':
       return (
         `A dome-shaped canopy near the top, with ${countWord(PARACHUTE.shrouds.length)} lines hanging from ` +
@@ -416,6 +429,7 @@ export const DistressDisplay: React.FC<DistressDisplayProps> = ({ signal, label,
         <img
           src={DISTRESS_IMAGES[signal]}
           alt={ALT}
+          aria-describedby={a11y?.describedBy}
           width={640}
           height={480}
           draggable={false}

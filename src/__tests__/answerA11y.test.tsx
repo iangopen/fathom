@@ -520,9 +520,10 @@ describe('no description gives away its own answer', () => {
       const description = visualDescription(q.id, false);
       if (description === null) continue;
       const { container } = render(<VisualPanel questionId={q.id} revealed={false} />);
-      const img = container.querySelectorAll('[role="img"]');
+      const img = container.querySelectorAll('[role="img"], img');
       expect(img, q.id).toHaveLength(1);
-      expect(img[0].getAttribute('aria-label'), q.id).toBe(VISUAL_NAMES[visualKind(q.id, false)!]);
+      if (img[0].tagName === 'IMG') expect(img[0].getAttribute('alt'), q.id).toMatch(/^Photograph of a .+, shown for identification$/);
+      else expect(img[0].getAttribute('aria-label'), q.id).toBe(VISUAL_NAMES[visualKind(q.id, false)!]);
       const target = document.getElementById(img[0].getAttribute('aria-describedby') ?? '');
       expect(target?.textContent, q.id).toBe(description);
       expect(target?.className, q.id).toContain('sr-only');

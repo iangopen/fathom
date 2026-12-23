@@ -1,5 +1,5 @@
 import React from 'react';
-import { SvgA11y, imgProps, colourName, countWord, capitalise } from '../../../lib/visualA11y';
+import { SvgA11y, imgProps, colourName, countWord, joinList, capitalise } from '../../../lib/visualA11y';
 
 export type LightName =
   | 'masthead'
@@ -17,7 +17,7 @@ export type LightName =
   | 'allRoundGreen1'
   | 'allRoundGreen2'
   | 'allRoundGreen3'
-  | 'allRoundYellow'
+  | 'towing'
   | 'allRoundYellowFlashing'
   | 'cylinder';
 
@@ -58,7 +58,7 @@ const LIGHT_COLORS: Record<LightName, string> = {
   allRoundGreen1:'#22c55e',
   allRoundGreen2:'#22c55e',
   allRoundGreen3:'#22c55e',
-  allRoundYellow:'#eab308',
+  towing:        '#eab308',
   allRoundYellowFlashing: '#eab308',
   cylinder:      '#1e293b',
 };
@@ -79,7 +79,7 @@ const LIGHT_GLOWS: Record<LightName, string> = {
   allRoundGreen1:'rgba(34,197,94,0.9)',
   allRoundGreen2:'rgba(34,197,94,0.9)',
   allRoundGreen3:'rgba(34,197,94,0.9)',
-  allRoundYellow:'rgba(234,179,8,0.9)',
+  towing:        'rgba(234,179,8,0.9)',
   allRoundYellowFlashing: 'rgba(234,179,8,0.9)',
   cylinder:      'rgba(100,116,139,0.5)',
 };
@@ -129,7 +129,9 @@ const LIGHT_POSITIONS: Record<LightName, { cx: number; cy: number; arc?: ArcDef 
   allRoundGreen1:{ cx: 100, cy: 80,  arc: { cx: 100, cy: 80,  r: 40, startDeg: 0,     endDeg: 360,   color: 'rgba(34,197,94,0.07)'    } },
   allRoundGreen2:{ cx: 100, cy: 110, arc: { cx: 100, cy: 110, r: 40, startDeg: 0,     endDeg: 360,   color: 'rgba(34,197,94,0.05)'    } },
   allRoundGreen3:{ cx: 100, cy: 140, arc: { cx: 100, cy: 140, r: 40, startDeg: 0,     endDeg: 360,   color: 'rgba(34,197,94,0.04)'    } },
-  allRoundYellow:{ cx: 100, cy: 170,arc: { cx: 100, cy: 170, r: 40, startDeg: 0,     endDeg: 360,   color: 'rgba(234,179,8,0.06)'    } },
+  // Rule 21(d): a towing light has the sternlight's arc. It was drawn shining
+  // all round, which is the air-cushion vessel's light and an option on nl-30.
+  towing:       { cx: 100, cy: 170, arc: { cx: 100, cy: 170, r: 40, startDeg: 112.5, endDeg: 247.5,  color: 'rgba(234,179,8,0.06)'    } },
   // Rule 23(b) puts the air-cushion vessel's yellow light "where it can best
   // be seen" and prescribes no position, so it is drawn high and clear of the
   // towing light below - far enough apart that the two yellows are never
@@ -200,8 +202,18 @@ export function describeLights(active: LightName[]): string {
   });
 
   const count = lit.length === 1 ? 'One light is lit' : `${capitalise(countWord(lit.length))} lights are lit, from bow to stern`;
+  // All-round lights drawn in one line are read by which is on top, so say it.
+  const column = lit.filter((name) => {
+    const { cx, arc } = LIGHT_POSITIONS[name];
+    return cx === 100 && arc && arc.endDeg - arc.startDeg === 360;
+  });
+  const order =
+    column.length > 1
+      ? ` The ${countWord(column.length)} all-round lights are in one line on the picture, from top to bottom: ` +
+        `${joinList(column.map((name) => colourName(LIGHT_COLORS[name])))}.`
+      : '';
   const shape = active.includes('cylinder') ? ' A dark cylinder shape stands above the bow.' : '';
-  return `Seen from above, bow at the top. ${count}: ${items.join('; ')}. The remaining light positions are drawn dark.${shape}`;
+  return `Seen from above, bow at the top. ${count}: ${items.join('; ')}.${order} The remaining light positions are drawn dark.${shape}`;
 }
 
 export const LightDisplay: React.FC<LightDisplayProps> = ({ active, label, a11y }) => {
@@ -284,8 +296,11 @@ export const LightDisplay: React.FC<LightDisplayProps> = ({ active, label, a11y 
             />
           )}
 
-          {/* Light dots */}
-          {(Object.entries(LIGHT_POSITIONS) as [LightName, typeof LIGHT_POSITIONS[LightName]][]).map(
+          {/* Light dots, the lit ones last: positions overlap, and an unlit dot
+              used to cover half of nl-30's second light. */}
+          {(Object.entries(LIGHT_POSITIONS) as [LightName, typeof LIGHT_POSITIONS[LightName]][]).sort(
+            ([a], [b]) => Number(isLit(a)) - Number(isLit(b))
+          ).map(
             ([name, pos]) => {
               const lit = isLit(name);
               const color = LIGHT_COLORS[name];

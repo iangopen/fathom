@@ -43,12 +43,13 @@ import { DayShapeDisplay } from '../drills/colregs/components/DayShapeDisplay';
 
 afterEach(cleanup);
 
-// Every drawing has a text equivalent, and only drawings: a photograph's alt
-// already describes its frame, and a drawing held back until the answer has
+// Every drawing has a text equivalent, and so has a photograph of a mark or a
+// distress signal. The other photographs have only their frame-describing alt,
+// and a drawing held back until the answer has
 // nothing to describe before it. A new drawn type, or a new question on an old
 // one, fails here until its generator covers it.
 describe('coverage', () => {
-  it('describes every drawn visual, before the answer and after, and no photograph', () => {
+  it('describes every drawn visual, before the answer and after, and the photographs of marks and signals', () => {
     let drawn = 0;
     for (const q of COLREGS_QUESTIONS) {
       for (const revealed of [false, true]) {
@@ -58,7 +59,8 @@ describe('coverage', () => {
           continue;
         }
         const isPhoto = photoCreditFor(q.id) !== undefined;
-        expect(visualDescription(q.id, revealed) === null, `${q.id} (${kind}) revealed=${revealed}`).toBe(isPhoto);
+        const wordless = isPhoto && kind !== 'buoy' && kind !== 'distress';
+        expect(visualDescription(q.id, revealed) === null, `${q.id} (${kind}) revealed=${revealed}`).toBe(wordless);
         if (!isPhoto && !revealed) drawn += 1;
       }
     }
@@ -100,6 +102,38 @@ describe('lights', () => {
       expect(said, id).toEqual(drawn);
       const count = lit.length === 1 ? 'One light is lit' : `${countWord(lit.length)} lights are lit`;
       expect(description.toLowerCase(), id).toContain(count.toLowerCase());
+    }
+  });
+
+  it('says which all-round light is on top, wherever there is more than one', () => {
+    const said = entries(QUESTION_LIGHTS)
+      .map(([id]) => [id, /in one line on the picture, from top to bottom: ([a-z, ]+)\./.exec(visualDescription(id, false)!)?.[1]])
+      .filter(([, colours]) => colours);
+    expect(Object.fromEntries(said)).toEqual({
+      'nl-23': 'red and red',
+      'nl-24': 'white and red',
+      'nl-27': 'green and white',
+      'nl-28': 'red and white',
+      'nl-29': 'red, white and red',
+      'nl-32': 'white and white',
+    });
+  });
+
+  it('never paints an unlit position over a lit light', () => {
+    for (const [id, active] of entries<LightName[]>(QUESTION_LIGHTS)) {
+      const { container } = render(<LightDisplay active={active} />);
+      const radii = [...container.querySelectorAll('circle[r="5.5"], circle[r="3.5"]')].map(c => c.getAttribute('r'));
+      cleanup();
+      expect(radii.indexOf('5.5'), id).toBeGreaterThan(radii.lastIndexOf('3.5'));
+    }
+  });
+
+  it('gives the towing light the arc of the sternlight under it, not all round', () => {
+    for (const id of ['nl-30', 'nl-31']) {
+      expect(visualDescription(id, false), id).toContain(
+        'a yellow light on the centreline, aft, shining from just abaft the starboard beam, past dead astern, round to just abaft the port beam'
+      );
+      expect(visualDescription(id, false), id).not.toContain('all round');
     }
   });
 
@@ -414,15 +448,47 @@ function paintedMark(root: Element) {
   return { body, bands, cones, badge };
 }
 
+// Nothing painted to check these against, so each is pinned whole. Read one
+// beside its photograph before changing it.
+describe('the photographs of marks and distress signals', () => {
+  it('read as written', () => {
+    const photographed = COLREGS_QUESTIONS.filter(
+      q => ['buoy', 'distress'].includes(visualKind(q.id, false) ?? '') && photoCreditFor(q.id)
+    );
+    const top = 'On a short staff on top, ';
+    const pillar = 'Photograph of a buoy: a broad, squat base with a tall narrow column standing on it, painted ';
+    expect(Object.fromEntries(photographed.map(q => [q.id, visualDescription(q.id, false)]))).toEqual({
+      'by-01':
+        'Photograph of a buoy: a straight-sided, flat-topped round body, painted all green. Nothing is mounted on top.',
+      'by-05':
+        `${pillar}in two horizontal bands, from top to bottom: yellow and black. ` +
+        `${top}two black cones, one above the other, both pointing down.`,
+      'by-06':
+        `${pillar}in three horizontal bands, from top to bottom: black, yellow and black. ` +
+        `${top}two black cones, one above the other, the upper pointing up and the lower pointing down, ` +
+        'so their wide ends face each other.',
+      'by-09':
+        `${pillar}in three horizontal bands, from top to bottom: black, red and black. ` +
+        `${top}two black balls, one above the other.`,
+      'by-11':
+        'Photograph of a buoy: a tall body that narrows towards the top, painted in red and white stripes that run ' +
+        `up and down. ${top}one red ball.`,
+      'by-12': `${pillar}all yellow. ${top}a yellow cross in the shape of an X.`,
+      'di-02':
+        "Photograph taken in the dark: a person in a helmet holds up a short stick at arm's length. Its top end burns " +
+        'with a dazzling red light, and glowing smoke drifts away from it.',
+      'di-03':
+        'Photograph taken by day: a small canister floats on the sea, and a thick orange plume pours from it and ' +
+        'spreads low across the water.',
+      'di-20':
+        'Photograph taken by day: a small packet floats on the sea at the end of a line, and a bright green stain ' +
+        'spreads away from it in the water.',
+    });
+  });
+});
+
 describe('buoys (the drawn marks)', () => {
   const drawn = entries<BuoyName>(QUESTION_BUOYS).filter(([, b]) => !(b in BUOY_IMAGES));
-
-  it('describes every drawn mark, and leaves the photographs to their alt text', () => {
-    expect(drawn.length).toBeGreaterThan(0);
-    for (const [id, buoy] of entries<BuoyName>(QUESTION_BUOYS)) {
-      expect(visualDescription(id, false) === null, id).toBe(buoy in BUOY_IMAGES);
-    }
-  });
 
   it('gives the body, the bands top to bottom, the topmark and the badge the drawing paints', () => {
     for (const [id, buoy] of drawn) {
@@ -573,13 +639,6 @@ const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 describe('distress signals (the drawn ones)', () => {
   const drawn = entries<DistressSignalName>(QUESTION_DISTRESS).filter(([, s]) => !(s in DISTRESS_IMAGES));
-
-  it('describes every drawn signal, and leaves the photographs to their alt text', () => {
-    expect(drawn.length).toBeGreaterThan(0);
-    for (const [id, s] of entries<DistressSignalName>(QUESTION_DISTRESS)) {
-      expect(visualDescription(id, false) === null, id).toBe(s in DISTRESS_IMAGES);
-    }
-  });
 
   it('counts and colours what the drawing paints', () => {
     for (const [id, signal] of drawn) {

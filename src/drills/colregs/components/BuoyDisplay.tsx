@@ -40,7 +40,7 @@ type DrawnBuoy =
 interface BuoyDisplayProps {
   type: BuoyName;
   label?: string;
-  // Applied to a drawn mark only; a photograph has its own alt text.
+  // A photograph keeps its own alt text and takes only the description.
   a11y?: SvgA11y;
 }
 
@@ -304,36 +304,67 @@ function isDrawn(type: BuoyName): type is DrawnBuoy {
 
 // ── The text equivalent ──────────────────────────────────────────────────
 //
-// For the drawn marks only, generated from DRAWN - the body, the bands top to
-// bottom, the topmark and the badge, the four things the drawing is built
-// from and a mark is identified by. Shapes are said as they look ("a tapered
-// body"), never by their names: "nun", "can" and "pillar" are the vocabulary
-// a buoyage question tests. A photographed mark returns null; its alt text
-// describes the frame.
-const BODY_WORDS: Record<BuoyShape, string> = {
+// Generated from DRAWN - the body, the bands top to bottom, the topmark and the
+// badge, the four things the drawing is built from and a mark is identified
+// by. Shapes are said as they look ("a tapered body"), never by their names:
+// "nun", "can" and "pillar" are the vocabulary a buoyage question tests.
+//
+// A photographed mark has the same four things written down in PHOTOGRAPHED,
+// read off the photograph by eye. Replace a photograph and its entry has to be
+// read again: nothing can check one against the other.
+type PhotoTopmark = 'cones-down' | 'cones-base' | 'two-spheres' | 'sphere' | 'cross';
+
+interface PhotoSpec {
+  shape: BuoyShape | 'tower';
+  bands: string[];
+  // The bands run up and down instead of across.
+  vertical?: boolean;
+  topmark?: PhotoTopmark;
+}
+
+const WHITE = '#ffffff';
+
+const PHOTOGRAPHED: Record<Exclude<BuoyName, DrawnBuoy>, PhotoSpec> = {
+  'port-hand': { shape: 'can', bands: [GREEN] },
+  'cardinal-east': { shape: 'pillar', bands: [BLACK, YELLOW, BLACK], topmark: 'cones-base' },
+  'cardinal-south': { shape: 'pillar', bands: [YELLOW, BLACK], topmark: 'cones-down' },
+  'isolated-danger': { shape: 'pillar', bands: [BLACK, RED, BLACK], topmark: 'two-spheres' },
+  'safe-water': { shape: 'tower', bands: [RED, WHITE], vertical: true, topmark: 'sphere' },
+  special: { shape: 'pillar', bands: [YELLOW], topmark: 'cross' },
+};
+
+const BODY_WORDS: Record<PhotoSpec['shape'], string> = {
+  tower: 'a tall body that narrows towards the top',
   nun: 'a tapered body, wide at the base and narrowing to a flat top',
   can: 'a straight-sided, flat-topped round body',
   pillar: 'a broad, squat base with a tall narrow column standing on it',
 };
 
-const TOPMARK_WORDS: Record<Topmark, string> = {
-  'cones-up': 'both pointing up',
-  'cones-point': 'the upper pointing down and the lower pointing up, so their points meet',
+const CONES = `two ${colourName(BLACK)} cones, one above the other,`;
+const TOPMARK_WORDS: Record<Topmark | PhotoTopmark, string> = {
+  'cones-up': `${CONES} both pointing up`,
+  'cones-point': `${CONES} the upper pointing down and the lower pointing up, so their points meet`,
+  'cones-down': `${CONES} both pointing down`,
+  'cones-base': `${CONES} the upper pointing up and the lower pointing down, so their wide ends face each other`,
+  'two-spheres': `two ${colourName(BLACK)} balls, one above the other`,
+  sphere: `one ${colourName(RED)} ball`,
+  cross: `a ${colourName(YELLOW)} cross in the shape of an X`,
 };
 
-export function describeBuoy(type: BuoyName): string | null {
-  if (!isDrawn(type)) return null;
-  const { shape, bands, topmark, badge } = DRAWN[type];
+export function describeBuoy(type: BuoyName): string {
+  const spec: PhotoSpec | MarkSpec = isDrawn(type) ? DRAWN[type] : PHOTOGRAPHED[type];
+  const { shape, bands, topmark } = spec;
+  const badge = 'badge' in spec ? spec.badge : undefined;
   const colours = bands.map(colourName);
   const paint =
     colours.length === 1
       ? `painted all ${colours[0]}`
-      : `painted in ${countWord(colours.length)} horizontal bands, from top to bottom: ${joinList(colours)}`;
-  const parts = [`Side view of a buoy: ${BODY_WORDS[shape]}, ${paint}.`];
+      : 'vertical' in spec
+        ? `painted in ${joinList(colours)} stripes that run up and down`
+        : `painted in ${countWord(colours.length)} horizontal bands, from top to bottom: ${joinList(colours)}`;
+  const parts = [`${isDrawn(type) ? 'Side view' : 'Photograph'} of a buoy: ${BODY_WORDS[shape]}, ${paint}.`];
   if (topmark) {
-    parts.push(
-      `On a short staff on top, two ${colourName(BLACK)} cones, one above the other, ${TOPMARK_WORDS[topmark]}.`
-    );
+    parts.push(`On a short staff on top, ${TOPMARK_WORDS[topmark]}.`);
   } else {
     parts.push('Nothing is mounted on top.');
   }
@@ -358,6 +389,7 @@ export const BuoyDisplay: React.FC<BuoyDisplayProps> = ({ type, label, a11y }) =
           <img
             src={BUOY_IMAGES[type]}
             alt={ALT}
+            aria-describedby={a11y?.describedBy}
             width={640}
             height={480}
             draggable={false}

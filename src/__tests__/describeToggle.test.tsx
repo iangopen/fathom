@@ -33,8 +33,8 @@ function nodesWithText(c: HTMLElement, text: string) {
 }
 
 function describedBy(c: HTMLElement) {
-  const svg = c.querySelector('svg[role="img"]')!;
-  const ids = (svg.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
+  const picture = c.querySelector('svg[role="img"], img')!;
+  const ids = (picture.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
   return ids.map(id => c.ownerDocument.getElementById(id));
 }
 
@@ -46,18 +46,19 @@ function mount(id: string, revealed = false) {
   ).container;
 }
 
-// Every question drawn before an answer, and every one drawn after it.
+// Every question whose picture has a description before an answer, and after it.
 const drawnBefore = COLREGS_QUESTIONS.filter(q => visualDescription(q.id, false) !== null);
 const drawnAfter = COLREGS_QUESTIONS.filter(q => visualDescription(q.id, true) !== null);
+// Anchors, clouds and PFDs. The photographs of marks and signals have one.
 const photos = COLREGS_QUESTIONS.filter(
   q => hasVisual(q.id) && visualDescription(q.id, false) === null
 );
 const LIGHTS_ID = Object.keys(QUESTION_LIGHTS)[0];
 
 describe('the Describe button', () => {
-  it('is on every drawing and on no photograph', () => {
+  it('is on every picture with a description, and on no photograph without one', () => {
     expect(drawnBefore.length).toBeGreaterThan(90);
-    expect(photos.length).toBe(21);
+    expect(photos.length).toBe(12);
     for (const q of drawnBefore) expect(describeButton(mount(q.id)), q.id).not.toBeNull();
     for (const q of photos) expect(describeButton(mount(q.id)), q.id).toBeNull();
     cleanup();
