@@ -106,6 +106,20 @@ describe('every route has one main, one h1 and nothing outside a landmark', () =
     }
   });
 
+  it('a picture drill: menu, question, answered, result', async () => {
+    click(/^Distress signals/);
+    await check('menu', 'Distress signals');
+    click('Start practice');
+    await check('question', 'Distress signals');
+    expect(document.activeElement).toBe(document.querySelector('h2'));
+    for (let i = 0; i < 9; i++) {
+      fireEvent.click(document.querySelector('.ct-option')!);
+      if (i === 0) await check('answered', 'Distress signals');
+      click(/^(Next question|See results)$/);
+    }
+    await check('result', document.querySelector('h1')!.textContent!);
+  });
+
   it('with the save notice showing', async () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('full', 'QuotaExceededError');

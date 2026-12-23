@@ -319,41 +319,37 @@ a.ct-icon { text-decoration: none; }
 .ct-card.ct-card-inset { background: var(--ct-inset); box-shadow: none; }
 .ct-card-inset .ct-bar { background: var(--ct-track-inset); }
 
-/* Game tiles (the welcome page): square, left-aligned, the picture filling
-   whatever the name and blurb leave. Columns are a fixed 270px, so a few games
-   never stretch across the panel: three fit a row at 1280px and four from
-   1440px. Below 550px of container the tiles share the row two at a time, down
-   to 150px each, then one. The square is a minimum height, so enlarged text
-   grows a tile and is not cut. */
-.ct-gamegrid {
-  display: grid; gap: var(--ct-space-3);
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+/* The welcome page's tiles, one grid to a heading. From 620px of container the
+   tiles of a heading share one row in equal parts, so two or three both fill
+   it. Below that they are a list: the picture left, the words right. */
+.ct-gamegroup {
+  margin: 22px 0 10px;
+  font-family: var(--ct-font-title); font-weight: 600; font-size: 17px; line-height: 1.3; color: var(--ct-heading);
 }
-@container (min-width: 410px) {
-  .ct-gamegrid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.ct-gamegrid { display: grid; gap: var(--ct-space-3); }
+.ct-card.ct-game { flex-direction: row; align-items: center; gap: 14px; padding: 8px; }
+.ct-game-text { display: grid; gap: 4px; min-width: 0; }
+.ct-card.ct-game > .ct-game-text { margin-top: 0; }
+.ct-game .ct-section-title { line-height: 1.25; }
+.ct-game-blurb { font-size: 14.5px; line-height: 1.4; color: var(--ct-ink); }
+/* Navy in both themes, like .ct-instrument, because the diagrams are drawn for
+   it. The colours the simple pictures use are the night ones here to match. */
+.ct-game-picture {
+  --ct-ink: #f5f7fc; --ct-panel: #0f2459; --ct-brass: #fdb515; --ct-muted: #c3cfe8;
+  --ct-heading: #ffffff; --ct-stbd: #7ee2a1; --ct-port: #ff9b8f;
+  flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  width: 104px; height: 92px; padding: 6px;
+  background: #0b1c48; border-radius: var(--ct-radius-control);
 }
-@container (min-width: 550px) {
-  .ct-gamegrid { grid-template-columns: repeat(auto-fill, 270px); }
-}
-.ct-card.ct-game {
-  width: 100%; aspect-ratio: 1 / 1; align-self: start;
-  padding: 10px 12px 12px; gap: 4px;
-}
-.ct-game-picture { flex: 1 1 0; min-height: 72px; display: flex; margin-bottom: 4px; }
 .ct-game-picture > svg { width: 100%; height: 100%; }
-.ct-game .ct-section-title { font-size: 17px; line-height: 1.25; }
-/* Three lines kept for every blurb, so the pictures in a row match in size. */
-.ct-game-blurb { min-height: 4.05em; font-size: 13.5px; line-height: 1.35; color: var(--ct-ink); }
-/* Two to a row on a phone, a tile is 150-240px: the picture and the blurb do
-   not both fit in that square, so the blurb is there for a screen reader only.
-   The game's own menu opens with the same sentence. */
-@container (min-width: 310px) and (max-width: 489px) {
-  .ct-card.ct-game { padding: 10px 6px; }
-  .ct-game .ct-section-title { font-size: 15px; text-align: center; white-space: nowrap; }
-  .ct-game-blurb {
-    position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden;
-    clip-path: inset(50%); white-space: nowrap;
-  }
+/* A diagram without its frame, and larger: its subject is mid-canvas. */
+.ct-drillpicture { width: 100%; max-width: 170px; transform: scale(1.35); }
+.ct-drillpicture > div > div { max-width: none; padding: 0; border: 0; background: none; backdrop-filter: none; }
+@container (min-width: 620px) {
+  .ct-gamegrid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .ct-card.ct-game { flex-direction: column; align-items: stretch; gap: 10px; padding: 10px; }
+  .ct-game-picture { width: auto; height: 164px; padding: 10px; }
+  .ct-game-text { padding: 0 6px 6px; }
 }
 
 /* The Mastery page's intro panel: text and figures left, the shortcut right,

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import axe from 'axe-core';
 import App from '../App';
-import { GAMES } from '../lib/games';
+import { GAMES, TILES } from '../lib/games';
 import {
   DEFAULT_GAME_SETTINGS,
   GameId,
@@ -24,6 +24,9 @@ import { ALPHABET, LETTERS, describePose } from '../drills/semaphore/table';
 
 const PREFS = 'nauticalmaster:charttable:prefs';
 const IDS = GAMES.map((g) => g.id as GameId);
+// The picture drills follow the same pattern. What is only theirs is in
+// pictureDrills.test.tsx.
+const ALL = TILES.map((t) => t.id as GameId);
 
 // By text, not getByRole: a role query computes a name for every element, and
 // this file makes thousands of them. The names are checked once, below.
@@ -53,7 +56,7 @@ const tick = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
 // Through the welcome page, as a player gets there.
 function open(game: GameId) {
   render(<App />);
-  fireEvent.click(document.querySelectorAll('.ct-game')[IDS.indexOf(game)]);
+  fireEvent.click(document.querySelectorAll('.ct-game')[ALL.indexOf(game)]);
 }
 function topic(section: RegExp, card: RegExp) {
   render(<App />);
@@ -89,16 +92,18 @@ afterEach(() => {
 });
 
 describe('the declarations', () => {
-  it('cover every game, and each default is one of its choices', () => {
-    expect(Object.keys(DEFAULT_GAME_SETTINGS).sort()).toEqual([...IDS].sort());
-    for (const id of IDS) {
+  it('cover every tile, and each default is one of its choices', () => {
+    expect(Object.keys(DEFAULT_GAME_SETTINGS).sort()).toEqual([...ALL].sort());
+    for (const id of ALL) {
       for (const s of settingsFor(id)) expect(s.choices.map((c) => c.id), `${id} ${s.id}`).toContain(s.initial);
+    }
+    for (const id of IDS) {
       expect(settingsFor(id).filter((s) => s.id === 'time'), id).toHaveLength(1);
     }
   });
 
   it('defaults are what practice was before it had settings', () => {
-    expect(DEFAULT_GAME_SETTINGS).toEqual({
+    expect(DEFAULT_GAME_SETTINGS).toMatchObject({
       compass: { time: '60', points: '32', rose: 'fixed' },
       relative: { time: '60', points: '32', rose: 'fixed' },
       bells: { round: 'toTime', time: 'none' },
@@ -148,7 +153,7 @@ describe('what is stored', () => {
     expect(screen.getByRole('button', { name: 'Reset every setting to its default' })).toBeTruthy();
   });
 
-  it.each(IDS)('%s: a choice is remembered, and Reset is there only while something differs', (id) => {
+  it.each(ALL)('%s: a choice is remembered, and Reset is there only while something differs', (id) => {
     for (const s of settingsFor(id)) {
       const other = s.choices.find((c) => c.id !== s.initial)!;
       const usual = s.choices.find((c) => c.id === s.initial)!;
@@ -340,12 +345,12 @@ describe('the exam is fixed', () => {
     expect(film(id, both, changed)).toEqual(usual);
   }, 30000);
 
-  it.each(IDS)('%s: its block states the rules and has nothing to set', (id) => {
+  it.each(ALL)('%s: its block states the rules and has nothing to set', (id) => {
     open(id);
     const block = [...document.querySelectorAll('h2')].find((h) => h.textContent === 'Exam')!.parentElement!;
     expect(block.querySelectorAll('input, select, fieldset')).toHaveLength(0);
     expect([...block.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Start exam']);
-    expect(block.textContent).toMatch(/(All 32 points, 15 seconds each|48 questions, 20 seconds each|One T-19 message)/);
+    expect(block.textContent).toMatch(/(All 32 points, 15 seconds each|48 questions, 20 seconds each|One T-19 message|All \d+ pictures once, 15 seconds each)/);
   });
 });
 

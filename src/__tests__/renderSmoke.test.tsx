@@ -5,7 +5,7 @@ import App from '../App';
 import { Hub } from '../components/Hub';
 import { ChartFrame, tileGridClass } from '../components/ChartFrame';
 import { CreditsScreen } from '../components/CreditsScreen';
-import { GAMES } from '../lib/games';
+import { TILES } from '../lib/games';
 import { IMAGE_CREDITS } from '../lib/imageCredits';
 import { SECTION_ORDER } from '../lib/syllabus';
 import { readProgress } from '../lib/progress';
@@ -30,11 +30,11 @@ describe('app shell renders', () => {
     // The wordmark is an SVG now; its accessible name is its <title>.
     expect(html).toContain('<title');
     expect(html).toMatch(/<title[^>]*>Fathom<\/title>/);
-    // The first screen is the welcome page: every game, not the syllabus. The
+    // The first screen is the welcome page: every drill, not the syllabus. The
     // sections are held to the Mastery page by the next test and by
     // welcome.test.tsx, which reaches it from here.
     expect(html).toContain('Welcome to Fathom');
-    for (const game of GAMES) {
+    for (const game of TILES) {
       expect(html).toContain(game.title);
       expect(html).toContain(game.description);
     }

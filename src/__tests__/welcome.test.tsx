@@ -5,7 +5,7 @@ import React from 'react';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, screen, fireEvent, within } from '@testing-library/react';
 import App from '../App';
-import { GAMES } from '../lib/games';
+import { TILES } from '../lib/games';
 import { DRILLS } from '../drills';
 import { sections } from '../lib/syllabus';
 import { COMPASS_POINTS, RELATIVE_POINTS } from '../drills/compass/constants';
@@ -25,13 +25,28 @@ describe('the welcome page and the trail', () => {
   });
   afterEach(() => cleanup());
 
-  it('is the first screen, with one tile per game and no trail', () => {
+  it('is the first screen, with one tile per drill and no trail', () => {
     expect(h1()).toBe('Welcome to Fathom');
     expect(screen.queryByRole('navigation')).toBeNull();
-    expect(document.querySelectorAll('button.ct-card')).toHaveLength(GAMES.length);
+    expect(document.querySelectorAll('button.ct-card')).toHaveLength(TILES.length);
   });
 
-  it.each(GAMES)('opens $title on its own menu, and Fathom comes back', (game) => {
+  it('has the drills under four headings, in this order', () => {
+    const main = document.querySelector('main')!;
+    expect(
+      [...main.querySelectorAll('h3')].map((h) => [
+        h.textContent,
+        [...h.nextElementSibling!.querySelectorAll('.ct-section-title')].map((t) => t.textContent),
+      ])
+    ).toEqual([
+      ['Rules of the road', ['Night lights', 'Day shapes', 'Sound signals']],
+      ['Navigation', ['Compass bearings', 'Relative bearings', 'Buoys and marks']],
+      ['Signals', ['Signal flags', 'Semaphore', 'Distress signals']],
+      ['Seamanship', ['Parts of the boat', 'Bells and time']],
+    ]);
+  });
+
+  it.each(TILES)('opens $title on its own menu, and Fathom comes back', (game) => {
     expect(DRILLS.some((d) => d.id === game.drillId)).toBe(true);
     click(new RegExp(`^${game.title}`));
     expect(h1()).toBe(game.title);
@@ -45,20 +60,22 @@ describe('the welcome page and the trail', () => {
     expect(screen.queryByRole('navigation')).toBeNull();
   });
 
-  it('is the games and nothing about mastery but the masthead button', () => {
+  it('is the drills and nothing about mastery but the masthead button', () => {
     const main = document.querySelector('main')!;
-    expect([...main.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['Games']);
+    expect([...main.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['Drills']);
     expect(main.querySelector('.ct-figure')).toBeNull();
-    expect(within(main).getAllByRole('button')).toHaveLength(GAMES.length);
+    expect(within(main).getAllByRole('button')).toHaveLength(TILES.length);
   });
 
-  it.each(GAMES)('$title has its own picture, and is named without it', (game) => {
+  it.each(TILES)('$title has its own picture, and is named without it', (game) => {
     const tile = screen.getByRole('button', { name: `${game.title} ${game.description}` });
     const svg = tile.querySelector('svg')!;
-    expect(svg.getAttribute('aria-hidden')).toBe('true');
+    expect(svg.closest('.ct-game-picture')!.getAttribute('aria-hidden')).toBe('true');
+    // A photograph would need its credit here, and a button cannot hold a button.
+    expect(tile.querySelectorAll('img, button')).toHaveLength(0);
     if (game.drillId !== 'compass') {
       // Not a rose: a drawing with nothing written on it.
-      expect(svg.querySelectorAll('path').length).toBeGreaterThan(0);
+      expect(svg.querySelectorAll('path, rect').length).toBeGreaterThan(0);
       expect(svg.textContent).toBe('');
       return;
     }

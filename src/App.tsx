@@ -9,7 +9,7 @@ import { SectionScreen } from './components/SectionScreen';
 import { SettingGroup, SettingsScreen } from './components/SettingsScreen';
 import { DRILLS } from './drills';
 import { CATEGORIES, cardMasteryPct, categoryById, drillTargetFor, sectionByName } from './lib/syllabus';
-import { Game } from './lib/games';
+import { Tile } from './lib/games';
 import { SessionPlan } from './lib/session';
 import { DrillStart, GameMode } from './types';
 import { PrefsProvider, usePrefs, withGameSettings } from './lib/prefs';
@@ -69,9 +69,9 @@ function Shell() {
     setRoute({ screen: 'mastery' });
   }, []);
 
-  // A game opens its drill's own menu, unplanned.
-  const openGame = useCallback((game: Game) => {
-    setRoute({ screen: 'drill', drillId: game.drillId, focus: game.focus, game: game.title });
+  // A tile opens its drill's own menu, unplanned.
+  const openTile = useCallback((tile: Tile) => {
+    setRoute({ screen: 'drill', drillId: tile.drillId, focus: tile.focus, game: tile.title });
   }, []);
 
   const openDrill = useCallback((drillId: string, focus: string) => {
@@ -229,7 +229,7 @@ function Shell() {
     ];
   }, [exportProgress, prefs, savePrefs]);
 
-  const homeBody = <WelcomeScreen onOpenGame={openGame} />;
+  const homeBody = <WelcomeScreen onOpenTile={openTile} />;
 
   // Every screen below a section repeats the section as a clickable step, so
   // the trail reads Fathom / Mastery / Section / Category / Drill and each
