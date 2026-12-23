@@ -105,6 +105,31 @@ async function visit(page, check) {
     }
   }
 
+  // Every picture drill on the page, whatever they are: all but the four games.
+  await click('header button');
+  const pictures = await page.evaluate(() =>
+    [...document.querySelectorAll('.ct-game')]
+      .map((t) => t.querySelector('.ct-section-title').textContent)
+      .filter((name) => !['Compass bearings', 'Relative bearings', 'Bells and time', 'Semaphore'].includes(name))
+  );
+  for (const name of pictures) {
+    await game(name);
+    await check(`${name}, menu`);
+    await button('Start practice');
+    await check(`${name}, question`);
+    await click('.ct-option');
+    await check(`${name}, answered`);
+    await button('Abandon');
+    for (const choice of ['Endless', '20s', 'On']) await pick(choice);
+    await check(`${name}, menu, all changed`);
+    await button('Start practice');
+    await button('Finish');
+    await check(`${name}, result`);
+    await button('Back to the menu');
+    await button('Start exam');
+    await check(`${name}, exam`);
+  }
+
   await top('About');
   await check('About');
   await button('See the full photo credits');
