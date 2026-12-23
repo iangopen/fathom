@@ -209,6 +209,22 @@ a.ct-icon { text-decoration: none; }
   background: var(--ct-selected); border-color: var(--ct-selected); color: var(--ct-on-selected);
 }
 .ct-pick:has([aria-disabled='true']) { cursor: default; }
+/* The tick on the chosen one: in the corner, so choosing never moves the row. */
+.ct-picktick { position: absolute; top: 3px; right: 3px; }
+.ct-pickhint { margin: 8px 0 0; max-width: 56ch; font-size: 15px; line-height: 1.5; }
+
+/* A game's menu (GameMenu): the settings both modes read, then Practice and
+   the Exam as a block each. */
+.ct-gamemenu { margin-top: 28px; }
+.ct-gameboth { margin-top: 24px; }
+.ct-gameboth > .ct-label { margin: 4px 0 0; }
+.ct-gameblock { margin-top: 24px; padding: 20px; background: var(--ct-inset); border-radius: var(--ct-radius-control); }
+.ct-gameblock + .ct-gameblock { margin-top: 14px; }
+@media (max-width: 559px) { .ct-gameblock { padding: 16px; } }
+.ct-settingrows { display: grid; gap: 18px; margin-top: 16px; }
+.ct-bests { margin: 16px 0 0; }
+.ct-gamestart { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 12px; }
+.ct-gamestart .ct-link { min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 .ct-reftable { border-collapse: collapse; font-size: 15px; line-height: 1.4; color: var(--ct-ink); }
 .ct-reftable caption { text-align: left; margin-bottom: 8px; }
 .ct-reftable th, .ct-reftable td {
@@ -229,6 +245,7 @@ a.ct-icon { text-decoration: none; }
 @media (min-width: 1024px) {
   .ct-semgrid.has-chart { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); }
 }
+.ct-semgrid > .ct-gamemenu { margin-top: 0; }
 .ct-signaller { --ct-sem-ground: var(--ct-panel); display: block; width: 100%; max-width: 230px; }
 .ct-semtop { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--ct-muted); }
 .ct-semplay { display: grid; justify-items: start; gap: 16px; margin-top: 16px; }
@@ -538,6 +555,9 @@ a.ct-icon { text-decoration: none; }
 /* The rose is drawn first; the panel holding the prompt is first in the
    document, so the prompt is read and tabbed before the 32 points. */
 .ct-rosebody > .ct-instrument { order: -1; }
+/* A turned rose is a turned square, and its empty corners reach past a phone's
+   edge. Clipped at the panel, they do not make the page scroll sideways. */
+.ct-rosebody > .ct-instrument { overflow-x: clip; }
 
 /* The trail ------------------------------------------------------------ */
 /* It sits on the map, not a surface, so it is ink rather than muted: Day muted
@@ -555,9 +575,6 @@ a.ct-icon { text-decoration: none; }
   transition: text-decoration-color 140ms ease;
 }
 .ct-crumb:hover { text-decoration-color: currentColor; }
-/* A turned rose is a turned square, and its empty corners reach past a phone's
-   edge. Clipped at the panel, they do not make the page scroll sideways. */
-.ct-rosebody > .ct-instrument { overflow-x: clip; }
 .ct-crumb-sep { color: var(--ct-ink); opacity: 0.6; }
 .ct-crumb-here { color: var(--ct-heading); font-weight: 600; }
 

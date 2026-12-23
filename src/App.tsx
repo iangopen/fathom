@@ -12,7 +12,7 @@ import { CATEGORIES, cardMasteryPct, categoryById, drillTargetFor, sectionByName
 import { Game } from './lib/games';
 import { SessionPlan } from './lib/session';
 import { DrillStart, GameMode } from './types';
-import { PrefsProvider, usePrefs } from './lib/prefs';
+import { PrefsProvider, usePrefs, withGameSettings } from './lib/prefs';
 import { themeName } from './lib/theme';
 import { Progress, clearProgress, isLedgerStorageEvent, readProgress } from './lib/progress';
 import { SaveNotice } from './components/SaveNotice';
@@ -135,7 +135,7 @@ function Shell() {
 
   const settingGroups: SettingGroup[] = useMemo(() => {
     const toggle = (
-      key: 'colorblind' | 'haptics' | 'showCitations' | 'showDescriptions' | 'showSemaphoreChart',
+      key: 'colorblind' | 'haptics' | 'showCitations' | 'showDescriptions',
       label: string,
       help: string
     ) => ({
@@ -146,6 +146,8 @@ function Shell() {
       tone: (prefs[key] ? 'on' : 'off') as 'on' | 'off',
       onActivate: () => savePrefs({ ...prefs, [key]: !prefs[key] }),
     });
+
+    const chartShown = prefs.games.semaphore.chart === 'chart';
 
     return [
       {
@@ -183,11 +185,16 @@ function Shell() {
             'Rule citations',
             'Show the rule a question is drawn from beside the verdict.'
           ),
-          toggle(
-            'showSemaphoreChart',
-            'Show the semaphore chart',
-            'Keeps the alphabet beside the semaphore game, as the event does. Turn it off to practise from memory; best scores are kept separately.'
-          ),
+          {
+            // The same setting as on the game's own menu.
+            key: 'semaphoreChart',
+            label: 'Show the semaphore chart',
+            help: 'Keeps the alphabet beside the semaphore game, as the event does. Turn it off to practise from memory; best scores are kept separately.',
+            ctrlLabel: chartShown ? 'On' : 'Off',
+            tone: (chartShown ? 'on' : 'off') as 'on' | 'off',
+            onActivate: () =>
+              savePrefs(withGameSettings(prefs, 'semaphore', { chart: chartShown ? 'nochart' : 'chart' })),
+          },
           toggle(
             'haptics',
             'Haptic feedback',

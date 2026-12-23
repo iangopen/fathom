@@ -95,7 +95,7 @@ describe('every route has one main, one h1 and nothing outside a landmark', () =
     for (const title of ['Compass bearings', 'Relative bearings']) {
       click(new RegExp(`^${title}`));
       await check(`${title} menu`, title);
-      click(/^Practice/);
+      click('Start practice');
       await check(`${title} round`, title);
       expect(document.activeElement).toBe(document.querySelector('h2'));
       click(/^Point 3 of 32/);

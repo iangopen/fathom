@@ -39,12 +39,8 @@ export interface CompassPoint {
 
 export type GameState = 'idle' | 'playing' | 'finished';
 
-export type GameMode = 'practice' | 'timed' | 'exam';
+// Practice is what the player set up; the exam is fixed. A time limit is a
+// practice setting (src/lib/gameSettings.ts), not a mode.
+export type GameMode = 'practice' | 'exam';
 
 export type GameType = 'compass' | 'relative';
-
-export interface GameStats {
-  score: number;
-  bestScore: number;
-  totalAttempts: number;
-}

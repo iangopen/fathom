@@ -96,21 +96,22 @@ describe('the Preparing for choice', () => {
   });
 });
 
-describe('the semaphore preferences', () => {
+// Stored before the games kept their settings together, and still honoured.
+describe('the old semaphore preferences', () => {
   beforeEach(() => store.clear());
 
   it('show the chart unless it was turned off', () => {
-    expect(readPrefs().showSemaphoreChart).toBe(true);
+    expect(readPrefs().games.semaphore.chart).toBe('chart');
     for (const [stored, read] of [[false, false], [true, true], ['no', true], [0, true], [null, true]]) {
-      store.set(KEY, JSON.stringify({ ...DEFAULT_PREFS, showSemaphoreChart: stored }));
-      expect(readPrefs().showSemaphoreChart).toBe(read);
+      store.set(KEY, JSON.stringify({ theme: 'light', showSemaphoreChart: stored }));
+      expect(readPrefs().games.semaphore.chart).toBe(read ? 'chart' : 'nochart');
     }
   });
 
   it('take a listed pace and nothing else', () => {
     for (const [stored, read] of [[40, 40], [0, 20], [-5, 20], ['40', 20], [1e9, 20], [null, 20]]) {
-      store.set(KEY, JSON.stringify({ ...DEFAULT_PREFS, semaphorePace: stored }));
-      expect(readPrefs().semaphorePace).toBe(read);
+      store.set(KEY, JSON.stringify({ theme: 'light', semaphorePace: stored }));
+      expect(readPrefs().games.semaphore.pace).toBe(String(read));
     }
   });
 });

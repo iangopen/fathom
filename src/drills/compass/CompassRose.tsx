@@ -11,7 +11,7 @@ import { COMPASS_POINTS, RELATIVE_POINTS } from './constants';
 export function pointLabel(index: number, total: number): string {
   return `Point ${index + 1} of ${total}`;
 }
-import { CompassPoint, GameState, GameMode, GameType } from '../../types';
+import { CompassPoint, GameState, GameType } from '../../types';
 
 interface CompassRoseProps {
   targetPoint: CompassPoint | null;
@@ -19,7 +19,9 @@ interface CompassRoseProps {
   onPointClick: (index: number) => void;
   clickedIndex: number | null; // The index the user just clicked
   rotation: number;
-  gameMode: GameMode;
+  // Turned to a random heading: the points are drawn alike but the first, so
+  // the right one is found by counting and not by how it looks.
+  turned: boolean;
   gameType: GameType;
 }
 
@@ -29,11 +31,11 @@ export const CompassRose: React.FC<CompassRoseProps> = ({
   onPointClick,
   clickedIndex,
   rotation,
-  gameMode,
+  turned,
   gameType
 }) => {
 
-  const isHardVisuals = gameMode === 'timed' || gameMode === 'exam';
+  const isHardVisuals = turned;
   const isCompass = gameType === 'compass';
   const activePoints = isCompass ? COMPASS_POINTS : RELATIVE_POINTS;
 

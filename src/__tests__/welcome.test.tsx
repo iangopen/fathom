@@ -37,12 +37,13 @@ describe('the welcome page and the trail', () => {
     expect(h1()).toBe(game.title);
     // The tile's description is the menu's own line.
     expect(screen.getByText(game.description).tagName).toBe('P');
-    expect(screen.getByRole('button', { name: /^Practice/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Start practice' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Start exam' })).toBeTruthy();
     expect(steps()).toEqual(['Fathom', game.title]);
     step('Fathom');
     expect(h1()).toBe('Welcome to Fathom');
-  });
     expect(screen.queryByRole('navigation')).toBeNull();
+  });
 
   it('is the games and nothing about mastery but the masthead button', () => {
     const main = document.querySelector('main')!;

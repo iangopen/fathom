@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { DrillProps, GameMode, GameState } from '../../types';
+import { GameMenu } from '../../components/GameMenu';
 import { AnswerLiveRegion, answerAnnouncement } from '../../lib/answerA11y';
-import { usePrefs } from '../../lib/prefs';
+import { practiceName, timeMs } from '../../lib/gameSettings';
+import { useGameSettings } from '../../lib/prefs';
 import { readProgress, recordAnswer } from '../../lib/progress';
 import { DEFAULT_PLAN, SessionPlan, isDefaultPlan, planQueue } from '../../lib/session';
 import { bestScoreKey, readBestScore, writeBestScore } from '../../lib/storage';
@@ -13,12 +15,12 @@ import { Message, clock } from './Message';
 import { Signaller } from './Signaller';
 import { letterFrames, usePlayer } from './usePlayer';
 import {
+  DEFAULT_PACE,
   INTERVAL,
   LETTERS,
   MESSAGE_LETTERS,
   MESSAGE_PROCEDURE,
   MessageScore,
-  PACES,
   Pose,
   SEMAPHORE_BLURB,
   SEMAPHORE_ITEMS,
@@ -32,18 +34,11 @@ import {
   randomWord,
 } from './table';
 
-// Semaphore, in the bells game's shell: a menu, three modes, and a Next button
-// that is the only way on. Practice and timed attack ask letters or short
-// words; the exam (./Message) is one whole T-19 message.
+// Semaphore: the shared menu, practice and an exam, and a Next button that is
+// the only way on. Practice asks letters or short words; the exam (./Message)
+// is one whole T-19 message, always signalled at the default pace.
 
 const TITLE = 'Semaphore';
-const TIMED_MS = 60000;
-
-type Content = 'letters' | 'words';
-const CONTENTS: { id: Content; name: string }[] = [
-  { id: 'letters', name: 'Single letters' },
-  { id: 'words', name: 'Short words' },
-];
 
 interface Question {
   way: Way;
@@ -55,12 +50,6 @@ const ask = (item: SemaphoreItem): Question => ({ way: item.way, letters: item.l
 type RunWay = Way | 'mixed';
 const wayName = (way: RunWay) => WAYS.find((w) => w.id === way)?.name ?? 'Receive and send';
 
-const MODE_NAMES: Record<GameMode, string> = {
-  practice: 'practice',
-  timed: 'timed attack',
-  exam: 'exam',
-};
-
 const metaRow: React.CSSProperties = {
   fontFamily: 'var(--ct-font-sans)',
   fontWeight: 500,
@@ -69,40 +58,6 @@ const metaRow: React.CSSProperties = {
   color: 'var(--ct-muted)',
 };
 
-function Choice<T extends string | number>({
-  legend,
-  name,
-  choices,
-  value,
-  onPick,
-}: {
-  legend: string;
-  name: string;
-  choices: { id: T; name: string }[];
-  value: T | null;
-  onPick: (id: T) => void;
-}) {
-  return (
-    <fieldset className="ct-picker">
-      <legend className="ct-label">{legend}</legend>
-      <div>
-        {choices.map((c) => (
-          <label key={c.id} className="ct-pick">
-            <input
-              type="radio"
-              className="sr-only"
-              name={name}
-              checked={value === c.id}
-              onChange={() => onPick(c.id)}
-            />
-            {c.name}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
 const Figure: React.FC<{ label: string; value: React.ReactNode }> = ({ label, value }) => (
   <span>
     {label} <strong className="ct-counter ct-figure" style={{ fontSize: 15 }}>{value}</strong>
@@ -110,14 +65,15 @@ const Figure: React.FC<{ label: string; value: React.ReactNode }> = ({ label, va
 );
 
 export default function SemaphoreDrill({ start, onExit }: DrillProps) {
-  const { prefs, savePrefs } = usePrefs();
-  const chart = prefs.showSemaphoreChart;
-  const pace = prefs.semaphorePace;
+  const { settings } = useGameSettings('semaphore');
+  const chart = settings.chart === 'chart';
+  const way: RunWay = start ? 'mixed' : settings.direction;
+  const content = start ? 'letters' : settings.content;
+  // How long practice runs, or null for no limit.
+  const practiceMs = timeMs(settings.time);
 
   const [gameState, setGameState] = useState<GameState>('idle');
   const [mode, setMode] = useState<GameMode>('practice');
-  const [way, setWay] = useState<RunWay>(start ? 'mixed' : 'receive');
-  const [content, setContent] = useState<Content>('letters');
   const [plan, setPlan] = useState<SessionPlan>(start?.plan ?? DEFAULT_PLAN);
 
   const [question, setQuestion] = useState<Question | null>(null);
@@ -143,16 +99,33 @@ export default function SemaphoreDrill({ start, onExit }: DrillProps) {
   const askedAt = useRef(0);
 
   const [questionMs, setQuestionMs] = useState<number | null>(null);
-  const [timeLeft, setTimeLeft] = useState(TIMED_MS);
-  const hasClock = mode === 'timed' || questionMs !== null;
+  const [timeLeft, setTimeLeft] = useState(0);
+  const timedRun = mode === 'practice' && practiceMs !== null;
+  const hasClock = timedRun || questionMs !== null;
 
   // The exam: which sides are still to come, and the ones done.
   const [legs, setLegs] = useState<Way[]>([]);
   const [scores, setScores] = useState<MessageScore[]>([]);
 
   // The chart is part of the key: with it and from memory are different feats.
-  const keyFor = (m: GameMode, ...more: string[]) =>
-    bestScoreKey('semaphore', way, m === 'exam' ? 'message' : content, m, chart ? 'chart' : 'nochart', ...more);
+  // So are the time and, where the figure signals, the pace. No limit and 60s
+  // were "practice" and "timed attack" and keep those keys, at the default
+  // pace, because the pace was not recorded then.
+  const keyFor = (m: GameMode) =>
+    m === 'exam'
+      ? bestScoreKey('semaphore', way, 'message', 'exam', settings.chart)
+      : bestScoreKey(
+          'semaphore',
+          way,
+          content,
+          practiceName(way === 'send' ? [settings.time] : [settings.time, settings.pace], {
+            none: 'practice',
+            [`none:${DEFAULT_PACE}`]: 'practice',
+            '60': 'timed',
+            [`60:${DEFAULT_PACE}`]: 'timed',
+          }),
+          settings.chart
+        );
 
   const promptRef = useRef<HTMLHeadingElement>(null);
   const feedbackRef = useRef<HTMLHeadingElement>(null);
@@ -162,7 +135,7 @@ export default function SemaphoreDrill({ start, onExit }: DrillProps) {
   const receiving = question?.way === 'receive';
   const { shown, signalling, replay } = usePlayer(
     gameState === 'playing' && receiving ? letterFrames(question.letters) : [],
-    pace,
+    Number(settings.pace),
     asked
   );
 
@@ -179,9 +152,8 @@ export default function SemaphoreDrill({ start, onExit }: DrillProps) {
     if (perQuestion !== null) setTimeLeft(perQuestion);
   }, []);
 
-  const startRun = (nextMode: GameMode, nextWay: RunWay = way, runPlan: SessionPlan = plan) => {
+  const startRun = (nextMode: GameMode, runPlan: SessionPlan = plan) => {
     setMode(nextMode);
-    setWay(nextWay);
     setPlan(runPlan);
     setScore(0);
     setLetters({ right: 0, asked: 0 });
@@ -192,25 +164,27 @@ export default function SemaphoreDrill({ start, onExit }: DrillProps) {
       // Both ways is what each Scout does at the event: takes one, sends one.
       setQuestion(null);
       setQuestionMs(null);
-      setLegs(nextWay === 'mixed' ? ['receive', 'send'] : [nextWay]);
+      setLegs(way === 'mixed' ? ['receive', 'send'] : [way]);
       return;
     }
-    const perQuestion = nextMode === 'practice' ? runPlan.perQuestionMs : null;
+    // A timed run draws until its clock stops, so a count, and a clock for each
+    // question, mean nothing to it.
+    const timed = practiceMs !== null;
+    const perQuestion = timed ? null : runPlan.perQuestionMs;
     setQuestionMs(perQuestion);
-    setTimeLeft(TIMED_MS);
-    if (content === 'words' && nextWay !== 'mixed') {
+    setTimeLeft(practiceMs ?? 0);
+    if (content === 'words' && way !== 'mixed') {
       poolRef.current = [];
       setQueue(null);
-      put({ way: nextWay, letters: newWord() }, perQuestion);
+      put({ way, letters: newWord() }, perQuestion);
       return;
     }
-    const items = SEMAPHORE_ITEMS.filter((i) => nextWay === 'mixed' || i.way === nextWay);
-    // Timed attack draws until the clock stops, so a count means nothing to it.
-    const shaped = nextMode === 'timed' ? { ...runPlan, count: null } : runPlan;
+    const items = SEMAPHORE_ITEMS.filter((i) => way === 'mixed' || i.way === way);
+    const shaped = timed ? { ...runPlan, count: null } : runPlan;
     const planned = planQueue(items, (i) => i.id, shaped, readProgress()).map(ask);
     poolRef.current = planned;
     // Front-first: index 0 is asked first (../../lib/session).
-    setQueue(nextMode === 'practice' && !isDefaultPlan(runPlan) ? planned.slice(1) : null);
+    setQueue(!timed && !isDefaultPlan(runPlan) ? planned.slice(1) : null);
     setTotal(planned.length);
     put(planned[0], perQuestion);
   };
@@ -220,7 +194,7 @@ export default function SemaphoreDrill({ start, onExit }: DrillProps) {
   useLayoutEffect(() => {
     if (!start || startedRef.current) return;
     startedRef.current = true;
-    startRun(start.mode, 'mixed', start.plan);
+    startRun(start.mode, start.plan);
     // startRun is re-created every render; the ref is what makes this run once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [start]);
@@ -236,9 +210,8 @@ export default function SemaphoreDrill({ start, onExit }: DrillProps) {
   useEffect(() => {
     if (gameState !== 'finished') return;
     if (finalScore > readBestScore(keyFor(mode))) writeBestScore(keyFor(mode), finalScore);
-    if (mode === 'exam' && lpm > readBestScore(keyFor('exam', 'lpm'))) {
-      writeBestScore(keyFor('exam', 'lpm'), lpm);
-    }
+    const lpmKey = `${keyFor('exam')}:lpm`;
+    if (mode === 'exam' && lpm > readBestScore(lpmKey)) writeBestScore(lpmKey, lpm);
     // Once, as the run ends: nothing it reads changes after that.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameState]);
@@ -306,10 +279,10 @@ export default function SemaphoreDrill({ start, onExit }: DrillProps) {
   };
 
   // ── The clock ──
-  // A question's own clock stops once it is answered; timed attack's one clock
+  // A question's own clock stops once it is answered; a timed run's one clock
   // keeps running across Next, as on the compass.
   const running =
-    gameState === 'playing' && mode !== 'exam' && hasClock && (mode === 'timed' || outcome === null);
+    gameState === 'playing' && mode !== 'exam' && hasClock && (timedRun || outcome === null);
   useEffect(() => {
     if (!running) return;
     let last = performance.now();
@@ -324,7 +297,7 @@ export default function SemaphoreDrill({ start, onExit }: DrillProps) {
 
   useEffect(() => {
     if (!running || timeLeft > 0) return;
-    if (mode === 'timed') {
+    if (timedRun) {
       if (outcome === null) setSpentMs((ms) => ms + performance.now() - askedAt.current);
       finish();
     } else settle('', true);
@@ -355,68 +328,28 @@ export default function SemaphoreDrill({ start, onExit }: DrillProps) {
 
   // ── The menu ──
   if (gameState === 'idle') {
-    const bests = (['practice', 'timed', 'exam'] as GameMode[])
-      .map((m) => ({ m, best: readBestScore(keyFor(m)) }))
-      .filter((b) => b.best > 0)
-      .map(({ m, best }) =>
-        m === 'exam'
-          ? `exam ${best} of ${MESSAGE_LETTERS + MESSAGE_PROCEDURE}, ${readBestScore(keyFor('exam', 'lpm'))} a minute`
-          : `${MODE_NAMES[m]} ${best}`
-      );
+    const practiceBest = readBestScore(keyFor('practice'));
+    const examBest = readBestScore(keyFor('exam'));
     return beside(
-      <section className="ct-fade ct-panel">
-        <div style={metaRow}>Signals and communication</div>
-        <h1 className="ct-title" style={{ marginTop: 8 }}>
-          {TITLE}
-        </h1>
-        <p className="ct-body" style={{ maxWidth: '56ch', margin: '16px 0 0', fontSize: 16, lineHeight: 1.55 }}>
-          {SEMAPHORE_BLURB}
-        </p>
-        <div className="ct-rule" style={{ margin: '26px 0 22px' }} />
-        <div style={{ display: 'grid', gap: 18 }}>
-          <div>
-            <Choice legend="Direction" name="semaphore-way" choices={WAYS} value={way === 'mixed' ? null : way} onPick={setWay} />
-            <p className="ct-body" style={{ margin: '10px 0 0', fontSize: 15 }}>
-              {WAYS.find((w) => w.id === way)?.blurb}
-            </p>
-          </div>
-          <Choice legend="Practice and timed attack ask" name="semaphore-content" choices={CONTENTS} value={content} onPick={setContent} />
-          {way === 'receive' && (
-            <Choice
-              legend="Pace, letters a minute"
-              name="semaphore-pace"
-              choices={PACES.map((p) => ({ id: p, name: String(p) }))}
-              value={pace}
-              onPick={(semaphorePace) => savePrefs({ ...prefs, semaphorePace })}
-            />
-          )}
-          <label className="ct-pick" style={{ justifySelf: 'start' }}>
-            <input
-              type="checkbox"
-              className="sr-only"
-              checked={chart}
-              onChange={(e) => savePrefs({ ...prefs, showSemaphoreChart: e.target.checked })}
-            />
-            Show the semaphore chart
-          </label>
-        </div>
-        {bests.length > 0 && (
-          <div className="ct-bests" style={{ marginTop: 14, ...metaRow }}>
-            Best {chart ? 'with the chart' : 'from memory'}: {bests.join(' · ')}
-          </div>
-        )}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 22 }}>
-          <button className="ct-solid" onClick={() => startRun('practice')}>
-            Practice · untimed
-          </button>
-          <button className="ct-ghost" onClick={() => startRun('timed')}>
-            Timed attack · 60s
-          </button>
-          <button className="ct-ghost" onClick={() => startRun('exam')}>
-            Exam · one message
-          </button>
-        </div>
-      </section>
+      <GameMenu
+        game="semaphore"
+        section="Signals and communication"
+        title={TITLE}
+        blurb={SEMAPHORE_BLURB}
+        practiceBest={practiceBest > 0 ? String(practiceBest) : null}
+        examRules={
+          way === 'receive'
+            ? `One T-19 message at ${DEFAULT_PACE} letters a minute, marked at the end.`
+            : 'One T-19 message, start to finish, marked at the end.'
+        }
+        examBest={
+          examBest > 0
+            ? `${examBest} of ${MESSAGE_LETTERS + MESSAGE_PROCEDURE}, ${readBestScore(`${keyFor('exam')}:lpm`)} letters a minute`
+            : null
+        }
+        onPractice={() => startRun('practice')}
+        onExam={() => startRun('exam')}
+      />
     );
   }
 
@@ -490,7 +423,7 @@ export default function SemaphoreDrill({ start, onExit }: DrillProps) {
         // A new message for each side, and for each run.
         key={`${legs.length}`}
         way={legs[0]}
-        pace={pace}
+        pace={DEFAULT_PACE}
         title={TITLE}
         onQuit={quit}
         onDone={(s) => {
@@ -516,10 +449,10 @@ export default function SemaphoreDrill({ start, onExit }: DrillProps) {
       <h1 className="sr-only">{TITLE}</h1>
       <AnswerLiveRegion message={message} />
       <div className="ct-semtop">
-        {/* Untimed practice has no end of its own, so leaving it is finishing it. */}
-        <button className="ct-link ct-link-danger" onClick={mode === 'practice' ? finish : quit}>
+        {/* With no limit it has no end of its own, so leaving it is finishing it. */}
+        <button className="ct-link ct-link-danger" onClick={timedRun ? quit : finish}>
           <ArrowLeft size={12} strokeWidth={2} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 5 }} />
-          {mode === 'practice' ? 'Finish' : 'Abandon'}
+          {timedRun ? 'Abandon' : 'Finish'}
         </button>
         {hasClock && (
           <span className="ct-counter" style={{ color: seconds <= 5 ? 'var(--ct-port)' : 'var(--ct-muted)' }}>

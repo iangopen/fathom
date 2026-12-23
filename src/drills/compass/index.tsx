@@ -2,17 +2,21 @@ import React, { useState, useEffect, useCallback, useLayoutEffect, useRef } from
 import { CompassRose } from './CompassRose';
 import { ControlPanel } from './ControlPanel';
 import { COMPASS_POINTS, RELATIVE_POINTS } from './constants';
-import { CompassPoint, DrillProps, GameState, GameStats, GameMode, GameType } from '../../types';
-import { bestScoreKey, readBestScore, writeBestScore } from '../../lib/storage';
+import { CompassPoint, DrillProps, GameState, GameMode, GameType } from '../../types';
+import { practiceName, timeMs } from '../../lib/gameSettings';
+import { useGameSettings } from '../../lib/prefs';
+import { bestScoreKey, readBestScore } from '../../lib/storage';
+import { useBestScore } from '../../lib/useBestScore';
 import { readProgress, recordAnswer } from '../../lib/progress';
 import { itemIdForPoint } from '../../lib/syllabus';
 import { DEFAULT_PLAN, SessionPlan, planQueue } from '../../lib/session';
 import { AnswerLiveRegion, answerAnnouncement } from '../../lib/answerA11y';
+import { GameMenu } from '../../components/GameMenu';
+import { GAME_BLURBS } from './blurbs';
 import { pointLabel } from './CompassRose';
 
 // Standalone Application - No External Services
 
-const GLOBAL_GAME_DURATION_MS = 60000; // 60 seconds for Practice/Timed
 const EXAM_QUESTION_DURATION_MS = 15000; // 15 seconds per question for Exam
 
 // Draw an index in [0, length) that is not the one just used. Falls back to the
@@ -23,18 +27,32 @@ export function pickIndexExcluding(length: number, exclude: number | null): numb
   return roll >= exclude ? roll + 1 : roll;
 }
 
+const TITLES: Record<GameType, string> = {
+  compass: 'Compass bearings',
+  relative: 'Relative bearings',
+};
+
 export default function CompassDrill({ focus, start, onExit }: DrillProps) {
   const [gameState, setGameState] = useState<GameState>('idle');
   const [gameMode, setGameMode] = useState<GameMode>('practice');
   // The hub's Navigation cards are 'compass' and 'relative', which are exactly
   // this drill's two game types, so a card opens straight onto its own rose.
-  const [gameType, setGameType] = useState<GameType>(
-    focus === 'relative' ? 'relative' : 'compass'
-  );
-  // How the run was set up on the category screen, if it was. Practice and
-  // timed attack run for sixty seconds rather than walking a deck, so the
-  // count shapes the exam only; the weak-spot filter narrows the points every
-  // mode draws from, and the timer sets the exam's per-question clock.
+  const gameType: GameType = focus === 'relative' ? 'relative' : 'compass';
+
+  // What practice is set to. A run from the category screen is on the whole
+  // card, so it asks every point whatever the menu was last set to.
+  const remembered = useGameSettings(gameType).settings;
+  const settings = start ? { ...remembered, points: '32' } : remembered;
+  const runMs = gameMode === 'practice' ? timeMs(settings.time) : null;
+  // The exam always turns the rose; in practice it is a setting.
+  const turned = gameMode === 'exam' || settings.rose === 'turned';
+  // No limit has no clock at all.
+  const hasClock = gameMode === 'exam' || runMs !== null;
+
+  // How the run was set up on the category screen, if it was. Practice draws
+  // until its time is up (or without end) rather than walking a deck, so the
+  // count shapes the exam only; the weak-spot filter narrows the points both
+  // modes draw from, and the timer sets the exam's per-question clock.
   const [plan, setPlan] = useState<SessionPlan>(start?.plan ?? DEFAULT_PLAN);
   const [examQuestionMs, setExamQuestionMs] = useState(EXAM_QUESTION_DURATION_MS);
   const [rotation, setRotation] = useState(0);
@@ -47,19 +65,26 @@ export default function CompassDrill({ focus, start, onExit }: DrillProps) {
   const [examDeck, setExamDeck] = useState<number[]>([]);
   const [questionsTotal, setQuestionsTotal] = useState(0);
 
-  // Bests are kept per type+mode, as in the colregs drill: a 32-question exam
-  // and a 60-second timed run are not comparable, so they get their own keys
-  // rather than overwriting one shared number.
-  const bestKey = bestScoreKey('compass', gameType, gameMode);
+  // One best per combination of settings: how long, how many points and whether
+  // the rose is turned all change what a score is worth. The two combinations
+  // that were "practice" and "timed attack" keep those keys.
+  const practiceKey = bestScoreKey(
+    'compass',
+    gameType,
+    practiceName([settings.time, settings.points, settings.rose], {
+      '60:32:fixed': 'practice',
+      '60:32:turned': 'timed',
+    })
+  );
+  const examKey = bestScoreKey('compass', gameType, 'exam');
 
-  // Stats - the best score is seeded from storage on mount, so a reload picks
-  // up where the last session left off instead of restarting at 0.
-  const [stats, setStats] = useState<GameStats>(() => ({
-    score: 0,
-    bestScore: readBestScore(bestKey),
-    totalAttempts: 0
-  }));
-  const [timeLeft, setTimeLeft] = useState(GLOBAL_GAME_DURATION_MS);
+  const [score, setScore] = useState(0);
+  const best = useBestScore(
+    gameMode === 'exam' ? examKey : practiceKey,
+    score,
+    gameState === 'finished'
+  );
+  const [timeLeft, setTimeLeft] = useState(0);
 
   // Refs
   const timerRef = useRef<number | null>(null);
@@ -95,21 +120,24 @@ export default function CompassDrill({ focus, start, onExit }: DrillProps) {
   // generateRound has to read the same set startGame chose.
   const runPointsRef = useRef<CompassPoint[]>(COMPASS_POINTS);
 
-  // The rose a run draws from. With the default plan that is all 32 points in
-  // their own order - exactly what every draw used before plans existed. With
-  // "focus on weak spots" it is the points the ledger says are missed more
-  // often than not, widened from the rest of the rose when too few qualify.
-  const pointsFor = useCallback((type: GameType, runPlan: SessionPlan) => {
-    const all = type === 'compass' ? COMPASS_POINTS : RELATIVE_POINTS;
-    if (!runPlan.weakSpotsOnly) return all;
+  // The points a run draws from. The exam has all 32; practice has as many as
+  // were chosen, evenly spaced from the first (4 is the cardinals, or ahead,
+  // astern and the beams). With "focus on weak spots" it is the points the
+  // ledger says are missed more often than not, widened from the rest of the
+  // rose when too few qualify.
+  const pointsFor = (mode: GameMode, runPlan: SessionPlan) => {
+    const all: CompassPoint[] = getActivePoints();
+    if (!runPlan.weakSpotsOnly) {
+      return mode === 'exam' ? all : all.filter((pt) => pt.index % (32 / Number(settings.points)) === 0);
+    }
     const queued = planQueue(
       all,
-      (pt) => itemIdForPoint(type, pt.abbr),
+      (pt) => itemIdForPoint(gameType, pt.abbr),
       { ...runPlan, count: null },
       readProgress()
     );
     return queued.length > 0 ? queued : all;
-  }, []);
+  };
 
   // Indices into `points`, cut to the plan's count, played front-first (index
   // 0 is asked first - the convention in ../../lib/session). Unplanned this is
@@ -130,31 +158,9 @@ export default function CompassDrill({ focus, start, onExit }: DrillProps) {
 
   const endGame = useCallback(() => {
     setGameState('finished');
-    setStats(prev => ({
-        ...prev,
-        bestScore: Math.max(prev.bestScore, prev.score)
-    }));
     setRotation(0);
     if (timerRef.current) cancelAnimationFrame(timerRef.current);
   }, []);
-
-  // Swap in the stored best whenever the type+mode pair changes, so the figure
-  // on screen always belongs to the combination being played.
-  useEffect(() => {
-    setStats(prev => ({ ...prev, bestScore: readBestScore(bestKey) }));
-  }, [bestKey]);
-
-  // Persist once a game is over, when bestScore has settled. Gating on the
-  // finished state is what makes this key-safe: the key only ever changes in
-  // startGame, which moves the game to 'playing' in the same commit, so this
-  // can never fire with a new key while bestScore still holds the previous
-  // combination's value. Keeping it out of the setStats updater above also
-  // leaves that updater pure, which React requires - it invokes it twice under
-  // StrictMode.
-  useEffect(() => {
-    if (gameState !== 'finished') return;
-    if (stats.bestScore > 0) writeBestScore(bestKey, stats.bestScore);
-  }, [gameState, stats.bestScore, bestKey]);
 
   const resetToMenu = () => {
     // Launched from a category screen, that screen is the way back - it is
@@ -193,7 +199,7 @@ export default function CompassDrill({ focus, start, onExit }: DrillProps) {
         // Reset timer for the new question
         setTimeLeft(examQuestionMs);
     } else {
-        // Practice/Timed: random with replacement, minus the point just asked,
+        // Practice: random with replacement, minus the point just asked,
         // which could otherwise be drawn twice in a row.
         nextTargetIndex = pickIndexExcluding(activePoints.length, lastTargetIndexRef.current);
     }
@@ -201,33 +207,24 @@ export default function CompassDrill({ focus, start, onExit }: DrillProps) {
     lastTargetIndexRef.current = nextTargetIndex;
     setTargetPoint(activePoints[nextTargetIndex]);
 
-    // 2. Determine Rotation (For all Challenge modes - Timed or Exam)
-    if (gameMode !== 'practice') {
-        const randomRot = Math.floor(Math.random() * 360);
-        setRotation(randomRot);
-    } else {
-        setRotation(0);
-    }
+    // 2. Determine Rotation
+    setRotation(turned ? Math.floor(Math.random() * 360) : 0);
 
-  }, [gameMode, examDeck, endGame, examQuestionMs]);
+  }, [gameMode, examDeck, endGame, examQuestionMs, turned]);
 
-  const startGame = (mode: GameMode, type: GameType, runPlan: SessionPlan = plan) => {
+  const startGame = (mode: GameMode, runPlan: SessionPlan = plan) => {
     setGameMode(mode);
-    setGameType(type);
     setPlan(runPlan);
-    setStats(prev => ({ ...prev, score: 0, totalAttempts: 0 }));
+    setScore(0);
     setRound(r => r + 1);
     handledTimeoutRef.current = false;
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
 
-    // We need to access points immediately, but state update for gameType might be async in next render.
-    // So we use local var or the new type passed in.
-    const activePoints = pointsFor(type, runPlan);
+    const activePoints = pointsFor(mode, runPlan);
     runPointsRef.current = activePoints;
 
-    // The plan's timer is the exam's per-question clock. Practice and timed
-    // attack are sixty-second runs rather than per-question ones, so they take
-    // no clock from the plan.
+    // The plan's timer is the exam's per-question clock. Practice has one clock
+    // for the whole run, or none, so it takes nothing from the plan.
     const perQuestion = runPlan.perQuestionMs ?? EXAM_QUESTION_DURATION_MS;
     setExamQuestionMs(perQuestion);
 
@@ -246,15 +243,14 @@ export default function CompassDrill({ focus, start, onExit }: DrillProps) {
         setRotation(Math.floor(Math.random() * 360));
         setGameState('playing');
     } else {
-        setTimeLeft(GLOBAL_GAME_DURATION_MS);
+        setTimeLeft(timeMs(settings.time) ?? 0);
         setGameState('playing');
         setClickedIndex(null);
         // A fresh run has no previous point to exclude.
         const targetIdx = pickIndexExcluding(activePoints.length, null);
         lastTargetIndexRef.current = targetIdx;
         setTargetPoint(activePoints[targetIdx]);
-        // Apply rotation for timed mode (Compass OR Relative)
-        setRotation((mode !== 'practice') ? Math.floor(Math.random() * 360) : 0);
+        setRotation(settings.rose === 'turned' ? Math.floor(Math.random() * 360) : 0);
     }
   };
 
@@ -265,14 +261,14 @@ export default function CompassDrill({ focus, start, onExit }: DrillProps) {
   useLayoutEffect(() => {
     if (!start || plannedStartRef.current) return;
     plannedStartRef.current = true;
-    startGame(start.mode, focus === 'relative' ? 'relative' : 'compass', start.plan);
+    startGame(start.mode, start.plan);
   // startGame is re-created every render; the ref is what makes this run once.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [start]);
 
   // --- Timer ---
   useEffect(() => {
-    if (gameState === 'playing') {
+    if (gameState === 'playing' && hasClock) {
       let lastTime = performance.now();
 
       const loop = (time: number) => {
@@ -282,8 +278,8 @@ export default function CompassDrill({ focus, start, onExit }: DrillProps) {
         setTimeLeft(prev => {
             // The exam's clock is per question: once the question is
             // answered it has nothing left to time, and must not run out
-            // over an answer that was already given. The sixty-second runs
-            // keep their one clock going, as they always did.
+            // over an answer that was already given. A practice run keeps
+            // its one clock going.
             if (gameMode === 'exam' && awaitingRef.current) return prev;
             const newTime = prev - delta;
 
@@ -309,7 +305,7 @@ export default function CompassDrill({ focus, start, onExit }: DrillProps) {
     return () => {
         if (timerRef.current) cancelAnimationFrame(timerRef.current);
     };
-  }, [gameState, endGame, gameMode]);
+  }, [gameState, endGame, gameMode, hasClock]);
 
   // Handle Exam Timeout Effect
   const handledTimeoutRef = useRef(false);
@@ -339,7 +335,7 @@ export default function CompassDrill({ focus, start, onExit }: DrillProps) {
     const isCorrect = index === targetPoint?.index;
 
     if (isCorrect) {
-        setStats(prev => ({ ...prev, score: prev.score + 1 }));
+        setScore(prev => prev + 1);
     }
 
     // Recorded against the syllabus card this rose belongs to, which is what
@@ -354,8 +350,8 @@ export default function CompassDrill({ focus, start, onExit }: DrillProps) {
   };
 
   // --- Announcing the result, and where focus goes (src/lib/answerA11y.tsx) ---
-  // The rose always draws the whole set, even when a weak-spot run draws its
-  // targets from fewer.
+  // The rose always draws the whole set, even when a run draws its targets
+  // from fewer.
   const activeTotal = getActivePoints().length;
   const announcement =
     gameState === 'playing' && awaitingNext && targetPoint
@@ -393,35 +389,37 @@ export default function CompassDrill({ focus, start, onExit }: DrillProps) {
   // diagrams get.
 
   if (gameState === 'idle') {
+    const practiceBest = readBestScore(practiceKey);
+    const examBest = readBestScore(examKey);
     return (
-      <ControlPanel
-        gameState={gameState}
-        targetPoint={targetPoint}
-        stats={stats}
-        timeLeft={timeLeft}
-        gameMode={gameMode}
-        gameType={gameType}
-        onStart={startGame}
-        onQuit={resetToMenu}
+      <GameMenu
+        game={gameType}
+        section="Navigation"
+        title={TITLES[gameType]}
+        blurb={GAME_BLURBS[gameType]}
+        practiceBest={practiceBest > 0 ? String(practiceBest) : null}
+        examRules={`All 32 points, ${EXAM_QUESTION_DURATION_MS / 1000} seconds each, on a turned rose.`}
+        examBest={examBest > 0 ? `${examBest} of 32` : null}
+        onPractice={() => startGame('practice')}
+        onExam={() => startGame('exam')}
       />
     );
   }
 
+  const panel = {
+    title: TITLES[gameType],
+    targetPoint,
+    score,
+    best,
+    secondsLeft: hasClock ? Math.ceil(timeLeft / 1000) : null,
+    gameMode,
+    onStart: startGame,
+    onQuit: resetToMenu,
+    onFinish: endGame,
+  };
+
   if (gameState === 'finished') {
-    return (
-      <ControlPanel
-        gameState={gameState}
-        targetPoint={targetPoint}
-        stats={stats}
-        timeLeft={timeLeft}
-        gameMode={gameMode}
-        gameType={gameType}
-        onStart={startGame}
-        onQuit={resetToMenu}
-        examTotal={questionsTotal}
-        resultRef={resultRef}
-      />
-    );
+    return <ControlPanel {...panel} gameState="finished" examTotal={questionsTotal} resultRef={resultRef} />;
   }
 
   return (
@@ -435,14 +433,8 @@ export default function CompassDrill({ focus, start, onExit }: DrillProps) {
           rose instead of running off the end of the page. */}
       <div className="ct-rosebody">
         <ControlPanel
-          gameState={gameState}
-          targetPoint={targetPoint}
-          stats={stats}
-          timeLeft={timeLeft}
-          gameMode={gameMode}
-          gameType={gameType}
-          onStart={startGame}
-          onQuit={resetToMenu}
+          {...panel}
+          gameState="playing"
           examProgress={
             gameMode === 'exam'
               ? { current: questionsTotal - examDeck.length, total: questionsTotal }
@@ -469,7 +461,7 @@ export default function CompassDrill({ focus, start, onExit }: DrillProps) {
             onPointClick={handlePointClick}
             clickedIndex={clickedIndex}
             rotation={rotation}
-            gameMode={gameMode}
+            turned={turned}
             gameType={gameType}
           />
         </div>

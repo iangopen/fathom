@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { competitionById } from '../lib/competitions';
-import { usePrefs } from '../lib/prefs';
+import { AllGameSettings, isGameId, settingsFor, timeMs } from '../lib/gameSettings';
+import { usePrefs, withGameSettings } from '../lib/prefs';
 import {
   ChartCategory,
   cardMasteryPct,
@@ -27,19 +28,39 @@ import {
 } from '../lib/session';
 import { BELLS_EXAM_MS } from '../drills/bells/table';
 import { GameMode } from '../types';
+import { SettingRows } from './GameMenu';
 
-// What a game says about its own runs. From here a game mixes its rounds, or
-// its directions.
-const GAME_COPY: Record<string, { items: string; exam: string; note: string }> = {
+// What a game says about its own runs. From here a run is on the whole topic: a
+// game asks every point, or mixes its rounds or its directions. How it is
+// played (the time, the rose, the pace, the chart) is as the game was last set,
+// and the note says so for whatever this screen does not show.
+interface GameCopy {
+  items: string;
+  exam: string;
+  note: (games: AllGameSettings) => string;
+}
+const TIMED = 'A practice time runs until it is up, whatever the count and the timer say.';
+const roseCopy = (game: 'compass' | 'relative'): GameCopy => ({
+  items: 'points',
+  exam: 'Exam · 15s each',
+  note: (games) =>
+    `Practice asks all 32 points with the rose ${games[game].rose}, as set on the game’s own menu. The question count and the timer shape the exam only.`,
+});
+const GAME_COPY: Record<string, GameCopy> = {
+  compass: roseCopy('compass'),
+  relative: roseCopy('relative'),
   bells: {
     items: 'questions, three rounds mixed',
     exam: `Exam · ${timerLabel(BELLS_EXAM_MS)} each`,
-    note: ' Timed attack runs for sixty seconds, whatever the count and the timer say.',
+    note: () => TIMED,
   },
   semaphore: {
     items: 'letters, receiving and sending mixed',
     exam: 'Exam · one message each way',
-    note: ' Timed attack runs for sixty seconds, and the exam is one message received and one sent, whatever these say.',
+    note: ({ semaphore }) =>
+      `${TIMED} Practice signals at ${semaphore.pace} letters a minute with the chart ${
+        semaphore.chart === 'chart' ? 'shown' : 'hidden'
+      }, as set on the game’s own menu. The exam is one message received and one sent, whatever these say.`,
   },
 };
 
@@ -131,13 +152,20 @@ export const CategoryDetail: React.FC<CategoryDetailProps> = ({
 }) => {
   const [plan, setPlan] = useState<SessionPlan>(DEFAULT_PLAN);
 
-  const choice = usePrefs().prefs.competition;
+  const { prefs, savePrefs } = usePrefs();
+  const choice = prefs.competition;
   const competition = competitionById(choice);
   const count = questionCount(category, choice);
   const target = drillTargetFor(category);
   const live = category.status === 'live';
-  const onTheRose = category.status === 'compass';
-  const game = category.status === 'game' ? GAME_COPY[category.id] : undefined;
+  const game = GAME_COPY[category.id];
+  // A game's practice time is the one its own menu shows and remembers.
+  const gameId = isGameId(category.id) ? category.id : null;
+  const time = gameId && settingsFor(gameId).find((s) => s.id === 'time');
+  const timeSet = gameId ? prefs.games[gameId].time : 'none';
+  const saveTime = (value: typeof timeSet) => {
+    if (gameId) savePrefs(withGameSettings(prefs, gameId, { time: value }));
+  };
 
   const items = useMemo(() => itemsForCategory(category, choice), [category, choice]);
   const labels = useMemo(
@@ -156,15 +184,14 @@ export const CategoryDetail: React.FC<CategoryDetailProps> = ({
   // Only offer counts the category can actually fill.
   const countChoices = COUNT_CHOICES.filter((c) => c === null || c < items.length);
 
-  // Counts are the length of a deck, and the compass's Practice and Timed runs
-  // are not decks - they draw for sixty seconds. So the count applies to the
-  // exam there, and the note under the controls says so.
-  const countAppliesToEveryMode = target?.drillId !== 'compass';
-
-  const timedPractice = plan.perQuestionMs !== null;
-  const practiceLabel = timedPractice
-    ? `Practice · ${timerLabel(plan.perQuestionMs)} each`
-    : 'Practice · untimed';
+  // The rose's practice is not a deck, so there the plan's timer is the exam's.
+  const perQuestion = target?.drillId === 'compass' ? null : plan.perQuestionMs;
+  const practiceLabel =
+    time && timeMs(timeSet) !== null
+      ? `Practice · ${time.choices.find((c) => c.id === timeSet).label}`
+      : perQuestion !== null
+        ? `Practice · ${timerLabel(perQuestion)} each`
+        : 'Practice · untimed';
 
   return (
     <section className="ct-fade ct-panel" style={{ marginTop: 28 }}>
@@ -182,7 +209,6 @@ export const CategoryDetail: React.FC<CategoryDetailProps> = ({
         <span>{category.section}</span>
         <span>{category.rule}</span>
         {live && <span>{count} questions</span>}
-        {onTheRose && <span>{items.length} points</span>}
         {game && <span>{items.length} {game.items}</span>}
         {competition && <span>Preparing for {competition.name}</span>}
       </div>
@@ -316,6 +342,15 @@ export const CategoryDetail: React.FC<CategoryDetailProps> = ({
           <div className="ct-rule" style={{ margin: '26px 0 18px' }} />
           <div style={panelLabel}>Set the exercise</div>
 
+          {time && (
+            <SettingRows
+              name={category.id}
+              settings={[{ ...time, label: 'Practice time' }]}
+              values={{ time: timeSet }}
+              onPick={(_, value) => saveTime(value as typeof timeSet)}
+            />
+          )}
+
           <div
             style={{
               display: 'grid',
@@ -354,33 +389,30 @@ export const CategoryDetail: React.FC<CategoryDetailProps> = ({
 
           <p style={{ ...noteStyle, marginTop: 16 }}>
             {plan.weakSpotsOnly
-              ? 'The ones you miss more often than you get right come first; if there are too few to fill the run, the rest of the category tops it up.'
-              : category.id === 'semaphore'
-                ? 'Left alone, practice draws without end.'
+              ? 'The ones you miss more often than you get right come first; if there are too few to fill the run, the rest of the category tops it up. '
+              : game
+                ? ''
                 : 'Left alone, these are the runs as they have always been: practice draws without end, the exam is one timed pass through the whole category.'}
-            {game?.note}
-            {!countAppliesToEveryMode && ' A question count applies to the exam — practice and timed attack run for sixty seconds instead.'}
+            {game?.note(prefs.games)}
           </p>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 24 }}>
             <button className="ct-solid" onClick={() => onStart('practice', plan)}>
               {practiceLabel}
             </button>
-            {(onTheRose || game) && (
-              <button className="ct-ghost" onClick={() => onStart('timed', plan)}>
-                Timed attack · 60s
-              </button>
-            )}
             <button className="ct-ghost" onClick={() => onStart('exam', plan)}>
               {game ? game.exam : 'Exam · 15s each'}
             </button>
           </div>
 
-          {!isDefaultPlan(plan) && (
+          {(!isDefaultPlan(plan) || (time && timeSet !== time.initial)) && (
             <button
               className="ct-link"
               style={{ marginTop: 18 }}
-              onClick={() => setPlan(DEFAULT_PLAN)}
+              onClick={() => {
+                setPlan(DEFAULT_PLAN);
+                if (time) saveTime(time.initial as typeof timeSet);
+              }}
             >
               Reset to the standard run
             </button>

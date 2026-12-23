@@ -1,10 +1,15 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { DrillProps, GameMode, GameState } from '../../types';
+import { GameMenu } from '../../components/GameMenu';
+import { Picker } from '../../components/Picker';
 import { AnswerLiveRegion, answerAnnouncement } from '../../lib/answerA11y';
+import { practiceName, timeMs } from '../../lib/gameSettings';
+import { useGameSettings } from '../../lib/prefs';
 import { readProgress, recordAnswer } from '../../lib/progress';
-import { DEFAULT_PLAN, SessionPlan, isDefaultPlan, planQueue, timerLabel } from '../../lib/session';
-import { bestScoreKey, readBestScore, writeBestScore } from '../../lib/storage';
+import { DEFAULT_PLAN, SessionPlan, isDefaultPlan, planQueue } from '../../lib/session';
+import { bestScoreKey, readBestScore } from '../../lib/storage';
+import { useBestScore } from '../../lib/useBestScore';
 import { pickIndexExcluding } from '../compass';
 import { Strikes } from './Strikes';
 import {
@@ -27,22 +32,15 @@ import {
   watchHours,
 } from './table';
 
-// Ship's bells and 24-hour time, in the compass game's shell: a menu, three
-// modes, one question at a time, and a Next button that is the only way on.
+// Ship's bells and 24-hour time: the shared menu, practice and an exam, one
+// question at a time, and a Next button that is the only way on.
 // The answer is produced - typed or struck - and never picked from a list of
 // possible answers.
 
 const TITLE = 'Bells and time';
-const TIMED_MS = 60000;
 
 // A run from the category screen is on the whole card, so it mixes the rounds.
 type Round = BellsRound | 'mixed';
-
-const MODES: { id: GameMode; name: string }[] = [
-  { id: 'practice', name: 'practice' },
-  { id: 'timed', name: 'timed attack' },
-  { id: 'exam', name: 'exam' },
-];
 
 const roundName = (round: Round) => ROUNDS.find((r) => r.id === round)?.name ?? 'All three rounds';
 
@@ -88,46 +86,6 @@ function readDraft(
   return { correct: minutes === item.at.minutes, said: to12(minutes) };
 }
 
-// One choice from a few, as native radios: one Tab stop, arrows to move.
-function Picker<T extends string>({
-  legend,
-  name,
-  choices,
-  value,
-  locked,
-  onPick,
-}: {
-  legend: string;
-  name: string;
-  choices: { id: T; label: string }[];
-  value: T | null;
-  locked?: boolean;
-  onPick: (id: T) => void;
-}) {
-  return (
-    <fieldset className="ct-picker">
-      <legend className="ct-label">{legend}</legend>
-      <div>
-        {choices.map(({ id, label }) => (
-          <label key={id} className="ct-pick">
-            <input
-              type="radio"
-              className="sr-only"
-              name={name}
-              checked={value === id}
-              aria-disabled={locked || undefined}
-              onChange={() => {
-                if (!locked) onPick(id);
-              }}
-            />
-            {label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
 // The table itself, for the menu. Never on screen while a question is open.
 const Reference: React.FC = () => (
   <table className="ct-reftable">
@@ -154,7 +112,10 @@ const Reference: React.FC = () => (
 export default function BellsDrill({ start, onExit }: DrillProps) {
   const [gameState, setGameState] = useState<GameState>('idle');
   const [mode, setMode] = useState<GameMode>('practice');
-  const [round, setRound] = useState<Round>(start ? 'mixed' : 'toTime');
+  const { settings } = useGameSettings('bells');
+  const round: Round = start ? 'mixed' : settings.round;
+  // How long practice runs, or null for no limit.
+  const practiceMs = timeMs(settings.time);
   const [plan, setPlan] = useState<SessionPlan>(start?.plan ?? DEFAULT_PLAN);
 
   const [item, setItem] = useState<BellsItem | null>(null);
@@ -173,14 +134,21 @@ export default function BellsDrill({ start, onExit }: DrillProps) {
   const [outcome, setOutcome] = useState<{ correct: boolean; said: string | null } | null>(null);
   const [score, setScore] = useState(0);
 
-  // One clock: the whole run's (timed attack), each question's, or none.
+  // One clock: the whole run's (practice with a time), each question's, or none.
+  const timedRun = mode === 'practice' && practiceMs !== null;
   const [questionMs, setQuestionMs] = useState<number | null>(null);
-  const [timeLeft, setTimeLeft] = useState(TIMED_MS);
-  const hasClock = mode === 'timed' || questionMs !== null;
+  const [timeLeft, setTimeLeft] = useState(0);
+  const hasClock = timedRun || questionMs !== null;
 
-  const bestKey = bestScoreKey('bells', round, mode);
-  const [best, setBest] = useState(() => readBestScore(bestKey));
-  useEffect(() => setBest(readBestScore(bestKey)), [bestKey]);
+  // One best per round and time. No limit and 60s were "practice" and "timed
+  // attack", and keep those keys.
+  const practiceKey = bestScoreKey(
+    'bells',
+    round,
+    practiceName([settings.time], { none: 'practice', '60': 'timed' })
+  );
+  const examKey = bestScoreKey('bells', round, 'exam');
+  const best = useBestScore(mode === 'exam' ? examKey : practiceKey, score, gameState === 'finished');
 
   const promptRef = useRef<HTMLHeadingElement>(null);
   const feedbackRef = useRef<HTMLHeadingElement>(null);
@@ -196,22 +164,21 @@ export default function BellsDrill({ start, onExit }: DrillProps) {
     if (perQuestion !== null) setTimeLeft(perQuestion);
   }, []);
 
-  const startRun = (nextMode: GameMode, nextRound: Round = round, runPlan: SessionPlan = plan) => {
-    const items = BELLS_ITEMS.filter((i) => nextRound === 'mixed' || i.round === nextRound);
-    // Timed attack draws until the clock stops, so a count means nothing to it.
-    const shaped = nextMode === 'timed' ? { ...runPlan, count: null } : runPlan;
-    const planned = planQueue(items, (i) => i.id, shaped, readProgress());
-    const isDeck = nextMode === 'exam' || (nextMode === 'practice' && !isDefaultPlan(runPlan));
-    const perQuestion =
-      nextMode === 'exam' ? BELLS_EXAM_MS : nextMode === 'practice' ? runPlan.perQuestionMs : null;
+  const startRun = (nextMode: GameMode, runPlan: SessionPlan = plan) => {
+    const items = BELLS_ITEMS.filter((i) => round === 'mixed' || i.round === round);
+    // A timed run draws until its clock stops, so a count, and a clock for each
+    // question, mean nothing to it.
+    const timed = nextMode === 'practice' && practiceMs !== null;
+    const planned = planQueue(items, (i) => i.id, timed ? { ...runPlan, count: null } : runPlan, readProgress());
+    const isDeck = nextMode === 'exam' || (!timed && !isDefaultPlan(runPlan));
+    const perQuestion = nextMode === 'exam' ? BELLS_EXAM_MS : timed ? null : runPlan.perQuestionMs;
 
     poolRef.current = planned;
     setMode(nextMode);
-    setRound(nextRound);
     setPlan(runPlan);
     setScore(0);
     setQuestionMs(perQuestion);
-    setTimeLeft(TIMED_MS);
+    setTimeLeft(practiceMs ?? 0);
     // Front-first: index 0 is asked first (../../lib/session).
     setQueue(isDeck ? planned.slice(1) : null);
     setTotal(planned.length);
@@ -224,18 +191,12 @@ export default function BellsDrill({ start, onExit }: DrillProps) {
   useLayoutEffect(() => {
     if (!start || startedRef.current) return;
     startedRef.current = true;
-    startRun(start.mode, 'mixed', start.plan);
+    startRun(start.mode, start.plan);
     // startRun is re-created every render; the ref is what makes this run once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [start]);
 
   const finish = useCallback(() => setGameState('finished'), []);
-
-  useEffect(() => {
-    if (gameState !== 'finished' || score <= best) return;
-    setBest(score);
-    writeBestScore(bestKey, score);
-  }, [gameState, score, best, bestKey]);
 
   const quit = () => {
     if (onExit) onExit();
@@ -243,10 +204,9 @@ export default function BellsDrill({ start, onExit }: DrillProps) {
   };
 
   // ── The clock ──
-  // A question's own clock stops once it is answered; timed attack's one clock
+  // A question's own clock stops once it is answered; a timed run's one clock
   // keeps running across Next, as on the compass.
-  const running =
-    gameState === 'playing' && hasClock && (mode === 'timed' || outcome === null);
+  const running = gameState === 'playing' && hasClock && (timedRun || outcome === null);
   useEffect(() => {
     if (!running) return;
     let last = performance.now();
@@ -261,9 +221,9 @@ export default function BellsDrill({ start, onExit }: DrillProps) {
 
   useEffect(() => {
     if (!running || timeLeft > 0) return;
-    if (mode === 'timed') finish();
+    if (timedRun) finish();
     else setOutcome({ correct: false, said: null });
-  }, [running, timeLeft, mode, finish]);
+  }, [running, timeLeft, timedRun, finish]);
 
   // ── Answering ──
   const edit = (change: Partial<Draft>, say = '') => {
@@ -322,54 +282,20 @@ export default function BellsDrill({ start, onExit }: DrillProps) {
   // ── The menu ──
   if (gameState === 'idle') {
     const count = BELLS_ITEMS.filter((i) => i.round === round).length;
-    // All of the round's bests, each named by its mode. `best` is only the last
-    // mode played, which the menu cannot assume was practice.
-    const bests = MODES.map(({ id, name }) => ({
-      name,
-      score: readBestScore(bestScoreKey('bells', round, id)),
-    }))
-      .filter((b) => b.score > 0)
-      .map((b) => `${b.name} ${b.score}`);
+    const practiceBest = readBestScore(practiceKey);
+    const examBest = readBestScore(examKey);
     return (
-      <section className="ct-fade ct-panel" style={{ marginTop: 28 }}>
-        <div style={metaRow}>Seamanship</div>
-        <h1 className="ct-title" style={{ marginTop: 8 }}>
-          {TITLE}
-        </h1>
-        <p className="ct-body" style={{ maxWidth: '56ch', margin: '16px 0 0', fontSize: 16, lineHeight: 1.55 }}>
-          {BELLS_BLURB}
-        </p>
-
-        <div className="ct-rule" style={{ margin: '26px 0 22px' }} />
-
-        <Picker
-          legend="Round"
-          name="bells-round"
-          choices={ROUNDS.map((r) => ({ id: r.id, label: r.name }))}
-          value={round === 'mixed' ? null : round}
-          onPick={setRound}
-        />
-        <p className="ct-body" style={{ margin: '14px 0 0', fontSize: 15 }}>
-          {ROUNDS.find((r) => r.id === round)?.blurb}
-        </p>
-        {bests.length > 0 && (
-          <div className="ct-bests" style={{ marginTop: 8, ...metaRow }}>
-            Best: {bests.join(' · ')}
-          </div>
-        )}
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 22 }}>
-          <button className="ct-solid" onClick={() => startRun('practice')}>
-            Practice · untimed
-          </button>
-          <button className="ct-ghost" onClick={() => startRun('timed')}>
-            Timed attack · 60s
-          </button>
-          <button className="ct-ghost" onClick={() => startRun('exam')}>
-            Exam · {count} · {timerLabel(BELLS_EXAM_MS)} each
-          </button>
-        </div>
-
+      <GameMenu
+        game="bells"
+        section="Seamanship"
+        title={TITLE}
+        blurb={BELLS_BLURB}
+        practiceBest={practiceBest > 0 ? String(practiceBest) : null}
+        examRules={`${count} questions, ${BELLS_EXAM_MS / 1000} seconds each, one per half hour.`}
+        examBest={examBest > 0 ? `${examBest} of ${count}` : null}
+        onPractice={() => startRun('practice')}
+        onExam={() => startRun('exam')}
+      >
         <div className="ct-rule" style={{ margin: '26px 0 18px' }} />
         <Reference />
         <p style={{ maxWidth: '56ch', margin: '14px 0 0', fontSize: 15, lineHeight: 1.55, color: 'var(--ct-muted)' }}>
@@ -377,7 +303,7 @@ export default function BellsDrill({ start, onExit }: DrillProps) {
           watches are two hours each: the first ends on four, and the second starts again at one and
           ends on eight.
         </p>
-      </section>
+      </GameMenu>
     );
   }
 
@@ -410,7 +336,7 @@ export default function BellsDrill({ start, onExit }: DrillProps) {
             Run it again
           </button>
           <button className="ct-ghost" onClick={quit}>
-            {onExit ? 'Back to the topic' : 'Back to the rounds'}
+            {onExit ? 'Back to the topic' : 'Back to the menu'}
           </button>
         </div>
       </section>
@@ -422,6 +348,8 @@ export default function BellsDrill({ start, onExit }: DrillProps) {
   const seconds = Math.ceil(timeLeft / 1000);
   const timedOut = outcome !== null && outcome.said === null;
   const locked = outcome !== null;
+  // Practice with no limit has no end of its own, so leaving it is finishing it.
+  const endless = mode === 'practice' && !timedRun;
   const errorId = problem ? 'bells-problem' : undefined;
   const message = outcome
     ? answerAnnouncement({ correct: outcome.correct, timedOut, answer: answerText(item) })
@@ -433,10 +361,9 @@ export default function BellsDrill({ start, onExit }: DrillProps) {
       <AnswerLiveRegion message={message} />
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, ...metaRow }}>
-        {/* Untimed practice has no end of its own, so leaving it is finishing it. */}
-        <button className="ct-link ct-link-danger" onClick={mode === 'practice' ? finish : quit}>
+        <button className="ct-link ct-link-danger" onClick={endless ? finish : quit}>
           <ArrowLeft size={12} strokeWidth={2} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 5 }} />
-          {mode === 'practice' ? 'Finish' : 'Abandon'}
+          {endless ? 'Finish' : 'Abandon'}
         </button>
         {hasClock && (
           <span className="ct-counter" style={{ color: seconds <= 5 ? 'var(--ct-port)' : 'var(--ct-muted)' }}>

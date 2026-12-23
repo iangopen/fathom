@@ -94,13 +94,13 @@ describe('with the chart off, nothing on screen names the letter', () => {
     render(<App />);
     fireEvent.click(button(/^Semaphore/));
     expect(document.querySelectorAll('.ct-semchart li')).toHaveLength(26);
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Show the semaphore chart' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Hidden' }));
     expect(document.querySelector('.ct-semchart')).toBeNull();
     fireEvent.click(button('Settings'));
     const row = screen.getByText('Show the semaphore chart').parentElement!.parentElement!;
     expect(within(row).getByRole('button').textContent).toBe('Off');
     fireEvent.click(within(row).getByRole('button'));
-    expect(JSON.parse(localStorage.getItem('nauticalmaster:charttable:prefs')!).showSemaphoreChart).toBe(true);
+    expect(JSON.parse(localStorage.getItem('nauticalmaster:charttable:prefs')!).games.semaphore.chart).toBe('chart');
   });
 });
 
@@ -159,9 +159,10 @@ describe('answering', () => {
     expect(document.querySelector('main, section')!.textContent).toContain('Letters a minute 10');
   });
 
-  it('timed attack ends on its sixty seconds', () => {
+  it('practice given sixty seconds ends on them', () => {
     drill();
-    fireEvent.click(button(/^Timed attack/));
+    fireEvent.click(screen.getByRole('radio', { name: '60s' }));
+    fireEvent.click(button('Start practice'));
     tick(59000);
     expect(prompt()).toBeTruthy();
     tick(1500);
@@ -172,7 +173,7 @@ describe('answering', () => {
     drill();
     fireEvent.click(screen.getByRole('radio', { name: 'Send' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Short words' }));
-    fireEvent.click(button(/^Practice/));
+    fireEvent.click(button('Start practice'));
     const word = prompt().querySelector('strong')!.textContent!;
     expect(word).toMatch(/^[A-Z]{2,3}$/);
     for (const letter of word) {
@@ -253,7 +254,7 @@ describe('the exam is one T-19 message', () => {
   it('Send: eighteen points for a perfect one, with separate bests by chart', () => {
     drill();
     fireEvent.click(screen.getByRole('radio', { name: 'Send' }));
-    fireEvent.click(button('Exam · one message'));
+    fireEvent.click(button('Start exam'));
     expect(document.activeElement).toBe(prompt());
     tick(30000);
     const words = sendMessage();
@@ -267,15 +268,15 @@ describe('the exam is one T-19 message', () => {
     expect(readBestScore('best:semaphore:send:message:exam:chart:lpm')).toBe(22);
     expect(readBestScore('best:semaphore:send:message:exam:nochart')).toBe(0);
     fireEvent.click(button('Back to the menu'));
-    const best = () => document.querySelector('.ct-bests')?.textContent;
-    expect(best()).toBe('Best with the chart: exam 18 of 18, 22 a minute');
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Show the semaphore chart' }));
-    expect(best()).toBeUndefined();
+    const best = () => [...document.querySelectorAll('.ct-bests')].at(-1)!.textContent;
+    expect(best()).toBe('Best: 18 of 18, 22 letters a minute');
+    fireEvent.click(screen.getByRole('radio', { name: 'Hidden' }));
+    expect(best()).toBe('Best: none yet');
   });
 
   it('Receive: read off the figure, with K, C and R in their places', () => {
     drill();
-    fireEvent.click(button('Exam · one message'));
+    fireEvent.click(button('Start exam'));
     const words = takeMessage();
     expect(document.querySelector('h1')!.textContent).toBe('18');
     expect([...document.querySelectorAll('tbody tr')].map((r) => r.textContent)).toEqual(
@@ -307,7 +308,7 @@ describe('in the app', () => {
     await check('menu');
     for (const way of ['Receive', 'Send']) {
       fireEvent.click(screen.getByRole('radio', { name: way }));
-      fireEvent.click(button(/^Practice/));
+      fireEvent.click(button('Start practice'));
       await check(way);
       if (way === 'Receive') fireEvent.change(field(), { target: { value: 'A' } });
       fireEvent.click(button('Check answer'));
@@ -315,7 +316,7 @@ describe('in the app', () => {
       fireEvent.click(button('Finish'));
       await check('result');
       fireEvent.click(button('Back to the menu'));
-      fireEvent.click(button(/^Exam/));
+      fireEvent.click(button('Start exam'));
       await check(`${way} exam`);
       fireEvent.click(button('Abandon'));
     }

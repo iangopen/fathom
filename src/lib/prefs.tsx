@@ -1,6 +1,12 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { CompetitionChoice, isCompetitionChoice } from './competitions';
-import { DEFAULT_PACE, PACES } from '../drills/semaphore/table';
+import {
+  AllGameSettings,
+  DEFAULT_GAME_SETTINGS,
+  GameId,
+  SettingsOf,
+  readGameSettings,
+} from './gameSettings';
 import { ThemeName } from './theme';
 import { readJSON, writeJSON } from './storage';
 
@@ -29,11 +35,8 @@ export interface Prefs {
   // The Mastery page's "Preparing for" switch. It narrows what is asked and
   // counted (poolFor in ./syllabus) and never touches the ledger.
   competition: CompetitionChoice;
-  // The semaphore chart beside the game. On by default, because AMR T-19 puts
-  // one in front of the team; off is practice from memory.
-  showSemaphoreChart: boolean;
-  // How fast the semaphore figure signals, in letters a minute.
-  semaphorePace: number;
+  // What each game was last set to. The settings are declared in ./gameSettings.
+  games: AllGameSettings;
 }
 
 // Night helm is the default lighting. A chart table is read at the wheel more
@@ -48,9 +51,21 @@ export const DEFAULT_PREFS: Prefs = {
   showDescriptions: false,
   examLength: DEFAULT_EXAM_LENGTH,
   competition: 'all',
-  showSemaphoreChart: true,
-  semaphorePace: DEFAULT_PACE,
+  games: DEFAULT_GAME_SETTINGS,
 };
+
+// The semaphore chart and pace had fields of their own before the games kept
+// their settings together. They are read until the first save, which writes
+// `games` and leaves them out.
+function storedGames(r: Record<string, unknown>): unknown {
+  if (r.games !== undefined) return r.games;
+  return {
+    semaphore: {
+      chart: r.showSemaphoreChart === false ? 'nochart' : 'chart',
+      pace: typeof r.semaphorePace === 'number' ? String(r.semaphorePace) : undefined,
+    },
+  };
+}
 
 // Hand-edited or older-shaped storage reads as the default rather than
 // crashing the root render.
@@ -72,11 +87,7 @@ export function readPrefs(): Prefs {
         ? r.examLength
         : DEFAULT_EXAM_LENGTH,
     competition: isCompetitionChoice(r.competition) ? r.competition : DEFAULT_PREFS.competition,
-    showSemaphoreChart: r.showSemaphoreChart !== false,
-    semaphorePace:
-      typeof r.semaphorePace === 'number' && PACES.includes(r.semaphorePace)
-        ? r.semaphorePace
-        : DEFAULT_PACE,
+    games: readGameSettings(storedGames(r)),
   };
 }
 
@@ -107,4 +118,22 @@ export const PrefsProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
 export function usePrefs(): PrefsValue {
   return useContext(PrefsContext);
+}
+
+// These prefs with some of one game's settings changed.
+export function withGameSettings<G extends GameId>(
+  prefs: Prefs,
+  game: G,
+  change: Partial<SettingsOf<G>>
+): Prefs {
+  return { ...prefs, games: { ...prefs.games, [game]: { ...prefs.games[game], ...change } } };
+}
+
+// One game's remembered settings, and how to change them.
+export function useGameSettings<G extends GameId>(game: G) {
+  const { prefs, savePrefs } = usePrefs();
+  return {
+    settings: prefs.games[game],
+    save: (change: Partial<SettingsOf<G>>) => savePrefs(withGameSettings(prefs, game, change)),
+  };
 }

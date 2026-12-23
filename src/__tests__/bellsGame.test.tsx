@@ -8,6 +8,7 @@ import axe from 'axe-core';
 import App from '../App';
 import BellsDrill from '../drills/bells';
 import { BELLS_EXAM_MS, BELLS_ITEMS, BellsItem, answerText, to12, to24 } from '../drills/bells/table';
+import { PrefsProvider } from '../lib/prefs';
 import { DEFAULT_PLAN } from '../lib/session';
 import { cardMasteryPct, categoryById } from '../lib/syllabus';
 import { readProgress } from '../lib/progress';
@@ -16,6 +17,14 @@ import { readBestScore } from '../lib/storage';
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const status = () => document.querySelectorAll('[role="status"]');
 const prompt = () => document.querySelector('h2')!;
+
+// The menu's settings are kept in prefs, so a test that uses it needs them.
+const menu = () =>
+  render(
+    <PrefsProvider>
+      <BellsDrill focus="bells" />
+    </PrefsProvider>
+  );
 
 // Ask exactly this question: every other item answered right, this one wrong.
 function open(item: BellsItem, plan = { ...DEFAULT_PLAN, weakSpotsOnly: true, count: 1 }) {
@@ -156,15 +165,16 @@ describe('the modes', () => {
     expect(document.querySelector('main, section')!.textContent).toContain('Correct out of 2');
   });
 
-  it('timed attack ends on its sixty seconds, and practice has no clock', () => {
+  it('practice has no clock until it is given a time, and then ends on it', () => {
     vi.useFakeTimers();
-    render(<BellsDrill focus="bells" />);
-    fireEvent.click(button(/^Practice/));
+    menu();
+    fireEvent.click(button('Start practice'));
     act(() => void vi.advanceTimersByTime(600000));
     expect(prompt()).toBeTruthy();
     fireEvent.click(button('Finish'));
-    fireEvent.click(button('Back to the rounds'));
-    fireEvent.click(button(/^Timed attack/));
+    fireEvent.click(button('Back to the menu'));
+    fireEvent.click(screen.getByRole('radio', { name: '60s' }));
+    fireEvent.click(button('Start practice'));
     act(() => void vi.advanceTimersByTime(59000));
     expect(prompt()).toBeTruthy();
     act(() => void vi.advanceTimersByTime(1500));
@@ -172,9 +182,10 @@ describe('the modes', () => {
   });
 
   it('an exam asks its whole round once, and keeps a best per round and mode', () => {
-    render(<BellsDrill focus="bells" />);
+    menu();
     fireEvent.click(screen.getByRole('radio', { name: '24-hour clock' }));
-    fireEvent.click(button('Exam · 48 · 20s each'));
+    expect(screen.getByText(/^48 questions, 20 seconds each/)).toBeTruthy();
+    fireEvent.click(button('Start exam'));
     const pool = BELLS_ITEMS.filter((i) => i.round === 'clock');
     const seen: string[] = [];
     for (let i = 0; i < 48; i++) {
@@ -190,22 +201,22 @@ describe('the modes', () => {
     expect(readBestScore('best:bells:toTime:exam')).toBe(0);
   });
 
-  it('names each best on the menu by the mode it was earned in', () => {
+  it('shows each best in the block it was earned in, for the round chosen', () => {
     const root = 'nauticalmaster:best:bells';
     localStorage.setItem(`${root}:toTime:practice`, '7');
     localStorage.setItem(`${root}:toTime:exam`, '40');
     localStorage.setItem(`${root}:clock:timed`, '12');
-    render(<BellsDrill focus="bells" />);
-    const best = () => document.querySelector('.ct-bests')?.textContent;
-    expect(best()).toBe('Best: practice 7 · exam 40');
+    menu();
+    const bests = () => [...document.querySelectorAll('.ct-bests')].map((b) => b.textContent!.split(': ')[1]);
+    expect(bests()).toEqual(['7', '40 of 48']);
     // Coming back from a run must not relabel that run's best.
-    fireEvent.click(button(/^Exam/));
+    fireEvent.click(button('Start exam'));
     fireEvent.click(button('Abandon'));
-    expect(best()).toBe('Best: practice 7 · exam 40');
+    expect(bests()).toEqual(['7', '40 of 48']);
     fireEvent.click(screen.getByRole('radio', { name: '24-hour clock' }));
-    expect(best()).toBe('Best: timed attack 12');
-    fireEvent.click(screen.getByRole('radio', { name: 'Time to bells' }));
-    expect(best()).toBeUndefined();
+    expect(bests()).toEqual(['none yet', 'none yet']);
+    fireEvent.click(screen.getByRole('radio', { name: '60s' }));
+    expect(bests()).toEqual(['12', 'none yet']);
   });
 });
 
@@ -222,11 +233,11 @@ describe('in the app', () => {
     await check('menu');
     for (const round of ['Bells to time', 'Time to bells', '24-hour clock']) {
       fireEvent.click(screen.getByRole('radio', { name: round }));
-      fireEvent.click(button(/^Practice/));
+      fireEvent.click(button('Start practice'));
       await check(round);
       fireEvent.click(button('Finish'));
       await check('result');
-      fireEvent.click(button('Back to the rounds'));
+      fireEvent.click(button('Back to the menu'));
     }
   });
 });

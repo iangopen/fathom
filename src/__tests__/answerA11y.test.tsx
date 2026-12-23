@@ -284,7 +284,7 @@ describe('accessible names before an answer', () => {
             onPointClick={() => {}}
             clickedIndex={null}
             rotation={0}
-            gameMode="practice"
+            turned={false}
             gameType={gameType}
           />
         );
