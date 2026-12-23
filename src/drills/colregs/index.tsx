@@ -13,7 +13,7 @@ import { AnswerLiveRegion, answerAnnouncement } from '../../lib/answerA11y';
 import { usePrefs } from '../../lib/prefs';
 import { readProgress, recordAnswer } from '../../lib/progress';
 import { PASS_MARK, PoolFilter, categoryBySource, poolFor } from '../../lib/syllabus';
-import { pictureDrillById } from '../../lib/pictureDrills';
+import { asDrillAsks, pictureDrillById } from '../../lib/pictureDrills';
 import { practiceName } from '../../lib/gameSettings';
 import { GameMenu } from '../../components/GameMenu';
 import { CompetitionChoice } from '../../lib/competitions';
@@ -579,9 +579,10 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
   // Every draw goes through here, so a question can never reach the screen
   // with the previous question's option order still on it.
   const showQuestion = useCallback((question: ColregsQuestion) => {
-    setCurrent(question);
-    setOptions(presentationOrder(question));
-  }, []);
+    const asked = picture ? asDrillAsks(picture, question) : question;
+    setCurrent(asked);
+    setOptions(presentationOrder(asked));
+  }, [picture]);
 
   // Only the per-question clock is left to cancel - there is no pending
   // advance to call off any more.

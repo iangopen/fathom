@@ -6,12 +6,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import axe from 'axe-core';
 import App from '../App';
-import { hasVisual } from '../components/VisualPanel';
+import { hasVisual, visualDescription } from '../components/VisualPanel';
 import ColregsDrill, { CATEGORY_ORDER, getPool } from '../drills/colregs';
 import { COLREGS_QUESTIONS } from '../drills/colregs/constants';
 import { COMPETITIONS } from '../lib/competitions';
 import { TILES } from '../lib/games';
-import { PICTURE_DRILLS, PictureDrillId, pictureDrillById } from '../lib/pictureDrills';
+import { citationOf } from '../lib/citation';
+import { PICTURE_DRILLS, PictureDrill, PictureDrillId, asDrillAsks, pictureDrillById } from '../lib/pictureDrills';
 import { readProgress } from '../lib/progress';
 import { DEFAULT_PLAN } from '../lib/session';
 import { CATEGORIES, cardMasteryPct, categoryBySource, poolFor } from '../lib/syllabus';
@@ -39,15 +40,27 @@ const main = () => document.querySelector('main')!;
 const bests = () => [...document.querySelectorAll('.ct-bests')].map((b) => b.textContent!.split(': ')[1]);
 const tick = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
 
-// The question on screen, by its prompt.
-const asked = () => {
-  const prompt = document.querySelector('h2')!.textContent;
-  const found = COLREGS_QUESTIONS.filter((q) => q.prompt === prompt);
-  expect(found, `${prompt}`).toHaveLength(1);
-  return found[0].id;
+// Every question as its drill asks it.
+const drills: readonly PictureDrill[] = PICTURE_DRILLS;
+const inDrill = drills.flatMap((d) =>
+  d.questionIds.map((id) => ({ drill: d, words: visualDescription(id, false)!, ...asDrillAsks(d, question(id)) }))
+);
+const shownPrompt = () => document.querySelector('h2')!.textContent;
+// The question on screen: the bank's prompt names it, and a drill's does with
+// the description of the picture beside it.
+const onScreen = () => {
+  const words = document.querySelector('.ct-instrument p.sr-only')?.textContent;
+  const found = [
+    ...COLREGS_QUESTIONS.filter((q) => q.prompt === shownPrompt()),
+    ...inDrill.filter((q) => q.prompt === shownPrompt() && q.words === words),
+  ];
+  expect(found, `${shownPrompt()} / ${words}`).toHaveLength(1);
+  return found[0];
 };
+const asked = () => onScreen().id;
+const shownOptions = () => [...document.querySelectorAll('.ct-option')].map((o) => o.children[1].textContent!);
 const answer = (right: boolean) => {
-  const { correctAnswer } = question(asked());
+  const { correctAnswer } = onScreen();
   const option = [...document.querySelectorAll('.ct-option')].find(
     (o) => (o.children[1].textContent === correctAnswer) === right
   )!;
@@ -122,6 +135,135 @@ describe('the lists', () => {
         expect(getPool(id, choice)).toBe(poolFor(id));
       }
     }
+  });
+});
+
+// What a prompt may not say: the colours, shapes, counts and blasts a picture is
+// made of. It covers every picture's words, not only those of the question's own.
+const SEEN = new RegExp(
+  '\\b(' +
+    [
+      'red|green|white|yellow|black|blue|orange|grey|purple|colou?rs?|colou?red',
+      'balls?|cones?|diamonds?|cylinders?|spheres?|squares?|rectangles?|triangles?|circles?|discs?|cross|chequer\\w*',
+      'round|tapered|swallow-tailed|flat|stripes?|bands?|halves|canopy|plume|stain|arms|flames|flags? above|sails?|crossbar',
+      'no lights|one|two|three|four|five|six|seven|eight|nine|single|both|pair',
+      'blasts?|short|prolonged|long|rapid|bell|strokes?|ringing|gong',
+      'top|bottom|upper|lower|left|right|above|below|forward|aft|middle|bow|stern',
+    ].join('|') +
+    ')\\b',
+  'gi'
+);
+
+describe("the drills' own prompts", () => {
+  it('never say what the picture shows', () => {
+    const said = inDrill.map((q) => [q.id, q.prompt.match(SEEN)] as const).filter(([, words]) => words);
+    expect(Object.fromEntries(said)).toEqual({
+      // "In sight of one another": two vessels, not a number of blasts.
+      'ss-01': ['one'],
+      'ss-02': ['one'],
+      'ss-03': ['one'],
+      // "One of these lights is flashing": a still picture cannot flash, and
+      // she shows five.
+      'nl-33': ['One'],
+    });
+    // The rule has something to bite on: every picture is described in these
+    // words, and nearly every bank prompt uses them.
+    for (const q of inDrill) expect(q.words.match(SEEN), q.id).toBeTruthy();
+    expect(inDrill.filter((q) => question(q.id).prompt.match(SEEN)).length).toBeGreaterThan(70);
+  });
+
+  it('with the description, tell every question in a drill from the others', () => {
+    for (const d of drills) {
+      const seen = inDrill.filter((q) => q.drill === d).map((q) => `${q.prompt} ${q.words}`);
+      expect(new Set(seen).size, d.id).toBe(d.questionIds.length);
+    }
+  });
+
+  it('are written only for questions in the drill, and names for all of them', () => {
+    for (const d of drills) {
+      for (const id of Object.keys(d.prompts ?? {})) expect(d.questionIds, id).toContain(id);
+      if (d.names) expect(Object.keys(d.names).sort()).toEqual([...d.questionIds].sort());
+    }
+  });
+
+  it('change nothing else: the id, the explanation and the citation are the bank’s', () => {
+    for (const q of inDrill) {
+      const bank = question(q.id);
+      expect([q.id, q.category, q.explanation, citationOf(q)]).toEqual([
+        bank.id, bank.category, bank.explanation, citationOf(bank),
+      ]);
+      if (!q.drill.names) expect([q.options, q.correctAnswer]).toEqual([bank.options, bank.correctAnswer]);
+    }
+  });
+
+  it('are asked in the drill, and nowhere else: the topic keeps the full wording and its own options', () => {
+    for (const d of drills) {
+      open(d.id as PictureDrillId, { questions: 'all' });
+      click('Start practice');
+      const prompts: Record<string, string | null> = {};
+      while (document.querySelector('.ct-option')) {
+        prompts[asked()] = shownPrompt();
+        answer(true);
+        next();
+      }
+      expect(prompts).toEqual(Object.fromEntries(d.questionIds.map((id) => [id, d.prompts?.[id] ?? d.prompt])));
+      cleanup();
+    }
+
+    const left = new Set(inDrill.map((q) => q.id));
+    for (const category of new Set(inDrill.map((q) => q.category))) {
+      render(<ColregsDrill focus={category} start={{ mode: 'exam', plan: DEFAULT_PLAN }} />);
+      while (document.querySelector('.ct-option')) {
+        const bank = COLREGS_QUESTIONS.find((q) => q.prompt === shownPrompt())!;
+        expect(bank, `${category}: ${shownPrompt()}`).toBeDefined();
+        expect(shownOptions().sort(), bank.id).toEqual([...bank.options].sort());
+        left.delete(bank.id);
+        answer(true);
+        next();
+      }
+      cleanup();
+    }
+    expect([...left]).toEqual([]);
+  }, 30000);
+});
+
+describe('Distress signals asks for the name', () => {
+  const names: Record<string, string> = pictureDrillById('pic-distress')!.names!;
+
+  it('with the right name and three of the other eight, drawn again each time', () => {
+    open('pic-distress', { questions: 'endless' });
+    click('Start practice');
+    const sets: Record<string, Set<string>> = {};
+    for (let i = 0; i < 90; i++) {
+      const id = asked();
+      const options = shownOptions();
+      expect(options).toContain(names[id]);
+      expect(new Set(options).size).toBe(4);
+      for (const o of options) expect(Object.values(names)).toContain(o);
+      (sets[id] ??= new Set()).add([...options].sort().join());
+      answer(true);
+      next();
+    }
+    expect(Object.keys(sets)).toHaveLength(9);
+    for (const set of Object.values(sets)) expect(set.size).toBeGreaterThan(1);
+  });
+
+  it.each([true, false])('answered right (%s): the same explanation and the same ledger record', (right) => {
+    open('pic-distress', { questions: 'all' });
+    click('Start practice');
+    while (document.querySelector('.ct-option')) {
+      const id = asked();
+      answer(right);
+      const said = document.querySelector('[data-answer-status]')!.textContent;
+      expect(said).toBe(right ? 'Correct.' : `Incorrect. The answer is ${names[id]}.`);
+      const shown = document.querySelector('.ct-explanation')!.textContent!;
+      expect(shown.length).toBeGreaterThan(80);
+      expect(question(id).explanation).toContain(shown);
+      if (id === 'di-20') expect(shown).toContain('not in the list of distress signals');
+      expect(readProgress().items[id]).toEqual({ answered: 1, correct: right ? 1 : 0 });
+      next();
+    }
+    expect(Object.keys(readProgress().items).sort()).toEqual(listed('pic-distress').sort());
   });
 });
 
@@ -285,7 +427,7 @@ describe('the ledger', () => {
 });
 
 describe('axe', () => {
-  it.each(['pic-lights', 'pic-marks'] as const)('finds nothing on the %s menu, a question and its answer', async (id) => {
+  it.each(['pic-lights', 'pic-marks', 'pic-distress'] as const)('finds nothing on the %s menu, a question and its answer', async (id) => {
     vi.useRealTimers();
     open(id, { clock: 'none', weak: 'on' });
     const violations = async () => (await axe.run(document.body)).violations.map((v) => v.id);

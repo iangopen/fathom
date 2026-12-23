@@ -4,6 +4,7 @@
 import React from 'react';
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup, fireEvent, act } from '@testing-library/react';
+import { PICTURE_DRILLS, asDrillAsks } from '../lib/pictureDrills';
 import axe from 'axe-core';
 import ColregsDrill from '../drills/colregs';
 import CompassDrill from '../drills/compass';
@@ -484,10 +485,10 @@ function descriptionLeaks(
 describe('no description gives away its own answer', () => {
   const drawn = COLREGS_QUESTIONS.filter(q => visualKind(q.id, false) !== null);
 
-  it('says nothing a sighted reader is not shown, and never the answer', () => {
+  const leaksOf = (questions: typeof COLREGS_QUESTIONS) => {
     const leaks: string[] = [];
     let described = 0;
-    for (const q of drawn) {
+    for (const q of questions) {
       const description = visualDescription(q.id, false);
       if (description === null) continue;
       described += 1;
@@ -503,7 +504,35 @@ describe('no description gives away its own answer', () => {
       for (const l of descriptionLeaks(q, kind, description, printed)) leaks.push(`${q.id}: ${l}`);
     }
     expect(described).toBeGreaterThan(0);
-    expect(leaks).toEqual([]);
+    return leaks;
+  };
+
+  it('says nothing a sighted reader is not shown, and never the answer', () => {
+    expect(leaksOf(drawn)).toEqual([]);
+  });
+
+  // The same check on the questions as the picture drills ask them. Their
+  // prompts say less, so they excuse less. The four exceptions are signals
+  // whose name is a plain description of the picture: nobody can be told that a
+  // figure raises both arms without the word "arms". A sighted player reads the
+  // name off the picture in the same way.
+  it('nor for a picture drill, whose prompt says less', () => {
+    const asked = PICTURE_DRILLS.flatMap(d =>
+      d.questionIds.map(id => {
+        const q = asDrillAsks(d, COLREGS_QUESTIONS.find(b => b.id === id)!);
+        // Against every name in the drill, not the three drawn this time.
+        return 'names' in d ? { ...q, options: Object.values(d.names) } : q;
+      })
+    );
+    expect(leaksOf(asked)).toEqual([
+      'di-03: "orange"',
+      'di-06: "square"',
+      'di-06: "flag"',
+      'di-07: "arms"',
+      'di-07: "raised"',
+      'di-07: "lowered"',
+      'di-08: "flames"',
+    ]);
   });
 
   it('keeps the description of a drawing held back until the answer back too', () => {
