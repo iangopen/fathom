@@ -555,6 +555,9 @@ a.ct-icon { text-decoration: none; }
   transition: text-decoration-color 140ms ease;
 }
 .ct-crumb:hover { text-decoration-color: currentColor; }
+/* A turned rose is a turned square, and its empty corners reach past a phone's
+   edge. Clipped at the panel, they do not make the page scroll sideways. */
+.ct-rosebody > .ct-instrument { overflow-x: clip; }
 .ct-crumb-sep { color: var(--ct-ink); opacity: 0.6; }
 .ct-crumb-here { color: var(--ct-heading); font-weight: 600; }
 
