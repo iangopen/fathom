@@ -12,7 +12,10 @@ import { VisualPanel, hasVisual } from '../../components/VisualPanel';
 import { AnswerLiveRegion, answerAnnouncement } from '../../lib/answerA11y';
 import { usePrefs } from '../../lib/prefs';
 import { readProgress, recordAnswer } from '../../lib/progress';
-import { PASS_MARK, categoryBySource, poolFor } from '../../lib/syllabus';
+import { PASS_MARK, PoolFilter, categoryBySource, poolFor } from '../../lib/syllabus';
+import { pictureDrillById } from '../../lib/pictureDrills';
+import { practiceName } from '../../lib/gameSettings';
+import { GameMenu } from '../../components/GameMenu';
 import { CompetitionChoice } from '../../lib/competitions';
 import {
   DEFAULT_PLAN,
@@ -40,6 +43,8 @@ import { FlagName } from './components/SignalFlagDisplay';
 type DrillState = 'idle' | 'playing' | 'finished';
 type DrillMode = 'practice' | 'exam';
 type CategoryFilter = ColregsCategory | 'all';
+// What a run can be on: a topic, all of them, or a picture drill.
+type RunFilter = PoolFilter;
 
 // Exam mode's own clock, unchanged and not overridable: a plan's timer sets up
 // a timed practice run instead, which is a different thing from sitting the
@@ -405,7 +410,7 @@ export function presentationOrder(question: ColregsQuestion): string[] {
 // What a filter draws from, within the chosen competition. poolFor in
 // ../../lib/syllabus is the one filter; this only gives it the drill's name.
 export function getPool(
-  filter: CategoryFilter,
+  filter: RunFilter,
   competition: CompetitionChoice = 'all'
 ): ColregsQuestion[] {
   return poolFor(filter, competition);
@@ -415,7 +420,7 @@ export function getPool(
 // just `shuffle(pool)` - which is exactly what startDrill did before plans
 // existed - so an unplanned run draws from the same deck it always did.
 function buildQueue(
-  filter: CategoryFilter,
+  filter: RunFilter,
   plan: SessionPlan,
   competition: CompetitionChoice
 ): ColregsQuestion[] {
@@ -489,6 +494,9 @@ const metaRow: React.CSSProperties = {
   color: 'var(--ct-muted)',
 };
 
+const titleOf = (filter: RunFilter): string =>
+  pictureDrillById(filter)?.title ?? CATEGORY_META[filter as CategoryFilter].label;
+
 function isCategoryFilter(value: string | undefined): value is CategoryFilter {
   return value !== undefined && (CATEGORY_ORDER as string[]).includes(value);
 }
@@ -500,13 +508,17 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
   // A hub card names the category it is for, so the drill opens on that
   // category's mode picker. Opened without one, it starts at its own category
   // list exactly as before.
-  const focused = isCategoryFilter(focus) ? focus : null;
+  // A tile on the welcome page opens a picture drill, which has its own menu
+  // and settings and is otherwise the same run.
+  const picture = pictureDrillById(focus);
+  const pictureSettings = picture && prefs.games[picture.id];
+  const focused: RunFilter | null = picture ? picture.id : isCategoryFilter(focus) ? focus : null;
 
   const [drillState, setDrillState] = useState<DrillState>('idle');
   const [menuStep, setMenuStep] = useState<'category' | 'mode'>(
     focused ? 'mode' : 'category'
   );
-  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>(focused ?? 'all');
+  const [categoryFilter, setCategoryFilter] = useState<RunFilter>(focused ?? 'all');
 
   // The plan the current run was built from. Kept so "Drill it again" repeats
   // the same exercise rather than quietly reverting to the standard one.
@@ -515,6 +527,9 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
   // endless draw. An exam is always a deck; a practice run becomes one as soon
   // as a plan shapes it.
   const [deckRun, setDeckRun] = useState(false);
+  // A picture drill's endless practice: the whole drill, reshuffled each time
+  // it runs out, so nothing comes round again until everything has.
+  const [endless, setEndless] = useState(false);
   // Per-question clock for this run, or null for untimed. Exam mode always
   // sets EXAM_QUESTION_MS here; a planned practice run sets its own.
   const [questionMs, setQuestionMs] = useState<number | null>(null);
@@ -539,12 +554,17 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
   // leaves nothing out is the same exam and keeps the same best.
   const pool = getPool(categoryFilter, competition);
   const narrowed = pool.length !== getPool(categoryFilter).length;
-  const bestKey = bestScoreKey(
-    'colregs',
-    categoryFilter,
-    drillMode,
-    ...(narrowed ? [competition] : [])
-  );
+  const keyFor = (mode: DrillMode) =>
+    bestScoreKey(
+      'colregs',
+      categoryFilter,
+      // Each combination of a picture drill's settings is its own exercise.
+      pictureSettings && mode === 'practice'
+        ? practiceName([pictureSettings.questions, pictureSettings.clock, pictureSettings.weak], {})
+        : mode,
+      ...(narrowed ? [competition] : [])
+    );
+  const bestKey = keyFor(drillMode);
   const [bestScore, setBestScore] = useState(() => readBestScore(bestKey));
 
   const [timeLeft, setTimeLeft] = useState(EXAM_QUESTION_MS);
@@ -592,12 +612,21 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
       }
       setDeck(next);
       showQuestion(next[0]);
+    } else if (endless) {
+      let next = currentDeck.slice(1);
+      if (next.length === 0) {
+        next = buildQueue(categoryFilter, plan, competition);
+        // Never the same picture twice running, across the join either.
+        if (next.length > 1 && next[0].id === currentIdRef.current) next = [...next.slice(1), next[0]];
+      }
+      setDeck(next);
+      showQuestion(next[0]);
     } else {
       showQuestion(pickExcluding(getPool(categoryFilter, competition), currentIdRef.current));
     }
 
     if (questionMsRef.current !== null) setTimeLeft(questionMsRef.current);
-  }, [categoryFilter, competition, showQuestion]);
+  }, [categoryFilter, competition, endless, plan, showQuestion]);
 
   // --- Answer selection ---
 
@@ -676,7 +705,7 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
 
   // --- Start ---
 
-  const startDrill = (mode: DrillMode, runPlan: SessionPlan = plan) => {
+  const startDrill = (mode: DrillMode, runPlan: SessionPlan = plan, runsOn = false) => {
     clearTimers();
     const queue = buildQueue(categoryFilter, runPlan, competition);
     if (queue.length === 0) return;
@@ -685,11 +714,12 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
     // plan's. An exam is always a deck, and a practice run becomes one the
     // moment the plan shapes it - untouched, it draws without end as before.
     const perQuestion = mode === 'exam' ? EXAM_QUESTION_MS : runPlan.perQuestionMs;
-    const usesDeck = mode === 'exam' || !isDefaultPlan(runPlan);
+    const usesDeck = !runsOn && (mode === 'exam' || !isDefaultPlan(runPlan));
 
     setPlan(runPlan);
     setDrillMode(mode);
     setDeckRun(usesDeck);
+    setEndless(runsOn);
     setQuestionMs(perQuestion);
     questionMsRef.current = perQuestion;
     setScore(0);
@@ -704,11 +734,32 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
       setDeckTotal(queue.length);
       showQuestion(queue[0]);
     } else {
-      setDeck([]);
+      setDeck(runsOn ? queue : []);
       setDeckTotal(0);
       showQuestion(queue[0]);
     }
     setDrillState('playing');
+  };
+
+  // A picture drill's run: practice is its settings, the exam is every picture
+  // once and reads none of them.
+  const startPictures = (mode: DrillMode) => {
+    if (!pictureSettings || mode === 'exam') {
+      startDrill('exam', DEFAULT_PLAN);
+      return;
+    }
+    const { questions, clock, weak } = pictureSettings;
+    startDrill(
+      'practice',
+      {
+        // A count even for the whole drill: with none, a weak-spots plan is
+        // only the weak ones.
+        count: questions === '10' ? 10 : pool.length,
+        perQuestionMs: clock === 'none' ? null : Number(clock) * 1000,
+        weakSpotsOnly: weak === 'on',
+      },
+      questions === 'endless'
+    );
   };
 
   // Launched from a category screen: go straight into the run it configured.
@@ -879,7 +930,30 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
     );
   }
 
+  if (drillState === 'idle' && picture && pictureSettings) {
+    const total = { '10': 10, all: pool.length, endless: null }[pictureSettings.questions];
+    const best = (mode: DrillMode, outOf: number | null) => {
+      const n = readBestScore(keyFor(mode));
+      return n === 0 ? null : outOf === null ? `${n}` : `${n} of ${outOf}`;
+    };
+    return (
+      <GameMenu
+        game={picture.id}
+        section={picture.group}
+        title={picture.title}
+        blurb={picture.blurb}
+        practiceBest={best('practice', total)}
+        examRules={`All ${pool.length} pictures once, 15 seconds each.`}
+        examBest={best('exam', pool.length)}
+        onPractice={() => startPictures('practice')}
+        onExam={() => startPictures('exam')}
+      />
+    );
+  }
+
   if (drillState === 'idle') {
+    // Only a topic gets here: a picture drill has the menu above.
+    const meta = CATEGORY_META[categoryFilter as CategoryFilter];
     return (
       <section className="ct-fade ct-panel" style={{ marginTop: 28 }}>
         {/* Focused from a hub card, there is no in-drill category list to go
@@ -892,11 +966,11 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
         )}
 
         <h1 className="ct-title" style={{ marginTop: focused ? 0 : 16 }}>
-          {CATEGORY_META[categoryFilter].label}
+          {meta.label}
         </h1>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, marginTop: 8, ...metaRow }}>
-          <span>{CATEGORY_META[categoryFilter].sub}</span>
+          <span>{meta.sub}</span>
           <span>{pool.length} questions</span>
           {bestScore > 0 && <span>Best {bestScore}</span>}
         </div>
@@ -943,7 +1017,7 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
       <section className="ct-panel" style={{ marginTop: 24 }}>
         {/* The screen's h1 (audit F-04): what is being drilled, the same title
             as the menu. Focus still goes to the h2 prompt. */}
-        <h1 className="sr-only">{CATEGORY_META[categoryFilter].label}</h1>
+        <h1 className="sr-only">{titleOf(categoryFilter)}</h1>
         {/* Mounted, empty, with the question view; only its text changes. */}
         <AnswerLiveRegion message={announcement} />
         <div
@@ -955,8 +1029,11 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
             ...metaRow,
           }}
         >
-          <button className="ct-link ct-link-danger" onClick={handleFinish}>
-            <ArrowLeft size={12} strokeWidth={2} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 5 }} />Abandon
+          {/* A picture drill follows the games: Finish keeps an endless run's
+              score, Abandon leaves any other run without one. */}
+          <button className="ct-link ct-link-danger" onClick={picture && !endless ? resetToMenu : handleFinish}>
+            <ArrowLeft size={12} strokeWidth={2} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 5 }} />
+            {endless ? 'Finish' : 'Abandon'}
           </button>
           <span>
             {drillMode === 'exam'
@@ -1002,7 +1079,7 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
           ) : (
             <span className="ct-counter">Score {score}</span>
           )}
-          <span>{CATEGORY_LABELS[current.category]}</span>
+          <span>{picture ? picture.title : CATEGORY_LABELS[current.category]}</span>
         </div>
 
         <h2
@@ -1064,7 +1141,7 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
       <section className="ct-fade ct-panel" style={{ marginTop: 28 }}>
         <div style={metaRow}>
           {drillMode === 'exam' ? 'Exam result' : 'Practice result'} ·{' '}
-          {CATEGORY_META[categoryFilter].label}
+          {titleOf(categoryFilter)}
         </div>
 
         <h1
@@ -1114,11 +1191,11 @@ export default function ColregsDrill({ focus, start, onExit }: DrillProps) {
         <div className="ct-rule" style={{ margin: '26px 0 22px' }} />
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-          <button className="ct-solid" onClick={() => startDrill(drillMode)}>
+          <button className="ct-solid" onClick={() => (picture ? startPictures(drillMode) : startDrill(drillMode))}>
             Drill it again
           </button>
           <button className="ct-ghost" onClick={resetToMenu}>
-            {focused ? 'Back to the topic' : 'All topics'}
+            {picture ? 'Back to the menu' : focused ? 'Back to the topic' : 'All topics'}
           </button>
         </div>
       </section>

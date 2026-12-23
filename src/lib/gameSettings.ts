@@ -1,3 +1,4 @@
+import { PICTURE_DRILLS, PictureDrillId } from './pictureDrills';
 import { ROUNDS } from '../drills/bells/table';
 import { DEFAULT_PACE, PACES, WAYS } from '../drills/semaphore/table';
 
@@ -74,8 +75,55 @@ const rose = (fixedHint: string) =>
     initial: 'fixed',
   }) as const;
 
-// Keyed by the game's id in ./games, which is also its syllabus card.
+// ── The picture drills, all alike ────────────────────────────────────────
+
+const PICTURE_SETTINGS = [
+  {
+    id: 'questions',
+    label: 'Questions',
+    choices: [
+      { id: '10', label: '10', hint: 'Ten pictures from the drill.' },
+      { id: 'all', label: 'All', hint: 'Every picture in the drill, once.' },
+      { id: 'endless', label: 'Endless', hint: 'The whole drill, over and over. Press Finish when you are done.' },
+    ],
+    initial: '10',
+  },
+  {
+    id: 'clock',
+    label: 'Time per question',
+    choices: [
+      { id: 'none', label: 'None' },
+      { id: '10', label: '10s' },
+      { id: '20', label: '20s' },
+    ],
+    initial: 'none',
+  },
+  {
+    id: 'weak',
+    label: 'Focus on weak ones',
+    choices: [
+      { id: 'off', label: 'Off', hint: 'The pictures come in random order.' },
+      { id: 'on', label: 'On', hint: 'The ones you miss more than you get right come first.' },
+    ],
+    initial: 'off',
+  },
+] as const;
+
+// In a drill of ten or fewer, "10" would be "All" under another name.
+const pictureSettings = (pictures: number): readonly Setting[] =>
+  pictures > 10
+    ? PICTURE_SETTINGS
+    : PICTURE_SETTINGS.map((s) =>
+        s.id === 'questions'
+          ? { ...s, choices: s.choices.filter((c) => c.id !== '10'), initial: 'all' }
+          : s
+      );
+
+// Keyed by the drill's id in ./games. A game's is also its syllabus card.
 export const GAME_SETTINGS = {
+  ...(Object.fromEntries(
+    PICTURE_DRILLS.map((d) => [d.id, pictureSettings(d.questionIds.length)])
+  ) as unknown as Record<PictureDrillId, typeof PICTURE_SETTINGS>),
   compass: [time('60'), POINTS, rose('North stays up.')],
   relative: [time('60'), POINTS, rose('Dead ahead stays up. Port red, starboard green.')],
   bells: [

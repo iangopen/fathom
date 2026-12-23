@@ -7,6 +7,7 @@ import {
 import { BELLS_ITEMS } from '../drills/bells/table';
 import { COMPASS_POINTS, RELATIVE_POINTS } from '../drills/compass/constants';
 import { SEMAPHORE_ITEMS } from '../drills/semaphore/table';
+import { PICTURE_DRILLS, PictureDrillId } from './pictureDrills';
 import { CompetitionChoice, competitionById, competitionCovers, competitionDepth } from './competitions';
 import {
   Progress,
@@ -454,9 +455,21 @@ export function sectionByName(name: string): SyllabusSection | undefined {
   return sections().find((s) => s.name === name);
 }
 
-// ── The competition filter ───────────────────────────────────────────────
-//
-// THE ONE PLACE a competition narrows the bank. getPool (and so every queue
+// ── The one filter ───────────────────────────────────────────────────────
+
+const PICTURE_POOLS = new Map<string, ColregsQuestion[]>(
+  PICTURE_DRILLS.map((drill) => [
+    drill.id,
+    drill.questionIds.map((id) => {
+      const question = COLREGS_QUESTIONS.find((q) => q.id === id);
+      if (!question) throw new Error(`${drill.id} lists ${id}, which is not in the bank`);
+      return question;
+    }),
+  ])
+);
+
+// THE ONE PLACE that decides which questions a run draws from, and where a
+// competition narrows the bank. getPool (and so every queue
 // planQueue builds), questionCount, itemsForCategory and the bars all read
 // this, which is what makes them agree. Never filter by competition or by
 // level anywhere else.
@@ -465,10 +478,18 @@ export function sectionByName(name: string): SyllabusSection | undefined {
 // a competition: a category it does not test is empty, and a question deeper
 // than the category's events test is left out. 'all' as the FILTER is the mixed
 // run: every question that is on at least one of the competition's cards.
-export function poolFor(
-  filter: ColregsCategory | 'all',
-  choice: CompetitionChoice = 'all'
-): ColregsQuestion[] {
+//
+// A picture drill is its own list, whatever the competition: the front page
+// does not show that choice.
+export type PoolFilter = ColregsCategory | PictureDrillId | 'all';
+
+export function poolFor(filter: PoolFilter, choice: CompetitionChoice = 'all'): ColregsQuestion[] {
+  const pictures = PICTURE_POOLS.get(filter);
+  if (pictures) return pictures;
+  return bankPool(filter as ColregsCategory | 'all', choice);
+}
+
+function bankPool(filter: ColregsCategory | 'all', choice: CompetitionChoice): ColregsQuestion[] {
   const deck = filter === 'all' ? COLREGS_QUESTIONS : COLREGS_DECK_BY_CATEGORY[filter];
   const competition = competitionById(choice);
   if (!competition) return deck;
