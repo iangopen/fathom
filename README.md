@@ -13,9 +13,12 @@ Live at https://iangopen.github.io/fathom/
 
 ## What's in it
 
-The welcome page has four games: compass bearings, relative bearings, bells
-and time, and semaphore. The Mastery page lists six
-sections, and each section opens its own cards.
+The welcome page has eleven drills. Four are games: compass bearings, relative
+bearings, bells and time, and semaphore. Seven are picture drills, each on one
+skill: night lights, day shapes, sound signals, buoys and marks, signal flags,
+distress signals and parts of the boat. They use 86 of the bank's questions,
+the ones that show a picture and ask what it is or means. The Mastery page
+lists six sections, and each section opens its own cards.
 Every card is drilled by one of four drills.
 
 The compass drill covers the 32-point rose and the relative bearing scale.
@@ -70,9 +73,9 @@ photographs instead.
 
 Practice on the question cards is open-ended: no clock, questions keep coming,
 and you quit when you want. Exam mode works through a fixed deck with 15
-seconds on each question and shows your progress through it. The four games
-work the same way, except that you set practice up first: a time limit or none,
-and for the compass how many points and whether the rose is turned. Your
+seconds on each question and shows your progress through it. The drills on
+the welcome page work the same way, except that you set practice up first: a
+time limit or none, how many points or pictures, and so on. Your
 settings are remembered, and each combination keeps its own best score. A
 card's own screen can also set up a run: how many questions, a clock per
 question, or the questions you most often get wrong. Nothing moves on by

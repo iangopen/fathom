@@ -53,29 +53,38 @@ https://iangopen.github.io/fathom/
   category, one drill, About, Photo credits and Settings.
 - **The welcome page is the first screen** (`{ screen: 'home' }`, the default
   on load; `WelcomeScreen.tsx`, 2026-12-21): a "Welcome to Fathom" panel and a
-  **Games** panel. Nothing about mastery: its figure and the "Open Mastery"
+  **Drills** panel. Nothing about mastery: its figure and the "Open Mastery"
   button went, because Mastery has its own page and masthead button.
-  - **Game tiles are square** (`.ct-game` in `.ct-gamegrid`, not
-    `tileGridClass`): one button each, the picture filling what the name and
-    blurb leave, on surface-inset. Columns are a fixed 270px, left-aligned, so
-    three fit at 1280 and four from 1440; below 550px of container two share
-    the row (150px each at 375), then one. Between 310 and 489px of container
-    the blurb is visually hidden (still in the accessible name), because a
-    150px square does not hold it and a picture.
-  - **The games are the `GAMES` array in `src/lib/games.ts`**, today Compass
-    bearings, Relative bearings, Bells and time and Semaphore. **To add a game, add one entry**: `id`,
-    `title`, `description`, `drillId` (an id in src/drills/index.ts), `focus`
-    (what that drill opens on) and **`picture`**, a component. The tile and the
-    trail follow. A picture is inline SVG in the `--ct-*` colours, `aria-hidden`
-    (it must never add to the tile's name). The compass two are in
-    `src/drills/compass/GamePictures.tsx`, their ticks drawn from
-    COMPASS_POINTS / RELATIVE_POINTS. `fromSyllabus(id)` takes the title from the syllabus card.
-    **The description is shared with the drill's own menu**, one sentence
-    written once in `src/drills/compass/blurbs.ts` (`GAME_BLURBS`) and read by
-    both ControlPanel and games.ts, never the card's blurb: that covers the
-    whole topic, which is more than the game asks. A tile opens the drill's own menu, unplanned, and sets the drill
-    route's `game` (its title), which is what makes the trail
-    "Fathom / Compass bearings". `welcome.test.tsx` walks all of it.
+  - **Eleven tiles under four headings (2026-12-23)**: the four games and the
+    seven picture drills (next section).
+
+    | Heading (h3) | Tiles |
+    |---|---|
+    | Rules of the road | Night lights, Day shapes, Sound signals |
+    | Navigation | Compass bearings, Relative bearings, Buoys and marks |
+    | Signals | Signal flags, Semaphore, Distress signals |
+    | Seamanship | Parts of the boat, Bells and time |
+
+  - **`src/lib/games.ts` holds them**: `GAMES` (the four games), `TILES` (every
+    tile, whose order is the order under each heading) and `FRONT_PAGE` (the
+    tiles by `group`, headings from `FRONT_PAGE_GROUPS`). **To add a game:** an
+    entry in `GAMES` (`id`, `title`, `description`, `group`, `drillId` from
+    src/drills/index.ts, `focus`, what that drill opens on, and `picture`) and
+    its line in `TILES`. The tile, its heading and the trail follow.
+  - **Layout** (`.ct-gamegrid`, one per heading, not `tileGridClass`): from
+    620px of container a heading's tiles share one row in equal parts, so two or
+    three both fill it with no hole. Below that they are a list, picture left
+    and words right, with the blurb always visible.
+  - **Pictures** sit on the instrument navy in both themes
+    (`.ct-game-picture` fixes the night colours the simple ones use), and that
+    span is `aria-hidden`, so a picture never adds to the tile's name. Never a
+    photograph: it would need its credit there. Never a button inside one.
+  - **The description is shared with the drill's own menu**, one sentence
+    written once (`GAME_BLURBS`, `BELLS_BLURB`, `SEMAPHORE_BLURB`, a picture
+    drill's `blurb`), never the syllabus card's: that covers the whole topic. A
+    tile opens the drill's own menu, unplanned, and sets the drill route's
+    `game` (its title), which makes the trail "Fathom / Compass bearings".
+    `welcome.test.tsx` walks all of it.
 - **The Mastery page is what used to be the hub** (`{ screen: 'mastery' }`,
   still the `Hub` component; "hub" elsewhere in this file means this page). It
   is not the whole index, and has **two panels, so
@@ -139,6 +148,59 @@ https://iangopen.github.io/fathom/
   way back to the welcome page or Mastery, which is what fills the mastery bars.
 - Adding a drill = new folder + register in src/drills/index.ts + point a
   syllabus category at it in drillTargetFor().
+
+### Picture drills (2026-12-23)
+A picture drill trains one skill: say what the picture is, or what it means. It
+is **a list of question ids the bank already has**, run on the colregs question
+screen, so explanations, citations, Describe, focus and the leak guards are the
+same code, and an answer goes to the question's one ledger record.
+
+| Drill | Id | Pictures |
+|---|---|---|
+| Night lights | `pic-lights` | 13: nl-21 to nl-33 |
+| Day shapes | `pic-shapes` | 12: ds-01, 03, 04, 07, 08, 10, vt-01 to vt-06 |
+| Sound signals | `pic-sounds` | 13: ss-01 to ss-15 but not ss-07 or ss-08 |
+| Buoys and marks | `pic-marks` | 12: all of QUESTION_BUOYS |
+| Signal flags | `pic-flags` | 15: all of QUESTION_FLAGS |
+| Distress signals | `pic-distress` | 9: all of QUESTION_DISTRESS |
+| Parts of the boat | `pic-boat` | 12: dk-01 to dk-12 |
+
+- **`PICTURE_DRILLS` in `src/lib/pictureDrills.ts` is the declaration**: id,
+  title, blurb, group, picture, questionIds. **To add one:** an entry there and
+  its line in `TILES` (games.ts). Pool, settings, menu, exam, bests and the
+  tests follow.
+- **The ids are listed by hand, because a drawing is not enough.** A question
+  belongs only if its picture shows before the answer AND it asks what the
+  picture is or means. Out for that reason: ds-12, ds-13, ds-16 (lengths and
+  exemptions), ss-07, ss-16 (durations, drawn after the answer), ss-08 (the
+  minutes between ringings) and dk-13 (drawn after the answer). by-14, by-15 and
+  by-19 are in: which side to pass a mark is what it means. Each question is in
+  one drill at most. Anchors, PFDs and clouds have five pictures each, too few.
+- An id must not be a bank category or a syllabus card (hence `pic-`) and must
+  never change: settings and bests are stored under it.
+- **The pool is `poolFor(id)`, always the full list, whatever the competition**,
+  because the front page does not show that choice.
+- **Settings**, the same for all: Questions (10, All, Endless), Time per
+  question (None, 10s, 20s), Focus on weak ones (Off, On). A drill of ten or
+  fewer leaves "10" off and opens on All (Distress signals). The exam is every
+  picture once at 15s and reads none of them. Endless goes through the whole
+  drill and reshuffles, never the same picture twice running. Weak ones come
+  first and the rest still fill the run.
+- Best scores: `best:colregs:<id>:practice:<questions>:<clock>:<weak>` and
+  `best:colregs:<id>:exam`. As in the games, Finish keeps a score and Abandon
+  does not (a topic run's Abandon still shows its result, as before).
+- `pictureDrills.test.tsx` sits every exam, and holds the lists, the settings,
+  the bests and the shared ledger record.
+- Tile pictures are in `src/components/DrillPictures.tsx`: the drill's own
+  drawing for five, and a simple one for lights (labels too small) and sounds
+  (it has a Play button).
+- Screenshots: `docs/screenshots/picture-drills-2026-12/`.
+- **Open:** many prompts say in words what the picture shows ("a flag of five
+  horizontal bands - blue, white, red..."), and the boat ones define the part,
+  so they can be answered without looking. Training from the picture alone needs
+  a shorter prompt for the drill.
+- **Next, in this order:** mixed quizzes in the style of a real test, then
+  hiding the Mastery page. Mastery is unchanged until then.
 
 ### A question on more than one card
 A colregs question has one home, its `category`: the bucket it is written in
@@ -228,7 +290,8 @@ Guide) and the Rendezvous (2025 Rendezvous Manual).
   events do test, as practical knowledge. Questions elsewhere keep their
   `level`; it describes depth and filters nothing. `competitionDepth()` reads
   a category's depth from its events (0 = not tested).
-- **`poolFor(filter, choice)` in syllabus.ts is the ONE filter.** getPool (so
+- **`poolFor(filter, choice)` in syllabus.ts is the ONE filter.** A picture
+  drill's id is a filter too, and ignores the choice. getPool (so
   every planQueue queue), questionCount, itemsForCategory, cardMasteryPct and
   masteryTotals all read it. Never filter by level or competition anywhere
   else. An untested category's pool is empty; the mixed 'all' run draws on
@@ -355,7 +418,8 @@ Guide) and the Rendezvous (2025 Rendezvous Manual).
   end, and is not a deck.
 
 ## The games: practice and exam (2026-12-23)
-One pattern for Compass, Relative, Bells and Semaphore. **Practice has settings
+One pattern for Compass, Relative, Bells and Semaphore, and for the picture
+drills, whose own settings and keys are under "Picture drills". **Practice has settings
 the player edits; the exam is fixed.** There is no timed attack mode:
 `GameMode` is `'practice' | 'exam'`, and a time limit is a value of the Time
 setting.
@@ -382,7 +446,7 @@ setting.
 - **To add a game's settings:** one entry in `GAME_SETTINGS` (use `time()` for
   Time), render `<GameMenu game="id" ...>` when idle, read
   `useGameSettings('id').settings`. Prefs, the defensive read, Reset, the
-  topic screen's Time and the pattern's tests (which loop over GAMES) follow.
+  topic screen's Time and the pattern's tests (which loop over GAMES and TILES) follow.
 - **Remembered in `prefs.games`.** `readGameSettings` takes a value only if it
   is the id of one of that setting's choices, else that setting's default. The
   old `showSemaphoreChart` and `semaphorePace` fields are read while `games` is
@@ -589,8 +653,8 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
 - **No horizontal scroll, checked from 320px up: `npm run check:layout`.** Run
   it after any layout change. `scripts/check-layout.mjs` builds, serves the
   preview on port 4399 and walks every screen through the app's own buttons at
-  320, 375, 768 and 1280 in both themes (113 screens a pass, 904 in all, about
-  10 seconds; 2026-12-23). It fails on
+  320, 375, 768 and 1280 in both themes (155 screens a pass, 1240 in all, about
+  15 seconds; 2026-12-23). It fails on
   `document.documentElement.scrollWidth > innerWidth` or a masthead past
   `.ct-sheet`. Sections and cards are found by walking the page; **a new game
   or a new kind of screen needs its lines in `visit()`**. It needs a browser
@@ -1143,7 +1207,7 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
   the 6 cross-listed, 6 sections; 20 cards on 2026-12-22). Recount when the bank changes.
-- Tests: 34 files / 1416 tests (2026-12-23, after the game settings). Plain `npm test`, no flags, on
+- Tests: 35 files / 1473 tests (2026-12-23, after the picture drills). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on
