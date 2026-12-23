@@ -44,39 +44,57 @@ async function visit(page, check) {
   for (const name of ['Compass bearings', 'Relative bearings']) {
     await game(name);
     await check(`${name}, menu`);
-    await button('Practice');
+    await button('Start practice');
     await check(`${name}, question`);
     await click('main button[aria-label^="Point 3 "]');
     await check(`${name}, answered`);
+    await button('Abandon');
+    // Every setting changed: the longest menu, with its Reset link.
+    for (const choice of ['No limit', '16', 'Turned']) await pick(choice);
+    await check(`${name}, menu, all changed`);
+    await button('Start practice');
+    await check(`${name}, no limit`);
+    await button('Finish');
+    await check(`${name}, result`);
+    await button('Back to the rose');
+    await button('Start exam');
+    await check(`${name}, exam`);
   }
 
   await game('Bells and time');
   await check('Bells, menu');
   for (const round of ['Bells to time', 'Time to bells', '24-hour clock']) {
     await pick(round);
-    await button('Practice');
+    await button('Start practice');
     if (round === 'Time to bells') for (let i = 0; i < 8; i++) await button('Strike the bell');
     await check(`Bells, ${round}`);
     await button('Finish');
     await check('Bells, result');
-    await button('Back to the rounds');
+    await button('Back to the menu');
   }
+  await pick('2 min');
+  await check('Bells, menu, all changed');
+  await button('Start exam');
+  await check('Bells, exam');
 
   await game('Semaphore');
   for (const chart of ['with the chart', 'without the chart']) {
-    if (chart !== 'with the chart') await pick('Show the semaphore chart');
+    if (chart !== 'with the chart') for (const choice of ['Receive', 'Hidden', 'Short words', '60']) await pick(choice);
     for (const way of ['Receive', 'Send']) {
       const name = `Semaphore ${way}, ${chart}`;
       await pick(way);
       await check(`${name}, menu`);
-      await button('Practice');
+      await button('Start practice');
       await check(`${name}, question`);
       if (way === 'Receive') await page.locator('#semaphore-text').fill('W');
-      await button('Check answer');
+      // Short words are sent a letter at a time.
+      while ((await page.locator('.ct-feedbackbox').count()) === 0) {
+        await click('.ct-semplay button[type="submit"]');
+      }
       await check(`${name}, answered`);
       await button('Finish');
       await button('Back to the menu');
-      await button('Exam');
+      await button('Start exam');
       await check(`${name}, exam`);
       // The shortest way to a result: every signal wrong, or no word read.
       for (let i = 0; i < 40 && (await page.locator('.ct-semresult').count()) === 0; i++) {
