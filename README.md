@@ -68,10 +68,12 @@ the signal rather than naming it, so the answer has to come from the display
 itself. Anchors, clouds and some buoys, distress signals and PFDs are
 photographs instead.
 
-Practice mode in every drill is open-ended: no clock, questions keep coming,
+Practice on the question cards is open-ended: no clock, questions keep coming,
 and you quit when you want. Exam mode works through a fixed deck with 15
-seconds on each question and shows your progress through it. The compass drill
-adds a third option, Timed Attack, which is a 60-second run for score. A
+seconds on each question and shows your progress through it. The four games
+work the same way, except that you set practice up first: a time limit or none,
+and for the compass how many points and whether the rose is turned. Your
+settings are remembered, and each combination keeps its own best score. A
 card's own screen can also set up a run: how many questions, a clock per
 question, or the questions you most often get wrong. Nothing moves on by
 itself; the explanation and its rule citation appear as soon as you answer,

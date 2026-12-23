@@ -116,9 +116,11 @@ https://iangopen.github.io/fathom/
   It goes five deep - Fathom / Mastery / Section / Category / Drill - and
   every step but the last is clickable. A game opened from the welcome page is
   Fathom / <game>; the credits screen is Fathom / About / Photo credits, its
-  About step going back to About. The first step is always "Fathom", the
-  welcome page: the current location there, a labelled button everywhere else
-  (ChartFrame's `onGoHome`, which the wordmark uses too). It replaces the implicit
+  About step going back to About. The first step is always "Fathom", a
+  labelled button to the welcome page (ChartFrame's `onGoHome`, which the
+  wordmark uses too). **The welcome page itself has no trail** (2026-12-23): an
+  empty `trail` draws no `<nav>`, because a lone "Fathom" led nowhere. It
+  replaces the implicit
   "click the wordmark" convention (the wordmark still works), so CategoryDetail
   and SettingsScreen take `onBack` as optional and the shell no longer passes
   one; only the retired chart table drill, which has no trail, still does.
@@ -349,8 +351,79 @@ Guide) and the Rendezvous (2025 Rendezvous Manual).
     the end fails 5.
 - Exam mode's 15s per question is fixed and a plan does not override it; the
   plan's timer sets up a *timed practice* run instead. On the compass, a count
-  applies to the exam only - practice and timed attack are sixty-second runs,
-  not decks.
+  applies to the exam only: its practice draws until its time is up, or without
+  end, and is not a deck.
+
+## The games: practice and exam (2026-12-23)
+One pattern for Compass, Relative, Bells and Semaphore. **Practice has settings
+the player edits; the exam is fixed.** There is no timed attack mode:
+`GameMode` is `'practice' | 'exam'`, and a time limit is a value of the Time
+setting.
+- **`GAME_SETTINGS` in `src/lib/gameSettings.ts` is the one declaration**, per
+  game id (its id in games.ts, also its syllabus card). A setting is `id`,
+  `label`, `choices` (`id`, `label`, optional one-line `hint`), `initial`,
+  and optionally `both` (it also decides the exam, so the menu puts it above
+  the two blocks) and `shown` (leave it off while it would change nothing: Pace
+  when sending).
+
+  | Game | Both blocks | Practice, default first |
+  |---|---|---|
+  | compass, relative | | Time 60s, Points 32, Rose fixed |
+  | bells | Round | Time no limit |
+  | semaphore | Direction, Chart | Letters or words, Pace 20, Time no limit |
+
+- **`GameMenu` (`src/components/GameMenu.tsx`) is every game's first screen**:
+  title, the `both` rows, the Practice block (rows, best, Start practice,
+  Reset), the Exam block (one line of rules, best, Start exam), then
+  `children` for reference matter. `SettingRows` draws any list of settings and
+  `Picker` one row: native radios, and a tick on the chosen one so it is not
+  colour alone. Reset moves focus to the Practice heading, because the link
+  goes away with the change it undoes.
+- **To add a game's settings:** one entry in `GAME_SETTINGS` (use `time()` for
+  Time), render `<GameMenu game="id" ...>` when idle, read
+  `useGameSettings('id').settings`. Prefs, the defensive read, Reset, the
+  topic screen's Time and the pattern's tests (which loop over GAMES) follow.
+- **Remembered in `prefs.games`.** `readGameSettings` takes a value only if it
+  is the id of one of that setting's choices, else that setting's default. The
+  old `showSemaphoreChart` and `semaphorePace` fields are read while `games` is
+  absent; the first save drops them. Settings -> "Show the semaphore chart" is
+  the same value as the menu's.
+- **An exam never reads a practice setting.** Compass 32 points at 15s, turned;
+  bells 48 at 20s; semaphore one T-19 message, always at `DEFAULT_PACE` (it
+  followed the Pace preference before, which made it editable).
+  `gameSettings.test.tsx` films each whole exam under a seeded `Math.random`,
+  from the defaults and with every practice setting changed, and requires the
+  same markup throughout.
+- **Rose turned** is the old timed attack's rose: a new random heading for every
+  point, and the points drawn alike. Fixed is the old practice rose.
+- **No limit** has no clock and ends on Finish, which keeps the score; a run
+  with a limit has Abandon, which does not.
+- **Best-score keys: one per combination, and nothing was migrated.** The part
+  of the key that names the run is `practiceName(values, old)`: `practice:` plus
+  the values that change what a score is worth, except that the two
+  combinations that existed before keep their old names.
+
+  | Key | Run |
+  |---|---|
+  | `best:compass:<type>:practice`, `:timed` | 60s, 32 points, rose fixed, turned |
+  | `best:compass:<type>:practice:<time>:<points>:<rose>` | any other |
+  | `best:bells:<round>:practice`, `:timed` | no limit, 60s |
+  | `best:bells:<round>:practice:<time>` | 30s, 2 min |
+  | `best:semaphore:<way>:<content>:practice:<chart>`, `:timed:<chart>` | no limit, 60s, at pace 20 if the figure signals |
+  | `best:semaphore:<way>:<content>:practice:<time>[:<pace>]:<chart>` | any other; no pace when sending |
+  | `...:exam` (semaphore `<way>:message:exam:<chart>`, and `:lpm`) | unchanged |
+
+  Never rename `practice` or `timed` in these keys, and never change a choice's
+  id: both would orphan stored bests. The pace of an old semaphore best was
+  never recorded, so all of them read as pace 20.
+- **From the topic screen** a run is on the whole topic (32 points, all rounds,
+  both directions, single letters), and how it is played is the game's
+  remembered setting. Time is on that screen, the same stored value as on the
+  menu; the rose, pace and chart are named in its note. With a time set, a
+  bells or semaphore run ignores the plan's count and timer.
+- **Open:** a weak-spots practice run from the topic shares the best of the
+  full run, as it always has, though it may ask fewer points.
+- Screenshots: `docs/screenshots/game-menus-2026-12/`.
 
 ## Design system
 Islander navy and Berkeley gold, a world chart under every screen. Night helm
@@ -516,8 +589,8 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
 - **No horizontal scroll, checked from 320px up: `npm run check:layout`.** Run
   it after any layout change. `scripts/check-layout.mjs` builds, serves the
   preview on port 4399 and walks every screen through the app's own buttons at
-  320, 375, 768 and 1280 in both themes (103 screens a pass, 824 in all, about
-  10 seconds; 2026-12-22). It fails on
+  320, 375, 768 and 1280 in both themes (113 screens a pass, 904 in all, about
+  10 seconds; 2026-12-23). It fails on
   `document.documentElement.scrollWidth > innerWidth` or a masthead past
   `.ct-sheet`. Sections and cards are found by walking the page; **a new game
   or a new kind of screen needs its lines in `visit()`**. It needs a browser
@@ -527,7 +600,10 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
   passes report the 5px scroll. The masthead must end inside `.ct-sheet`: an overhang
   smaller than the page margin does not scroll. 320 is in the list since
   2026-12-22, when the masthead was found too wide there; below 360px its
-  button gap is 4px (from 8) and their side padding 7px (from 9). jsdom has no layout, so no unit
+  button gap is 4px (from 8) and their side padding 7px (from 9). Since
+  2026-12-23 it opens a turned rose, which found the compass exam scrolling
+  sideways by up to 35px at 320 and 375: the turned square's corners. The
+  rose's panel clips them (`overflow-x: clip`). jsdom has no layout, so no unit
   test can hold this.
 - The sheet is responsive: 760px, stepping to 960 / 1180 / 1280 at 1024 /
   1440 / 1800. Prose caps itself at `.ct-measure`, and the quiz and rose
@@ -584,11 +660,11 @@ reason the `nauticalmaster` namespace does.
 - **Answers are produced, never picked from candidates.** A slip (three digits,
   no watch) is reported and the question stays open; it is not recorded.
 - **Ledger keys** are `bells:<round>:<hhmm>`, tallied on card `bells`; its bar
-  and missing list are all 144. Bests are `best:bells:<round>:<mode>`, and
-  the menu lists all of the chosen round's, each named by its mode. A run
+  and missing list are all 144. Best-score
+  keys are listed under "The games". A run
   from the category screen mixes the rounds (`mixed`).
-- **Modes**: practice is untimed and endless (Finish ends it) unless a plan
-  shapes it; timed attack 60s; exam 20s a question (`BELLS_EXAM_MS`, not 15s,
+- **Modes**: practice is untimed and endless (Finish ends it) unless it is given
+  a time or a plan shapes it; exam 20s a question (`BELLS_EXAM_MS`, not 15s,
   because up to eight strikes and a watch have to be entered).
 - **Leak rule**: strikes are named by what is heard ("five strikes: two, two,
   one"), the watch's hours and the reference never show while a question is
@@ -613,13 +689,13 @@ reason the `nauticalmaster` namespace does.
 - **`Signaller.tsx` is the only figure.** It is named by arm positions
   ("right arm low; left arm straight down"), never by the letter. The live
   region says the same as it signals, so Receive can be played by ear.
-- **The chart setting**: `prefs.showSemaphoreChart`, on unless stored `false`,
+- **The chart setting**: `prefs.games.semaphore.chart`, `'chart'` by default,
   in Settings and on the game's menu, not changeable mid-run. The chart is
   reference, not a leak. With it off, `semaphoreGame.test.tsx` requires all 26
   questions' markup to be identical apart from the arms and their description.
-  `prefs.semaphorePace` is one of `PACES`, default 20 letters a minute.
+  Pace is one of `PACES`, default 20 letters a minute, and practice only.
 - **Runs**: Receive or Send, single letters or random 2-3 letter words;
-  practice, 60s timed attack, exam. From the topic both directions are mixed,
+  practice and exam. From the topic both directions are mixed,
   and the exam is one message received and then one sent. A new run must never
   show its last run's place: `usePlayer` keys it by run, because one stale
   render flashed the next word's letter.
@@ -634,8 +710,7 @@ reason the `nauticalmaster` namespace does.
   read.
 - **Ledger keys** are `semaphore:<receive|send>:<letter>`, 52 items on card
   `semaphore`; procedure signals are not in it. Bests are
-  `best:semaphore:<way>:<letters|words|message>:<mode>:<chart|nochart>`, plus
-  `:lpm` for the exam.
+  listed under "The games".
 - **Settled by the owner (2026-12-22), from the T-19 scoring guide:** the
   interval and its C follow every word, the fifth included (7 signals and 7
   replies, 14 points). Keep accepting both attentions, since a judge could
@@ -659,8 +734,8 @@ Every drill follows this structure:
   the accessibility session: it used to jump to the next point 0.5-1.5s after
   a click, which left no time to hear the result and nowhere for focus to go,
   and now shows a "Next point" button. Its exam clock is per question and
-  freezes once the question is answered; the sixty-second practice and timed
-  runs keep their one clock running across the Next press, as they always
+  freezes once the question is answered; practice runs with a time
+  limit keep their one clock running across the Next press, as they always
   ran across the auto-advance.
 
 ## Answering, for keyboard and screen-reader users
@@ -1068,7 +1143,7 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
   the 6 cross-listed, 6 sections; 20 cards on 2026-12-22). Recount when the bank changes.
-- Tests: 33 files / 1363 tests (2026-12-22, after semaphore). Plain `npm test`, no flags, on
+- Tests: 34 files / 1416 tests (2026-12-23, after the game settings). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on
