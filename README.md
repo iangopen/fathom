@@ -93,7 +93,8 @@ another browser.
   answer. Every drawn diagram has a text description, generated from the same
   data that draws it. The description says what the picture shows and never
   what it means, so it does not give the answer away. Photos have alt text
-  that describes the frame, not the subject, for the same reason.
+  that describes the frame, not the subject, for the same reason, and those of
+  buoys and distress signals have a description too.
 
 These are checked in jsdom and in Chrome's accessibility tree. A full pass by
 hand with a screen reader is still to do.

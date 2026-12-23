@@ -44,6 +44,11 @@ Alt text describes the FRAME, never the subject — "Photograph of an anchor,
 shown for identification". A screen reader must get the question, not the
 answer.
 
+A photograph of a mark or a distress signal also has a description, written
+from it by eye: `PHOTOGRAPHED` in BuoyDisplay, `PHOTO_WORDS` in
+DistressDisplay. Replace one and rewrite its entry: what it looks like, never
+what it is.
+
 ## Sourcing
 
 Wikimedia Commons is the practical source; US federal works (USCG, NOAA) are

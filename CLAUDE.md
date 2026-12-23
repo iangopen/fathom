@@ -166,9 +166,28 @@ same code, and an answer goes to the question's one ledger record.
 | Parts of the boat | `pic-boat` | 12: dk-01 to dk-12 |
 
 - **`PICTURE_DRILLS` in `src/lib/pictureDrills.ts` is the declaration**: id,
-  title, blurb, group, picture, questionIds. **To add one:** an entry there and
-  its line in `TILES` (games.ts). Pool, settings, menu, exam, bests and the
-  tests follow.
+  title, blurb, group, picture, questionIds, prompt, and where needed
+  `prompts` and `names`. **To add one:** an entry there and its line in
+  `TILES` (games.ts). Pool, settings, menu, exam, bests and the tests follow.
+- **The prompt rule: a drill asks in its own words, and never says what the
+  picture shows** (no colour, shape, count, position or blast). `prompt` is
+  what the drill asks; `prompts` holds the questions that need context the
+  picture cannot show, each with its reason beside it. The bank's prompt is
+  unchanged and is used everywhere else. Before a question joins a drill, read
+  the short prompt against its four options: if a second one is right, put back
+  the least that fixes it. Ten needed that (nl-22, 25, 33, ds-08, 10, by-19,
+  dk-02, 03, 04, 11). All 86, old and new: `docs/picture-drill-prompts.md`.
+- **`names` overrides the options.** Distress signals asks "Which signal is
+  this?", and the options are the right name and three of the other eight,
+  drawn again each time. The dye marker is one of the names, and its explanation
+  still says it is not a listed distress signal.
+- **`asDrillAsks(drill, question)` is the one place both happen.** It returns a
+  copy with the same id, category and explanation, so the ledger record, the
+  citation and the leak guards do not change. `showQuestion` calls it.
+- **The picture in words is the description**, so every picture in a drill must
+  have one that is enough by itself. The guard in `answerA11y.test.tsx` runs on
+  the drills' versions too, with four exceptions (di-03, 06, 07, 08), whose
+  names are plain descriptions of the picture.
 - **The ids are listed by hand, because a drawing is not enough.** A question
   belongs only if its picture shows before the answer AND it asks what the
   picture is or means. Out for that reason: ds-12, ds-13, ds-16 (lengths and
@@ -195,10 +214,13 @@ same code, and an answer goes to the question's one ledger record.
   drawing for five, and a simple one for lights (labels too small) and sounds
   (it has a Play button).
 - Screenshots: `docs/screenshots/picture-drills-2026-12/`.
-- **Open:** many prompts say in words what the picture shows ("a flag of five
-  horizontal bands - blue, white, red..."), and the boat ones define the part,
-  so they can be answered without looking. Training from the picture alone needs
-  a shorter prompt for the drill.
+  Prompts: `docs/screenshots/drill-prompts-2026-12/`.
+- **Open, in the bank's own wording:** nl-22 and nl-25 have a second option that
+  the Rules allow (a power-driven vessel under 7 metres, a vessel being towed),
+  and ds-08's "restricted in her ability to manoeuvre" is true of her too. The
+  drill's prompts rule them out; the topic screens' do not.
+- **Open:** nl-32 draws its two lights close together near the middle, not one
+  forward and one aft.
 - **Next, in this order:** mixed quizzes in the style of a real test, then
   hiding the Mastery page. Mastery is unchanged until then.
 
@@ -917,7 +939,8 @@ same test file requires every marker-end to name a marker that exists.
 ### Text equivalents for the drawings (2026-10-09)
 Every drawn visual - 101 before an answer, plus the three held back until
 one - has a description a screen reader reads after the drawing's name. The
-21 photographs keep their frame-only alt and have none.
+photographs of marks and distress signals (9) have one too since 2026-12-23;
+the other 12 (anchors, clouds, PFDs) keep only their frame-describing alt.
 
 **The describe-from-data rule.** A description is generated, never written
 by hand, by one function per drawing type that reads the same data the
@@ -931,6 +954,13 @@ first moved onto a table it paints from, with the markup checked
 byte-identical before and after. Colour words come from the colour itself
 (`colourName` in `src/lib/visualA11y.ts`), not from a second copy of the
 palettes.
+- **A photograph has no data to read, so its words are written from it by eye**:
+  `PHOTOGRAPHED` in BuoyDisplay (body, bands, topmark, said by the same
+  generator) and `PHOTO_WORDS` in DistressDisplay. Replace the photograph and
+  its entry has to be read again; `visualDescriptions.test.tsx` pins all nine.
+- Lights: more than one all-round light gets a sentence saying their order from
+  top to bottom, because "white over red" is the signal. The towing light has the
+  sternlight's arc (Rule 21(d)); it was drawn shining all round until 2026-12-23.
 - Exposure: the `<svg>` is `role="img"`, its `aria-label` names only the KIND
   (`VISUAL_NAMES` in VisualPanel - "Flag diagram", "Scene diagram"), and
   `aria-describedby` points at an `sr-only` `<p>` VisualPanel renders with a
@@ -960,7 +990,7 @@ colour-blind players on the lights questions.
   a visible copy. So `aria-describedby` resolves to exactly one node open or
   closed, `aria-controls` names that same node, and a screen reader's tree is
   the same either way apart from `aria-expanded`. Never add a second copy.
-- Photographs get no button (they have no description, only frame alt
+- The 12 photographs without a description get no button (only frame alt
   text). A drawing held back until the answer (`QUESTION_VISUAL_AFTER_ANSWER`)
   has no resolved visual before it, so its button arrives with the drawing.
 - **Settings -> Display -> "Show drawing descriptions"** (`showDescriptions`
@@ -969,7 +999,7 @@ colour-blind players on the lights questions.
   its own button is pressed; the panel is keyed per question, so the next
   question starts from the setting again.
 - `describeToggle.test.tsx` pins it: a button on every drawing and none on
-  the 21 photos; aria-expanded, label and visible text equal to the
+  the 12 photos without a description; aria-expanded, label and visible text equal to the
   generated description; aria-describedby resolving to one node (and no other
   node with that text) open and closed, on every drawing before and after an
   answer; no button on a held-back drawing before the answer; the setting
@@ -1207,7 +1237,7 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
   the 6 cross-listed, 6 sections; 20 cards on 2026-12-22). Recount when the bank changes.
-- Tests: 35 files / 1473 tests (2026-12-23, after the picture drills). Plain `npm test`, no flags, on
+- Tests: 35 files / 1485 tests (2026-12-23, after the drill prompts). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on
