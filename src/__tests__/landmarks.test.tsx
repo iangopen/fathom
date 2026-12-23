@@ -24,7 +24,10 @@ async function check(where: string, title: string) {
   expect(h1s[0].textContent, where).toBe(title);
   expect(document.querySelector('main')!.contains(h1s[0]), where).toBe(true);
   expect(screen.getAllByRole('banner'), where).toHaveLength(1);
-  expect(screen.getAllByRole('navigation', { name: 'Breadcrumb' }), where).toHaveLength(1);
+  // The welcome page is the one screen with nowhere above it, so no trail.
+  expect(screen.queryAllByRole('navigation', { name: 'Breadcrumb' }), where).toHaveLength(
+    title === 'Welcome to Fathom' ? 0 : 1
+  );
   // axe judges `region` in jsdom but reports landmark-one-main and
   // page-has-heading-one as incomplete there, so those are counted above.
   const result = await axe.run(document, { runOnly: ['region', 'landmark-no-duplicate-main'] });

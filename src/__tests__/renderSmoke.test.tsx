@@ -252,15 +252,14 @@ describe('the hub', () => {
 });
 
 describe('the frame says where you are', () => {
-  it('names the hub as the current location, with no way back to itself', () => {
+  it('draws no trail on the welcome page, which has nowhere to go back to', () => {
     const html = renderToStaticMarkup(
       <ChartFrame theme="dark" onGoHome={() => undefined} onGoSettings={() => undefined}>
         <div />
       </ChartFrame>
     );
-    expect(html).toContain('ct-crumb-here');
-    expect(html).toContain('Fathom</span>');
-    expect(html).not.toContain('ct-crumb"');
+    expect(html).not.toContain('<nav');
+    expect(html).not.toContain('class="ct-crumb');
   });
 
   it('carries a section step between the hub and a category', () => {

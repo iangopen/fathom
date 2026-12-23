@@ -594,8 +594,8 @@ interface ChartFrameProps {
   // Which top-bar destination is the screen currently showing, so that button
   // marks itself rather than the trail being the only clue.
   current?: 'mastery' | 'about' | 'settings';
-  // Everything below the welcome page. Empty means that page itself, shown as the
-  // current location rather than as a button back to where you already are.
+  // Everything below the welcome page. Empty means that page itself, which has
+  // no trail: there is nowhere above it to go back to.
   trail?: TrailStep[];
   children: React.ReactNode;
 }
@@ -614,12 +614,8 @@ export const ChartFrame: React.FC<ChartFrameProps> = ({
   // what lets the stylesheet above stay theme-agnostic.
   const vars = { ...THEMES[theme], ...STATIC_VARS } as React.CSSProperties;
 
-  // The welcome page is always the first step. There it is the current
-  // location; anywhere else it is the named way back.
-  const steps: TrailStep[] = [
-    { label: 'Fathom', onClick: trail.length > 0 ? onGoHome : undefined },
-    ...trail,
-  ];
+  // The welcome page is always the first step, and the named way back to it.
+  const steps: TrailStep[] = [{ label: 'Fathom', onClick: onGoHome }, ...trail];
 
   return (
     <div style={vars}>
@@ -732,37 +728,39 @@ export const ChartFrame: React.FC<ChartFrameProps> = ({
 
           <div className="ct-rule" />
 
-          <nav className="ct-trail" aria-label="Breadcrumb">
-            {steps.map((step, i) => (
-              <React.Fragment key={`${step.label}-${i}`}>
-                {i > 0 && (
-                  <span className="ct-crumb-sep" aria-hidden="true">
-                    /
-                  </span>
-                )}
-                {step.onClick ? (
-                  <button className="ct-crumb" onClick={step.onClick}>
-                    {/* A real arrow glyph rather than the literal "←"
-                        character, for the same reason the settings gear is an
-                        icon: it renders the same on every platform. */}
-                    {i === 0 && (
-                      <ArrowLeft
-                        size={12}
-                        strokeWidth={2}
-                        aria-hidden="true"
-                        style={{ verticalAlign: '-2px', marginRight: 5 }}
-                      />
-                    )}
-                    {step.label}
-                  </button>
-                ) : (
-                  <span className="ct-crumb-here" aria-current="page">
-                    {step.label}
-                  </span>
-                )}
-              </React.Fragment>
-            ))}
-          </nav>
+          {trail.length > 0 && (
+            <nav className="ct-trail" aria-label="Breadcrumb">
+              {steps.map((step, i) => (
+                <React.Fragment key={`${step.label}-${i}`}>
+                  {i > 0 && (
+                    <span className="ct-crumb-sep" aria-hidden="true">
+                      /
+                    </span>
+                  )}
+                  {step.onClick ? (
+                    <button className="ct-crumb" onClick={step.onClick}>
+                      {/* A real arrow glyph rather than the literal "←"
+                          character, for the same reason the settings gear is an
+                          icon: it renders the same on every platform. */}
+                      {i === 0 && (
+                        <ArrowLeft
+                          size={12}
+                          strokeWidth={2}
+                          aria-hidden="true"
+                          style={{ verticalAlign: '-2px', marginRight: 5 }}
+                        />
+                      )}
+                      {step.label}
+                    </button>
+                  ) : (
+                    <span className="ct-crumb-here" aria-current="page">
+                      {step.label}
+                    </span>
+                  )}
+                </React.Fragment>
+              ))}
+            </nav>
+          )}
 
           {/* The one main landmark (audit F-04). Every screen renders in here,
               the save notice included, so none may add its own. */}

@@ -25,10 +25,9 @@ describe('the welcome page and the trail', () => {
   });
   afterEach(() => cleanup());
 
-  it('is the first screen, with one tile per game and no way back to itself', () => {
+  it('is the first screen, with one tile per game and no trail', () => {
     expect(h1()).toBe('Welcome to Fathom');
-    expect(steps()).toEqual(['Fathom']);
-    expect(within(trail()).queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('navigation')).toBeNull();
     expect(document.querySelectorAll('button.ct-card')).toHaveLength(GAMES.length);
   });
 
@@ -43,6 +42,7 @@ describe('the welcome page and the trail', () => {
     step('Fathom');
     expect(h1()).toBe('Welcome to Fathom');
   });
+    expect(screen.queryByRole('navigation')).toBeNull();
 
   it('is the games and nothing about mastery but the masthead button', () => {
     const main = document.querySelector('main')!;
