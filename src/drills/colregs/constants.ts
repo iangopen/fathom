@@ -615,7 +615,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
     ],
     correctAnswer: 'An air-cushion vessel operating in the non-displacement mode',
     explanation:
-      'Rule 23(b): An air-cushion vessel in the non-displacement mode shows an all-round flashing yellow light in addition to her ordinary power-driven lights. The flash is the whole signal - a steady yellow above the sternlight is a towing light and means something else entirely. A WIG craft taking off, landing or flying near the surface flashes too, but red, under Rule 23(c). Submarines carry a flashing yellow light of their own that is not in these Rules.',
+      'Rule 23(b): An air-cushion vessel in the non-displacement mode shows an all-round flashing yellow light in addition to her ordinary power-driven lights. The flash is the whole signal - a steady yellow above the sternlight is a towing light and means something else entirely. A WIG craft taking off, landing or flying near the surface flashes too, but red, under Rule 23(c). Submarines have used a flashing amber light of their own, which is not in these Rules.',
   },
 ];
 
@@ -1819,7 +1819,7 @@ const buoyageQuestions: ColregsQuestion[] = [
     options: [
       'An area or feature described on the chart, such as a cable',
       'A hazard that is dangerous on every side',
-      'The side to pass on in a traffic separation scheme',
+      'The side to pass on where a channel divides in two',
       'The place where one buoyage region ends',
     ],
     correctAnswer: 'An area or feature described on the chart, such as a cable',
