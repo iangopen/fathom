@@ -1,5 +1,5 @@
-import React from 'react';
-import { SvgA11y, imgProps, colourName, countWord, joinList } from '../../../lib/visualA11y';
+import React, { useId } from 'react';
+import { SvgA11y, capitalise, imgProps, colourName, countWord, joinList } from '../../../lib/visualA11y';
 
 export type FlagName =
   | 'alpha'
@@ -11,12 +11,38 @@ export type FlagName =
   | 'golf'
   | 'hotel'
   | 'india'
+  | 'juliett'
+  | 'kilo'
+  | 'lima'
+  | 'mike'
   | 'november'
   | 'oscar'
   | 'papa'
   | 'quebec'
+  | 'romeo'
   | 'sierra'
-  | 'victor';
+  | 'tango'
+  | 'uniform'
+  | 'victor'
+  | 'whiskey'
+  | 'xray'
+  | 'yankee'
+  | 'zulu'
+  // The numeral pennants.
+  | 'one'
+  | 'two'
+  | 'three'
+  | 'four'
+  | 'five'
+  | 'six'
+  | 'seven'
+  | 'eight'
+  | 'nine'
+  | 'zero'
+  | 'first-substitute'
+  | 'second-substitute'
+  | 'third-substitute'
+  | 'answering';
 
 interface SignalFlagDisplayProps {
   flag: FlagName;
@@ -37,9 +63,13 @@ interface SignalFlagDisplayProps {
 //
 // A flag is not one silhouette, so like a buoy it is DESCRIBED rather than
 // drawn: a field pattern painted through a clip of the flag's outline, and an
-// outline that is either a rectangle or a swallowtail. Those two things are
-// exactly what identifies a flag, so the table below reads as the answer key
-// it is, and the next letter is a row rather than a new set of paths.
+// outline: a rectangle, a swallowtail, a tapered pennant or a triangle. Those
+// two things are exactly what identifies a flag, so the table below reads as
+// the answer key it is, and a flag is a row rather than a new set of paths.
+//
+// All forty of the set are here, checked against the colour plate in Pub. 102
+// (2020). The bank's questions draw fifteen of them, through SignalFlagDisplay;
+// the flag hoists game draws them all, through FlagCloth.
 //
 // The four Code colours and nothing else. Real bunting is red, blue, yellow,
 // black and white, and using an off-palette colour here would draw a flag that
@@ -74,21 +104,38 @@ type Field =
   // Split corner to corner: upper hoist to lower fly.
   | { kind: 'diagonal'; upper: string; lower: string }
   | { kind: 'checker'; a: string; b: string; cols: number; rows: number }
-  | { kind: 'charged'; ground: string; charge: Charge; color: string }
+  // `hoist` sets the charge near the hoist, as on a pennant, not in the centre.
+  | { kind: 'charged'; ground: string; charge: Charge; color: string; hoist?: true }
   // A saltire is the X, drawn corner to corner across the field.
-  | { kind: 'saltire'; ground: string; color: string };
+  | { kind: 'saltire'; ground: string; color: string }
+  // An upright cross, edge to edge. `hoist` as above, for its upright.
+  | { kind: 'cross'; ground: string; color: string; hoist?: true }
+  // Each half from top to bottom.
+  | { kind: 'quarters'; hoist: [string, string]; fly: [string, string] }
+  // Four triangles that meet in the centre.
+  | { kind: 'triangles'; top: string; fly: string; bottom: string; hoist: string }
+  // One rectangle inside another, from the edge in.
+  | { kind: 'nested'; colors: string[] }
+  // Slanting stripes that rise from hoist to fly, the first in the top corner
+  // at the hoist.
+  | { kind: 'slanted'; a: string; b: string; count: number }
+  // A triangle at the hoist inside a triangular flag's border.
+  | { kind: 'wedge'; border: string; color: string };
+
+type Outline = 'swallowtail' | 'pennant' | 'triangle';
 
 interface FlagSpec {
-  swallowtail?: boolean;
+  // Left out, it is a rectangle.
+  outline?: Outline;
   field: Field;
 }
 
 const FLAGS: Record<FlagName, FlagSpec> = {
-  // The two swallowtails in this set, and the shape is half of each one's
+  // The only two swallowtails, and the shape is half of each one's
   // identity: a solid red rectangle and a solid red swallowtail are different
   // signals, so the notch is drawn to be seen.
-  alpha: { swallowtail: true, field: { kind: 'vertical', stripes: [FLAG_WHITE, FLAG_BLUE] } },
-  bravo: { swallowtail: true, field: { kind: 'solid', color: FLAG_RED } },
+  alpha: { outline: 'swallowtail', field: { kind: 'vertical', stripes: [FLAG_WHITE, FLAG_BLUE] } },
+  bravo: { outline: 'swallowtail', field: { kind: 'solid', color: FLAG_RED } },
 
   charlie: {
     field: { kind: 'horizontal', bands: [FLAG_BLUE, FLAG_WHITE, FLAG_RED, FLAG_WHITE, FLAG_BLUE] },
@@ -106,26 +153,71 @@ const FLAGS: Record<FlagName, FlagSpec> = {
   hotel: { field: { kind: 'vertical', stripes: [FLAG_WHITE, FLAG_RED] } },
   india: { field: { kind: 'charged', ground: FLAG_YELLOW, charge: 'disc', color: FLAG_BLACK } },
 
+  juliett: { field: { kind: 'horizontal', bands: [FLAG_BLUE, FLAG_WHITE, FLAG_BLUE] } },
+  kilo: { field: { kind: 'vertical', stripes: [FLAG_YELLOW, FLAG_BLUE] } },
+  lima: { field: { kind: 'quarters', hoist: [FLAG_YELLOW, FLAG_BLACK], fly: [FLAG_BLACK, FLAG_YELLOW] } },
+  mike: { field: { kind: 'saltire', ground: FLAG_BLUE, color: FLAG_WHITE } },
   november: { field: { kind: 'checker', a: FLAG_BLUE, b: FLAG_WHITE, cols: 4, rows: 4 } },
   oscar: { field: { kind: 'diagonal', upper: FLAG_RED, lower: FLAG_YELLOW } },
   papa: { field: { kind: 'charged', ground: FLAG_BLUE, charge: 'rect', color: FLAG_WHITE } },
   quebec: { field: { kind: 'solid', color: FLAG_YELLOW } },
+  romeo: { field: { kind: 'cross', ground: FLAG_RED, color: FLAG_YELLOW } },
   sierra: { field: { kind: 'charged', ground: FLAG_WHITE, charge: 'rect', color: FLAG_BLUE } },
+  tango: { field: { kind: 'vertical', stripes: [FLAG_RED, FLAG_WHITE, FLAG_BLUE] } },
+  uniform: { field: { kind: 'quarters', hoist: [FLAG_RED, FLAG_WHITE], fly: [FLAG_WHITE, FLAG_RED] } },
   victor: { field: { kind: 'saltire', ground: FLAG_WHITE, color: FLAG_RED } },
+  whiskey: { field: { kind: 'nested', colors: [FLAG_BLUE, FLAG_WHITE, FLAG_RED] } },
+  xray: { field: { kind: 'cross', ground: FLAG_WHITE, color: FLAG_BLUE } },
+  yankee: { field: { kind: 'slanted', a: FLAG_YELLOW, b: FLAG_RED, count: 10 } },
+  zulu: {
+    field: { kind: 'triangles', top: FLAG_YELLOW, fly: FLAG_BLUE, bottom: FLAG_RED, hoist: FLAG_BLACK },
+  },
+
+  one: { outline: 'pennant', field: { kind: 'charged', ground: FLAG_WHITE, charge: 'disc', color: FLAG_RED, hoist: true } },
+  two: { outline: 'pennant', field: { kind: 'charged', ground: FLAG_BLUE, charge: 'disc', color: FLAG_WHITE, hoist: true } },
+  three: { outline: 'pennant', field: { kind: 'vertical', stripes: [FLAG_RED, FLAG_WHITE, FLAG_BLUE] } },
+  four: { outline: 'pennant', field: { kind: 'cross', ground: FLAG_RED, color: FLAG_WHITE, hoist: true } },
+  five: { outline: 'pennant', field: { kind: 'vertical', stripes: [FLAG_YELLOW, FLAG_BLUE] } },
+  six: { outline: 'pennant', field: { kind: 'horizontal', bands: [FLAG_BLACK, FLAG_WHITE] } },
+  seven: { outline: 'pennant', field: { kind: 'horizontal', bands: [FLAG_YELLOW, FLAG_RED] } },
+  eight: { outline: 'pennant', field: { kind: 'cross', ground: FLAG_WHITE, color: FLAG_RED, hoist: true } },
+  nine: { outline: 'pennant', field: { kind: 'quarters', hoist: [FLAG_WHITE, FLAG_RED], fly: [FLAG_BLACK, FLAG_YELLOW] } },
+  zero: { outline: 'pennant', field: { kind: 'vertical', stripes: [FLAG_YELLOW, FLAG_RED, FLAG_YELLOW] } },
+
+  'first-substitute': { outline: 'triangle', field: { kind: 'wedge', border: FLAG_BLUE, color: FLAG_YELLOW } },
+  'second-substitute': { outline: 'triangle', field: { kind: 'vertical', stripes: [FLAG_BLUE, FLAG_WHITE] } },
+  'third-substitute': { outline: 'triangle', field: { kind: 'horizontal', bands: [FLAG_WHITE, FLAG_BLACK, FLAG_WHITE] } },
+  answering: {
+    outline: 'pennant',
+    field: { kind: 'vertical', stripes: [FLAG_RED, FLAG_WHITE, FLAG_RED, FLAG_WHITE, FLAG_RED] },
+  },
 };
+
+export const FLAG_NAMES = Object.keys(FLAGS) as FlagName[];
 
 // The notch is cut a third of the way in, which is roughly what a real
 // swallowtail looks like and is deep enough to survive being drawn small.
 const NOTCH = 30;
 
-function flagPath(swallowtail: boolean): string {
-  if (!swallowtail) {
-    return `M ${X} ${Y} L ${X + W} ${Y} L ${X + W} ${Y + H} L ${X} ${Y + H} Z`;
+// A pennant's fly is this much of its hoist, as on the plate.
+const TAPER = 0.4;
+
+function flagPath(outline?: Outline): string {
+  switch (outline) {
+    case 'swallowtail':
+      return (
+        `M ${X} ${Y} L ${X + W} ${Y} L ${X + W - NOTCH} ${Y + H / 2} ` +
+        `L ${X + W} ${Y + H} L ${X} ${Y + H} Z`
+      );
+    case 'pennant': {
+      const cut = (H * (1 - TAPER)) / 2;
+      return `M ${X} ${Y} L ${X + W} ${Y + cut} L ${X + W} ${Y + H - cut} L ${X} ${Y + H} Z`;
+    }
+    case 'triangle':
+      return `M ${X} ${Y} L ${X + W} ${Y + H / 2} L ${X} ${Y + H} Z`;
+    default:
+      return `M ${X} ${Y} L ${X + W} ${Y} L ${X + W} ${Y + H} L ${X} ${Y + H} Z`;
   }
-  return (
-    `M ${X} ${Y} L ${X + W} ${Y} L ${X + W - NOTCH} ${Y + H / 2} ` +
-    `L ${X + W} ${Y + H} L ${X} ${Y + H} Z`
-  );
 }
 
 // Painted through a clip of the outline, so a swallowtail needs no per-pattern
@@ -194,7 +286,7 @@ function fieldPaint(field: Field): React.ReactNode {
     }
 
     case 'charged': {
-      const cx = X + W / 2;
+      const cx = field.hoist ? X + W * 0.25 : X + W / 2;
       const cy = Y + H / 2;
       let charge: React.ReactNode;
       if (field.charge === 'rect') {
@@ -235,6 +327,98 @@ function fieldPaint(field: Field): React.ReactNode {
           </g>
         </>
       );
+
+    case 'cross': {
+      // A pennant's cross is thinner, and its upright is a third of the way out.
+      const t = H * (field.hoist ? 0.16 : 0.3);
+      const cx = X + W * (field.hoist ? 0.36 : 0.5);
+      return (
+        <>
+          <rect x={X} y={Y} width={W} height={H} fill={field.ground} />
+          <rect x={X} y={Y + (H - t) / 2} width={W} height={t} fill={field.color} />
+          <rect x={cx - t / 2} y={Y} width={t} height={H} fill={field.color} />
+        </>
+      );
+    }
+
+    case 'quarters':
+      return (
+        <>
+          {[field.hoist, field.fly].map((half, i) =>
+            half.map((c, j) => (
+              <rect
+                key={`${i}-${j}`}
+                x={X + (i * W) / 2}
+                y={Y + (j * H) / 2}
+                width={W / 2 + 0.5}
+                height={H / 2 + 0.5}
+                fill={c}
+              />
+            ))
+          )}
+        </>
+      );
+
+    case 'triangles': {
+      const c = `${X + W / 2},${Y + H / 2}`;
+      const [tl, tr, br, bl] = [`${X},${Y}`, `${X + W},${Y}`, `${X + W},${Y + H}`, `${X},${Y + H}`];
+      return (
+        <>
+          <polygon points={`${tl} ${tr} ${c}`} fill={field.top} />
+          <polygon points={`${tr} ${br} ${c}`} fill={field.fly} />
+          <polygon points={`${br} ${bl} ${c}`} fill={field.bottom} />
+          <polygon points={`${bl} ${tl} ${c}`} fill={field.hoist} />
+        </>
+      );
+    }
+
+    case 'nested':
+      return (
+        <>
+          {field.colors.map((c, i) => {
+            const inset = (i / field.colors.length) * 0.5;
+            return (
+              <rect
+                key={i}
+                x={X + W * inset}
+                y={Y + H * inset}
+                width={W * (1 - 2 * inset)}
+                height={H * (1 - 2 * inset)}
+                fill={c}
+              />
+            );
+          })}
+        </>
+      );
+
+    case 'slanted':
+      return (
+        <>
+          {Array.from({ length: field.count }, (_, i) => {
+            // Each edge of a stripe runs from the top of the flag down to its
+            // hoist; the clip takes off what falls outside.
+            const [from, to] = [(2 * i) / field.count, (2 * (i + 1)) / field.count];
+            return (
+              <polygon
+                key={i}
+                points={`${X + from * W},${Y} ${X + to * W},${Y} ${X},${Y + to * H} ${X},${Y + from * H}`}
+                fill={i % 2 === 0 ? field.a : field.b}
+              />
+            );
+          })}
+        </>
+      );
+
+    case 'wedge':
+      return (
+        <>
+          <rect x={X} y={Y} width={W} height={H} fill={field.border} />
+          <polygon
+            points={`${X},${Y + H * 0.22} ${X + W * 0.56},${Y + H / 2} ${X},${Y + H * 0.78}`}
+            fill={field.color}
+          />
+        </>
+      );
   }
 }
 
@@ -266,10 +450,9 @@ function rigging(): React.ReactNode {
   );
 }
 
-function flagBody(flag: FlagName): React.ReactNode {
+function flagBody(flag: FlagName, clipId: string, rig?: React.ReactNode): React.ReactNode {
   const spec = FLAGS[flag];
-  const d = flagPath(spec.swallowtail ?? false);
-  const clipId = `flag-clip-${flag}`;
+  const d = flagPath(spec.outline);
 
   return (
     <g>
@@ -278,7 +461,7 @@ function flagBody(flag: FlagName): React.ReactNode {
           <path d={d} />
         </clipPath>
       </defs>
-      {rigging()}
+      {rig}
       <g clipPath={`url(#${clipId})`}>{fieldPaint(spec.field)}</g>
       <path d={d} fill="none" stroke={OUTLINE} strokeWidth={OUTLINE_W} strokeLinejoin="round" />
     </g>
@@ -320,19 +503,68 @@ function fieldWords(field: Field): string {
         `${c(field.a)} and ${c(field.b)}, with ${c(field.a)} in the top corner at the hoist`
       );
     case 'charged':
-      return `${c(field.ground)}, with a ${c(field.color)} ${CHARGE_WORDS[field.charge]} in the centre`;
+      return `${c(field.ground)}, with a ${c(field.color)} ${CHARGE_WORDS[field.charge]} ${field.hoist ? 'near the hoist' : 'in the centre'}`;
     case 'saltire':
       return `${c(field.ground)}, with a ${c(field.color)} diagonal cross running corner to corner`;
+    case 'cross':
+      return (
+        `${c(field.ground)}, with a ${c(field.color)} upright cross running edge to edge` +
+        (field.hoist ? ', its upright nearer the hoist' : '')
+      );
+    case 'quarters':
+      return (
+        `divided into quarters: ${field.hoist.map(c).join(' over ')} at the hoist, ` +
+        `${field.fly.map(c).join(' over ')} at the fly`
+      );
+    case 'triangles':
+      return (
+        `divided into four triangles that meet in the centre: ${c(field.top)} at the top, ` +
+        `${c(field.fly)} at the fly, ${c(field.bottom)} at the bottom, ${c(field.hoist)} at the hoist`
+      );
+    case 'nested':
+      return `rectangles one inside another, from the edge to the centre: ${joinList(field.colors.map(c))}`;
+    case 'slanted':
+      return (
+        `${countWord(field.count)} slanting stripes that rise from hoist to fly, alternating ` +
+        `${c(field.a)} and ${c(field.b)}, with ${c(field.a)} in the top corner at the hoist`
+      );
+    case 'wedge':
+      return `${c(field.border)}, with a smaller ${c(field.color)} triangle inside it at the hoist`;
   }
 }
 
-export function describeFlag(flag: FlagName): string {
-  const spec = FLAGS[flag];
-  const outline = spec.swallowtail
-    ? 'a swallow-tailed flag, cut into two points at the fly'
-    : 'a rectangular flag';
-  return `One flag flying from a halyard on the left, so the hoist is on the left: ${outline}, ${fieldWords(spec.field)}.`;
+const OUTLINE_WORDS: Record<Outline, string> = {
+  swallowtail: 'a swallow-tailed flag, cut into two points at the fly',
+  pennant: 'a long pennant, narrower at the fly',
+  triangle: 'a triangular flag, pointed at the fly',
+};
+
+// One flag's shape, then its colours and pattern: what it is called before its
+// name may be given.
+export function flagWords(flag: FlagName): string {
+  const { outline, field } = FLAGS[flag];
+  return `${outline ? OUTLINE_WORDS[outline] : 'a rectangular flag'}, ${fieldWords(field)}`;
 }
+
+export function describeFlag(flag: FlagName): string {
+  return `One flag flying from a halyard on the left, so the hoist is on the left: ${flagWords(flag)}.`;
+}
+
+// The flag alone, without a halyard or a frame, for a hoist, the locker and the
+// chart. Decorative unless it is given a name, because what is round it usually
+// says it.
+export const FlagCloth: React.FC<{ flag: FlagName; named?: boolean }> = ({ flag, named }) => {
+  const clip = `flag-cloth-${useId().replace(/[^A-Za-z0-9_-]/g, '')}`;
+  return (
+    <svg
+      viewBox={`${X - 1} ${Y - 1} ${W + 2} ${H + 2}`}
+      className="ct-flagcloth"
+      {...(named ? { role: 'img', 'aria-label': capitalise(flagWords(flag)) } : { 'aria-hidden': true, focusable: false })}
+    >
+      {flagBody(flag, clip)}
+    </svg>
+  );
+};
 
 export const SignalFlagDisplay: React.FC<SignalFlagDisplayProps> = ({ flag, label, a11y }) => (
   <div className="flex flex-col items-center gap-3 select-none w-full">
@@ -342,7 +574,7 @@ export const SignalFlagDisplay: React.FC<SignalFlagDisplayProps> = ({ flag, labe
 
     <div className="w-full max-w-[240px] rounded-xl border border-slate-800 bg-slate-900/60 p-3 backdrop-blur-sm">
       <svg viewBox="0 0 220 170" className="w-full" xmlns="http://www.w3.org/2000/svg" {...imgProps(a11y)}>
-        {flagBody(flag)}
+        {flagBody(flag, `flag-clip-${flag}`, rigging())}
       </svg>
     </div>
   </div>
