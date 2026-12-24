@@ -2194,12 +2194,12 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What does the light character "Q" mean on a chart?',
     options: [
-      'Quick flashing - a rapid, continuous flash of about 60 per minute',
+      'Quick flashing - about 60 flashes a minute',
       'Quenched - a light that has been reported extinguished',
       'Quarantine anchorage light',
       'A light whose character has not been established',
     ],
-    correctAnswer: 'Quick flashing - a rapid, continuous flash of about 60 per minute',
+    correctAnswer: 'Quick flashing - about 60 flashes a minute',
     explanation:
       'Chart No. 1: "Q" is quick flashing, around 50 to 79 flashes a minute, and "VQ" is very quick, around 80 to 159. The quick rhythms belong mostly to cardinal marks, where the number of flashes in the group is what names the quadrant.',
   },
@@ -2222,7 +2222,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
     id: 'cs-04',
     category: 'chart-symbols',
     level: 1,
-    prompt: 'What does the light character "Occ" mean?',
+    prompt: 'What does the light character "Oc" mean?',
     options: [
       'Occulting - the light is on longer than it is off',
       'Occulting - the light is off longer than it is on',
@@ -2231,7 +2231,7 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
     ],
     correctAnswer: 'Occulting - the light is on longer than it is off',
     explanation:
-      'Chart No. 1: An occulting light is a steady light interrupted by short eclipses - lit for longer than it is dark. It is the exact opposite of a flashing light, which is dark for longer than it is lit, and reversing the two is the commonest error on this page.',
+      'Chart No. 1: An occulting light is a steady light interrupted by short eclipses - lit for longer than it is dark. It is the exact opposite of a flashing light, which is dark for longer than it is lit, and reversing the two is the commonest error on this page. Older charts print it "Occ"; an occasional light is "Occas".',
   },
   {
     id: 'cs-05',
@@ -2239,12 +2239,12 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What does "F" mean when it opens a light description, as in "F R"?',
     options: [
-      'Fixed - a steady light that does not flash at all',
+      'Fixed - a steady light that does not flash',
       'Flashing, when no period is given',
       'Fog light, exhibited only in reduced visibility',
       'Floating - the light is on a buoy rather than a structure',
     ],
-    correctAnswer: 'Fixed - a steady light that does not flash at all',
+    correctAnswer: 'Fixed - a steady light that does not flash',
     explanation:
       'Chart No. 1: "F" is fixed - continuous and unchanging. "F R" is a fixed red light. Flashing is "Fl", with the l, and a fixed light with a flash worked into it is written "F Fl".',
   },
@@ -2254,13 +2254,12 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'A buoy is charted as "Mo(A) W 8s". What is the light doing, and what kind of mark is it?',
     options: [
-      'Flashing Morse code A - short then long - which is the light of a safe water mark',
-      'Flashing Morse code A - long then short - which warns of an isolated danger',
-      'Showing a single flash every 8 seconds, marking an anchorage',
-      'Showing an alternating white light, marking the start of a traffic scheme',
+      'Flashing Morse A, short then long - a safe water mark',
+      'Flashing Morse A, long then short - an isolated danger',
+      'Flashing once every 8 seconds - an anchorage mark',
+      'Showing white and another colour in turn - a traffic scheme',
     ],
-    correctAnswer:
-      'Flashing Morse code A - short then long - which is the light of a safe water mark',
+    correctAnswer: 'Flashing Morse A, short then long - a safe water mark',
     explanation:
       'Chart No. 1: "Mo(A)" is a light flashing the Morse letter A, a short flash followed by a long one, repeating every 8 seconds here. That rhythm belongs to the safe water mark - the red and white striped fairway, mid-channel and landfall buoys - so hearing it described is enough to name the mark.',
   },
@@ -2270,13 +2269,12 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'A buoy is charted as "Fl(2+1) R 6s". What does the (2+1) grouping tell you?',
     options: [
-      'It is a composite group flashing light, the character of a preferred-channel junction mark',
+      'It is a composite group flash, for a preferred-channel mark',
       'It flashes twice, then once more only in reduced visibility',
       'It carries two lights on one structure, one of them a spare',
       'It flashes three times every 6 seconds with no significance to the grouping',
     ],
-    correctAnswer:
-      'It is a composite group flashing light, the character of a preferred-channel junction mark',
+    correctAnswer: 'It is a composite group flash, for a preferred-channel mark',
     explanation:
       'Chart No. 1: A composite group - two flashes, a pause, then one - is the rhythm reserved for preferred-channel marks, the red-and-green banded buoys at a junction. The colour of the light matches the colour of the topmost band, which is the band that says which channel is the main one.',
   },
@@ -2297,13 +2295,12 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
     prompt:
       'You are looking for somewhere to anchor and the soundings in the bay are annotated "Co". Why is that a poor choice of berth?',
     options: [
-      'Co is coral - a bottom that holds badly, cuts rode, and is damaged by anchoring',
+      'Co is coral - it holds badly, cuts rode, and is damaged by anchors',
       'Co is cobbles - the anchor will bury too deep to break out again',
       'Co is a cable area, where anchoring is prohibited',
       'Co is a coastguard zone, closed to anchoring without permission',
     ],
-    correctAnswer:
-      'Co is coral - a bottom that holds badly, cuts rode, and is damaged by anchoring',
+    correctAnswer: 'Co is coral - it holds badly, cuts rode, and is damaged by anchors',
     explanation:
       'Chart No. 1: "Co" is coral. A submarine cable area is charted as its own symbol with the word spelled out, not as this abbreviation. Coral gives an anchor little to bite, chafes through rode, and anchoring on it is restricted or banned in much of the water it is found in.',
   },
@@ -2313,13 +2310,12 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'A figure on the chart is printed underlined, as "3". What does the underline mean?',
     options: [
-      'It is a drying height - the feature uncovers at low water, and the figure is how far it stands above chart datum',
+      'It is a drying height - how far the feature stands above chart datum',
       'It is a sounding taken from an older survey and not since confirmed',
-      'It is a charted depth that has been reported as shoaler than shown',
-      'It is a height above mean high water rather than above chart datum',
+      'It is a depth that has been reported as shoaler than shown',
+      'It is a height above mean high water, not above chart datum',
     ],
-    correctAnswer:
-      'It is a drying height - the feature uncovers at low water, and the figure is how far it stands above chart datum',
+    correctAnswer: 'It is a drying height - how far the feature stands above chart datum',
     explanation:
       'Chart No. 1: An underlined figure is a drying height, not a depth. The ground it sits on is covered and uncovered by the tide, and the number is how far it dries ABOVE chart datum - so the water over it is the height of tide minus that figure, and at datum there is none.',
   },
@@ -2329,12 +2325,12 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'How do you know whether the soundings on a chart are in feet, fathoms or metres?',
     options: [
-      'The chart says so in its title block, and often in the margin as well',
+      'The chart says so in its title block',
       'All charts issued for United States waters are in feet',
       'All charts issued since the 1980s are in metres',
       'It is inferred from the scale - large-scale charts are in feet, small-scale in fathoms',
     ],
-    correctAnswer: 'The chart says so in its title block, and often in the margin as well',
+    correctAnswer: 'The chart says so in its title block',
     explanation:
       'Chart No. 1: The unit of depth is stated on the chart itself, in the title block, and it varies from chart to chart in US waters - feet, fathoms, and metres are all in issue. Assuming the unit rather than reading it is how a fathoms chart gets navigated as though it were feet.',
   },
@@ -2344,13 +2340,12 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'A charted rock carries the note "PA". What is being said?',
     options: [
-      'Position approximate - the feature exists, but where it is shown cannot be relied on',
+      'Position approximate - it may not be exactly where shown',
       'Position accurate - the feature has been fixed by a recent survey',
       'Partly awash - the rock covers and uncovers with the tide',
       'Prohibited anchorage in the area around it',
     ],
-    correctAnswer:
-      'Position approximate - the feature exists, but where it is shown cannot be relied on',
+    correctAnswer: 'Position approximate - it may not be exactly where shown',
     explanation:
       'Chart No. 1: "PA" is position approximate. Its neighbours on the page are "PD", position doubtful, and "ED", existence doubtful, where even whether the thing is there is unsettled. All three are reasons to give a wide berth rather than to pass close on the charted position.',
   },
@@ -2375,12 +2370,12 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'An aid to navigation is charted as "Bn". What kind of aid is it?',
     options: [
-      'A beacon - a fixed aid built on the bottom or on shore, not a floating one',
+      'A beacon - a fixed aid built on the bottom or ashore',
       'A bell buoy, which sounds on the swell',
       'A bearing line printed on the chart for a range',
       'A basin marker at the entrance to a harbour',
     ],
-    correctAnswer: 'A beacon - a fixed aid built on the bottom or on shore, not a floating one',
+    correctAnswer: 'A beacon - a fixed aid built on the bottom or ashore',
     explanation:
       'Chart No. 1: "Bn" is a beacon, a fixed structure. The distinction from a buoy is the one that matters to a piloting fix: a beacon does not move, so a bearing on it is worth taking, where a buoy can drag, drift off station, or be shifted without notice.',
   },
@@ -2390,13 +2385,12 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'A magenta circle on the chart is labelled "Racon(B)". What is at that spot?',
     options: [
-      'A radar transponder beacon, which paints the Morse letter B outward from its position on your radar',
+      'A radar beacon that shows the Morse letter B on your radar',
       'A radio beacon transmitting the letter B for direction finding',
       'A radar reflector fitted to an unlit buoy',
       'A reporting point where traffic calls in on VHF',
     ],
-    correctAnswer:
-      'A radar transponder beacon, which paints the Morse letter B outward from its position on your radar',
+    correctAnswer: 'A radar beacon that shows the Morse letter B on your radar',
     explanation:
       'Chart No. 1: A racon answers your radar pulse, so a coded flash - here Morse B, long-short-short-short - appears on the screen as a line running outward from the racon along its bearing. It is what makes a bridge pier or a landfall buoy identifiable on radar in poor visibility.',
   },
@@ -2406,15 +2400,14 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'Lights, buoy light flares, restricted areas and recommended tracks are all printed in magenta. Why that colour?',
     options: [
-      'It is the colour reserved for information the mariner must not miss, and it stays readable under a red night light',
+      'It is the colour used to make important navigational features stand out',
       'It is the colour reserved for features added since the chart was first printed',
       'It marks everything that is privately maintained rather than federally maintained',
       'It marks everything whose position is approximate',
     ],
-    correctAnswer:
-      'It is the colour reserved for information the mariner must not miss, and it stays readable under a red night light',
+    correctAnswer: 'It is the colour used to make important navigational features stand out',
     explanation:
-      'Chart No. 1: Magenta is the chart\'s emphasis colour - lights and their flares, radar beacons, restricted and prohibited areas, recommended tracks and traffic schemes. It was chosen because it survives being read under the red light of a darkened wheelhouse, where an ordinary red print would vanish into the paper.',
+      'Chart No. 1: Magenta is the chart\'s emphasis colour - lights and their flares, radar beacons, restricted and prohibited areas, recommended tracks and traffic schemes. The usual reason given for that colour rather than red is that it can still be read under the red light of a darkened wheelhouse, where red print vanishes into the paper.',
   },
   {
     id: 'cs-17',
@@ -2422,13 +2415,12 @@ const chartSymbolsQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What is "U.S. Chart No. 1"?',
     options: [
-      'The NOAA and NGA publication listing the symbols, abbreviations and terms used on US charts',
-      'The largest-scale chart of the approaches to New York, the first ever issued by NOAA',
+      'The booklet of symbols, abbreviations and terms used on US charts',
+      'The largest-scale chart of the approaches to New York, the first issued by NOAA',
       'The index chart from which all other US chart numbers are allocated',
       'The Coast Guard publication listing every lighted aid to navigation in US waters',
     ],
-    correctAnswer:
-      'The NOAA and NGA publication listing the symbols, abbreviations and terms used on US charts',
+    correctAnswer: 'The booklet of symbols, abbreviations and terms used on US charts',
     explanation:
       'Chart No. 1: Despite the name it is a booklet, not a chart - the joint NOAA and NGA key to every symbol, abbreviation and term used on paper and electronic navigational charts. The lighted aids in a region are listed in the Coast Guard\'s Light List instead, which is a different book for a different question.',
   },
