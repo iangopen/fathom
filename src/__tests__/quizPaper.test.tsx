@@ -235,6 +235,66 @@ describe('handing in', () => {
     }
   });
 
+  // Duplicating a tab copies its sessionStorage, paper and all; both tabs have
+  // the one localStorage.
+  it.each<[string, () => void]>([
+    ['by hand', handIn],
+    ['by the clock', () => tick(20 * 60000)],
+  ])('records a paper handed in from two tabs once, %s', (_, finish) => {
+    render(<App />);
+    click(/^Signals and distress/);
+    click('Start the paper');
+    answer(true);
+    const { id } = stored().questions[0];
+    const copy = sessionStorage.getItem(PAPER)!;
+
+    // The first tab hands it in.
+    finish();
+    const recorded = { [id]: { answered: 1, correct: 1 } };
+    expect(readProgress().items).toEqual(recorded);
+    const ledger = localStorage.getItem(LEDGER);
+
+    // The second has the paper as it was, and answers more of it.
+    cleanup();
+    sessionStorage.setItem(PAPER, copy);
+    render(<App />);
+    if (stored().handedInAt === null) {
+      click('Next');
+      answer(true);
+      finish();
+    }
+    expect(stored().handedInAt).not.toBeNull();
+    expect(main().textContent).toContain('of 20');
+    expect(localStorage.getItem(LEDGER)).toBe(ledger);
+
+    // A result opened again, and a reset with it still open, add nothing.
+    reload();
+    expect(localStorage.getItem(LEDGER)).toBe(ledger);
+    localStorage.removeItem(LEDGER);
+    reload();
+    expect(readProgress().items).toEqual({});
+
+    // The next paper is another paper.
+    cleanup();
+    sessionStorage.clear();
+    render(<App />);
+    click(/^Signals and distress/);
+    click('Start the paper');
+    answer(true);
+    handIn();
+    expect(Object.keys(readProgress().items)).toHaveLength(1);
+  });
+
+  it('records on return a paper whose tab closed before it was written', () => {
+    begin();
+    answer(true);
+    const paper = stored();
+    cleanup();
+    sessionStorage.setItem(PAPER, JSON.stringify({ ...paper, handedInAt: Date.now() }));
+    render(<App />);
+    expect(readProgress().items).toEqual({ [paper.questions[0].id]: { answered: 1, correct: 1 } });
+  });
+
   it.each([[18, 'Not yet'], [19, 'Pass'], [20, 'Pass']])('Rendezvous rules, %i of 25: %s', (right, verdict) => {
     begin(undefined, 'Rendezvous');
     for (let i = 0; i < 25; i++) {

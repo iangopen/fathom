@@ -1,5 +1,15 @@
-import { useCallback, useRef, useState } from 'react';
-import { Paper, PaperSpec, answersOf, handedIn, newPaper, readPaper, storeLast, storePaper } from './paper';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Paper,
+  PaperSpec,
+  answersOf,
+  claimPaper,
+  handedIn,
+  newPaper,
+  readPaper,
+  storeLast,
+  storePaper,
+} from './paper';
 import { recordAnswers } from './progress';
 
 // The one paper there can be, held by the shell because leaving it has to be
@@ -10,6 +20,19 @@ export interface PaperDesk {
   change: (paper: Paper) => void;
   handIn: () => void;
   drop: () => void;
+}
+
+// Writes a handed-in paper to the ledger, once, whichever tab hands it in. Two
+// copies of a paper run out of time in the same moment, so where the browser
+// has locks one of them waits for the other.
+function record(paper: Paper): void {
+  const write = () => {
+    if (!claimPaper(paper.id)) return;
+    recordAnswers(answersOf(paper));
+    storeLast(paper);
+  };
+  if (navigator.locks) navigator.locks.request('nauticalmaster:quiz', write).catch(write);
+  else write();
 }
 
 export function usePaper(): PaperDesk {
@@ -32,11 +55,12 @@ export function usePaper(): PaperDesk {
   );
   const handIn = useCallback(() => {
     if (held.current?.handedInAt !== null) return;
-    const done = handedIn(held.current, Date.now());
-    hold(done);
-    recordAnswers(answersOf(done));
-    storeLast(done);
+    hold(handedIn(held.current, Date.now()));
   }, [hold]);
+  // Also on a load that finds a paper handed in, in case the tab closed first.
+  useEffect(() => {
+    if (paper && paper.handedInAt !== null) record(paper);
+  }, [paper]);
   const drop = useCallback(() => {
     if (held.current) hold(null);
   }, [hold]);

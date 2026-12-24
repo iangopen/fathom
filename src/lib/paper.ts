@@ -22,6 +22,9 @@ export interface PaperQuestion {
 }
 
 export interface Paper {
+  // The paper's own, so two copies of it (a duplicated tab copies
+  // sessionStorage) are known to be one paper. See claimPaper.
+  id: string;
   quizId: string;
   competition: CompetitionChoice;
   topics: string[];
@@ -43,6 +46,7 @@ export const isRight = (q: PaperQuestion): boolean => q.answer === questionOf(q)
 
 export function newPaper(spec: PaperSpec, now = Date.now()): Paper {
   return {
+    id: `${now.toString(36)}-${Math.random().toString(36).slice(2, 12)}`,
     quizId: spec.quizId,
     competition: spec.competition,
     topics: spec.topics,
@@ -138,6 +142,20 @@ export function storePaper(paper: Paper | null): void {
   writeSession(PAPER_KEY, paper);
 }
 
+// The papers already in the ledger, newest last. In localStorage, because every
+// tab has to see it. True the first time a paper is claimed and false after
+// that, whichever copy of it asks.
+const RECORDED_KEY = 'quiz:recorded';
+const RECORDED_KEPT = 200;
+
+export function claimPaper(id: string): boolean {
+  const value = readJSON<unknown>(RECORDED_KEY, []);
+  const recorded = Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+  if (recorded.includes(id)) return false;
+  writeJSON(RECORDED_KEY, [...recorded, id].slice(-RECORDED_KEPT));
+  return true;
+}
+
 // The ids on the last paper handed in for a quiz, which the next one avoids.
 export function readLast(quizId: string): string[] {
   const value = readJSON<unknown>(lastKey(quizId), []);
@@ -169,8 +187,9 @@ function readQuestion(value: unknown, topics: readonly string[]): PaperQuestion 
 export function readPaper(now = Date.now()): Paper | null {
   const raw = readSession(PAPER_KEY);
   if (!isObject(raw) || !Array.isArray(raw.questions) || !Array.isArray(raw.topics)) return null;
-  const { quizId, competition, count, minutes, startedAt, handedInAt, at } = raw;
+  const { id, quizId, competition, count, minutes, startedAt, handedInAt, at } = raw;
   const topics: unknown[] = raw.topics;
+  if (typeof id !== 'string' || !/^[\w-]{1,64}$/.test(id)) return null;
   if (typeof quizId !== 'string' || !quizTitle(quizId) || !isCompetitionChoice(competition)) return null;
   if (!topics.every((t): t is string => typeof t === 'string' && QUIZ_TOPICS.includes(t))) return null;
   if (!isCount(count, COLREGS_QUESTIONS.length)) return null;
@@ -183,6 +202,7 @@ export function readPaper(now = Date.now()): Paper | null {
   if (questions.length === 0 || !questions.every((q) => q !== null)) return null;
   if (new Set(questions.map((q) => q.id)).size !== questions.length) return null;
   return {
+    id,
     quizId,
     competition,
     topics: [...topics],
