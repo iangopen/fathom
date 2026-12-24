@@ -3,6 +3,9 @@
 //
 // Needs a browser, so it is not part of `npm test` or CI. It uses the installed
 // Chrome, or Playwright's own Chromium (npx playwright install chromium).
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, preview } from 'vite';
 import { chromium } from 'playwright';
@@ -14,8 +17,10 @@ const AT_ONCE = 4;
 const root = fileURLToPath(new URL('..', import.meta.url));
 
 // Every kind of screen, through the app's own buttons. `check` is called on
-// each one with its name.
-async function visit(page, check) {
+// each one with its name. The Mastery page and its topic screens are hidden for
+// now (src/lib/features.ts), so they are walked in a second copy of the app
+// built with them on (`visitMastery`), and nowhere else.
+const buttons = (page) => {
   // Clicks inside the page: nothing here is about hit testing, and it is many
   // times faster. `where` is a selector, `text` what the element contains.
   const click = async (where, text = '') => {
@@ -38,6 +43,11 @@ async function visit(page, check) {
     await click('header button');
     await click('.ct-game', name);
   };
+  return { click, button, pick, top, count, game };
+};
+
+async function visit(page, check) {
+  const { click, button, pick, top, game } = buttons(page);
 
   await check('welcome');
 
@@ -137,8 +147,52 @@ async function visit(page, check) {
   await top('Settings');
   await check('Settings');
 
-  // The syllabus, whatever is in it: each section, each card, a question of it
-  // and, on the question bank, an answer.
+  // The quizzes, whatever they are: the builder is the last tile. One paper goes
+  // through every question it has, and its result lists all of them.
+  await click('header button');
+  const quizzes = await page.locator('.ct-quiz').count();
+  for (const competition of ['AMR', 'Rendezvous', 'All topics']) {
+    await button(competition);
+    await check(`welcome, ${competition}`);
+    for (let i = 0; i < quizzes - 1; i++) {
+      await page.evaluate((i) => document.querySelectorAll('.ct-quiz')[i].click(), i);
+      await check(`quiz ${i + 1}, ${competition}`);
+      await click('header button');
+    }
+  }
+  for (let i = 0; i < quizzes; i++) {
+    await click('header button');
+    await page.evaluate((i) => document.querySelectorAll('.ct-quiz')[i].click(), i);
+    const name = await page.locator('h1').textContent();
+    if (i === quizzes - 1) {
+      await check(name);
+      await button('Tick every topic');
+      await pick('40');
+      await check(`${name}, every topic`);
+    }
+    await button('Start the paper');
+    const seats = await page.locator('.ct-seat').count();
+    for (let n = 0; n < seats; n++) {
+      if (n % 3 === 0) await click('.ct-option');
+      if (n % 4 === 0) await button('Flag');
+      await check(`${name}, question ${n + 1}`);
+      if (n < seats - 1) await button('Next');
+    }
+    await click('header button');
+    await check(`${name}, leaving`);
+    await button('Keep working');
+    await button('Hand in');
+    await check(`${name}, handing in`);
+    await button('Hand it in');
+    await check(`${name}, result`);
+  }
+}
+
+// The syllabus, whatever is in it: each section, each card, a question of it
+// and, on the question bank, an answer.
+async function visitMastery(page, check) {
+  const { click, button, top, count } = buttons(page);
+  await check('welcome, with Mastery');
   await top('Mastery');
   await check('Mastery');
   const open = (i) => page.evaluate((i) => document.querySelectorAll('main .ct-card')[i].click(), i);
@@ -170,7 +224,7 @@ async function visit(page, check) {
   await check('All rules of the road');
 }
 
-async function sweep(browser, url, width, theme) {
+async function sweep(browser, url, walk, width, theme) {
   const context = await browser.newContext({ viewport: { width, height: 900 } });
   const problems = [];
   let screens = 0;
@@ -183,7 +237,7 @@ async function sweep(browser, url, width, theme) {
     await page.goto(url);
     await page.waitForSelector('h1');
     await page.evaluate(() => document.fonts.ready);
-    await visit(page, async (name) => {
+    await walk(page, async (name) => {
       screens += 1;
       const { scroll, masthead } = await page.evaluate(() => ({
         scroll: document.documentElement.scrollWidth - innerWidth,
@@ -202,20 +256,39 @@ async function sweep(browser, url, width, theme) {
   return { screens, problems };
 }
 
-await build({ root, logLevel: 'warn' });
+// The same app with Mastery on, in a folder of its own outside the project.
+const withMastery = await mkdtemp(join(tmpdir(), 'fathom-mastery-'));
+const showMastery = {
+  name: 'show-mastery',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!id.split('?')[0].endsWith('/src/lib/features.ts')) return null;
+    return code.replace(/(MASTERY_SHOWN: boolean = )\w+/, '$1true');
+  },
+};
+await Promise.all([
+  build({ root, logLevel: 'warn' }),
+  build({ root, logLevel: 'warn', plugins: [showMastery], build: { outDir: withMastery, emptyOutDir: true } }),
+]);
 const server = await preview({ root, logLevel: 'warn', preview: { port: 4399 } });
+const second = await preview({ root, logLevel: 'warn', preview: { port: 4400 }, build: { outDir: withMastery } });
 let browser;
 let failed = false;
 let total = 0;
 try {
   browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
-  const jobs = WIDTHS.flatMap((width) => THEMES.map((theme) => ({ width, theme })));
+  const jobs = WIDTHS.flatMap((width) =>
+    THEMES.flatMap((theme) => [
+      { width, theme, part: '', walk: visit, on: server },
+      { width, theme, part: ', Mastery', walk: visitMastery, on: second },
+    ])
+  );
   const worker = async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {
-      const { screens, problems } = await sweep(browser, server.resolvedUrls.local[0], job.width, job.theme);
+      const { screens, problems } = await sweep(browser, job.on.resolvedUrls.local[0], job.walk, job.width, job.theme);
       total += screens;
       if (problems.length > 0) failed = true;
-      console.log(`${job.width}px ${job.theme}: ${screens} screens, ${problems.length} problems`);
+      console.log(`${job.width}px ${job.theme}${job.part}: ${screens} screens, ${problems.length} problems`);
       for (const p of problems.slice(0, 5)) console.log(`  ${p}`);
       if (problems.length > 5) console.log(`  and ${problems.length - 5} more`);
     }
@@ -223,7 +296,8 @@ try {
   await Promise.all(Array.from({ length: AT_ONCE }, worker));
 } finally {
   await browser?.close();
-  await server.close();
+  await Promise.all([server.close(), second.close()]);
+  await rm(withMastery, { recursive: true, force: true });
 }
 console.log(`${total} screens checked: ${failed ? 'FAILED' : 'all fit'}`);
 process.exitCode = failed ? 1 : 0;
