@@ -3,7 +3,6 @@ import {
   BoatPicture,
   DistressPicture,
   FlagsPicture,
-  LightsPicture,
   MarksPicture,
   ShapesPicture,
   SoundsPicture,
@@ -33,6 +32,9 @@ import { shuffle } from './shuffle';
 // (poolFor), settings, menu, exam and best scores follow. Its id must not be a
 // bank category or a syllabus card, which is what `pic-` is for, and must not
 // change: settings and best scores are stored under it.
+//
+// 'pic-lights' was one until 2026-12-24, and must not be used again: its best
+// scores are still in storage. src/drills/lights replaced it.
 export interface PictureDrill {
   id: string;
   title: string;
@@ -56,22 +58,6 @@ export const FRONT_PAGE_GROUPS = ['Rules of the road', 'Navigation', 'Signals', 
 export type FrontPageGroup = (typeof FRONT_PAGE_GROUPS)[number];
 
 export const PICTURE_DRILLS = [
-  {
-    id: 'pic-lights',
-    title: 'Night lights',
-    blurb: 'Say what a vessel is from the lights she shows at night.',
-    group: 'Rules of the road',
-    picture: LightsPicture,
-    questionIds: [
-      'nl-21', 'nl-22', 'nl-23', 'nl-24', 'nl-25', 'nl-26', 'nl-27',
-      'nl-28', 'nl-29', 'nl-30', 'nl-31', 'nl-32', 'nl-33',
-    ],
-    prompt: 'What is this vessel?',
-    prompts: {
-      // A still picture cannot flash.
-      'nl-33': 'One of these lights is flashing. What is this vessel?',
-    },
-  },
   {
     id: 'pic-shapes',
     title: 'Day shapes',

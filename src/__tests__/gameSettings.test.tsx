@@ -353,7 +353,7 @@ describe('the exam is fixed', () => {
     const block = [...document.querySelectorAll('h2')].find((h) => h.textContent === 'Exam')!.parentElement!;
     expect(block.querySelectorAll('input, select, fieldset')).toHaveLength(0);
     expect([...block.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Start exam']);
-    expect(block.textContent).toMatch(/(All 32 points, 15 seconds each|48 questions, 20 seconds each|One T-19 message|All \d+ pictures once, 15 seconds each)/);
+    expect(block.textContent).toMatch(/(All 32 points, 15 seconds each|48 questions, 20 seconds each|One T-19 message|All \d+ (pictures|vessels) once, 15 seconds each)/);
   });
 });
 

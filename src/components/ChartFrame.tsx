@@ -608,6 +608,38 @@ a.ct-icon { text-decoration: none; }
   .ct-quizbody.ct-has-visual { grid-template-columns: 320px minmax(0, 1fr); }
 }
 
+/* Night lights: the scene, with the options beside it once there is room and
+   the answer under both. The scene and the diagram are night in either theme. */
+.ct-lights { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 18px; align-items: start; }
+.ct-lights > .ct-instrument { padding: 10px; }
+.ct-scene { display: block; width: 100%; border-radius: var(--ct-radius-control); background: #050b1c; }
+@media (min-width: 1024px) {
+  .ct-lights { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 22px; }
+  .ct-lightsafter { grid-column: 1 / -1; }
+}
+.ct-lightsafter { display: grid; justify-items: start; gap: var(--ct-space-3); }
+.ct-lightsafter > .ct-feedbackbox { width: 100%; }
+/* 120 flashes a minute, as Rule 21(f) defines a flashing light. */
+.ct-flashing { animation: ct-flash 500ms step-end infinite; }
+@keyframes ct-flash { 0% { opacity: 1; } 50% { opacity: 0.08; } }
+.ct-lightspips { display: flex; gap: 4px; margin: 14px 0 0; }
+.ct-lightspips span { flex: 1; height: 6px; border-radius: var(--ct-radius-pill); background: var(--ct-track); }
+.ct-lightspips .is-done { background: var(--ct-progress); }
+.ct-lightspips .is-here { background: var(--ct-heading); }
+.ct-lightsplan {
+  width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start;
+  padding: 14px; border-radius: var(--ct-radius-control); background: #0b1c48; color: #f5f7fc; font-size: 15px;
+}
+@media (min-width: 560px) { .ct-lightsplan { grid-template-columns: 190px minmax(0, 1fr); } }
+.ct-lightsplan > svg { display: block; width: 100%; max-width: 190px; border-radius: var(--ct-radius-control); background: #050b1c; }
+.ct-lightsplan p { margin: 0 0 6px; color: #c3cfe8; }
+.ct-lightsplan ul { list-style: none; margin: 0; padding: 0; }
+.ct-lightsplan li { display: flex; gap: 9px; align-items: center; padding: 5px 0; border-bottom: 1px solid #2b4078; }
+.ct-lightsplan i { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+.ct-lightsplan li > :last-child { margin-left: auto; white-space: nowrap; color: #c3cfe8; }
+.ct-lightsmissed { list-style: none; margin: 8px 0 0; padding: 0; }
+.ct-lightsmissed li { display: grid; gap: 2px; padding: 9px 0; border-bottom: 1px solid color-mix(in srgb, var(--ct-line) 45%, transparent); }
+
 /* Compass body: the rose leads and takes the wider column. */
 .ct-rosebody {
   display: grid; grid-template-columns: 1fr; gap: 22px;

@@ -140,6 +140,25 @@ async function visit(page, check) {
     await check(`${name}, exam`);
   }
 
+  // Night lights again, answered 21 times: every vessel's name, options and list
+  // of lights, and an exam result with all of them missed.
+  await game('Night lights');
+  await pick('Endless');
+  await button('Start practice');
+  for (let i = 0; i < 21; i++) {
+    await click('.ct-option');
+    await check(`Night lights, vessel ${i + 1}, answered`);
+    await button('Next question');
+  }
+  await button('Finish');
+  await button('Back to the menu');
+  await button('Start exam');
+  for (let i = 0; i < 21; i++) {
+    await click('.ct-option');
+    await click('.ct-lightsafter > .ct-solid');
+  }
+  await check('Night lights, exam result');
+
   await top('About');
   await check('About');
   await button('See the full photo credits');

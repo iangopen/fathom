@@ -1,5 +1,6 @@
 import { PICTURE_DRILLS, PictureDrillId } from './pictureDrills';
 import { ROUNDS } from '../drills/bells/table';
+import { VESSELS } from '../drills/lights/table';
 import { DEFAULT_PACE, PACES, WAYS } from '../drills/semaphore/table';
 
 // What each game lets a player set before a practice run. This is the one
@@ -119,11 +120,32 @@ const pictureSettings = (pictures: number): readonly Setting[] =>
           : s
       );
 
+// Night lights has the same three, but its vessels are asked from a new side
+// each time, so a run is a number of questions and not a list of pictures.
+const LIGHTS_SETTINGS = [
+  {
+    id: 'questions',
+    label: 'Questions',
+    choices: [
+      { id: '10', label: '10', hint: 'Ten vessels, each seen from a random side.' },
+      { id: '20', label: '20', hint: `Twenty of the ${VESSELS.length} vessels, each seen from a random side.` },
+      { id: 'endless', label: 'Endless', hint: 'Every vessel, over and over, from a new side each time. Press Finish when you are done.' },
+    ],
+    initial: '10',
+  },
+  PICTURE_SETTINGS[1],
+  {
+    ...PICTURE_SETTINGS[2],
+    choices: [{ id: 'off', label: 'Off', hint: 'The vessels come in random order.' }, PICTURE_SETTINGS[2].choices[1]],
+  },
+] as const;
+
 // Keyed by the drill's id in ./games. A game's is also its syllabus card.
 export const GAME_SETTINGS = {
   ...(Object.fromEntries(
     PICTURE_DRILLS.map((d) => [d.id, pictureSettings(d.questionIds.length)])
   ) as unknown as Record<PictureDrillId, typeof PICTURE_SETTINGS>),
+  'night-lights': LIGHTS_SETTINGS,
   compass: [time('60'), POINTS, rose('North stays up.')],
   relative: [time('60'), POINTS, rose('Dead ahead stays up. Port red, starboard green.')],
   bells: [

@@ -104,7 +104,6 @@ describe('the lists', () => {
     }
     expect(new Set(all).size).toBe(all.length);
     expect(Object.fromEntries(PICTURE_DRILLS.map((d) => [d.title, d.questionIds.length]))).toEqual({
-      'Night lights': 13,
       'Day shapes': 12,
       'Sound signals': 13,
       'Buoys and marks': 12,
@@ -165,14 +164,11 @@ describe("the drills' own prompts", () => {
       'ss-01': ['one'],
       'ss-02': ['one'],
       'ss-03': ['one'],
-      // "One of these lights is flashing": a still picture cannot flash, and
-      // she shows five.
-      'nl-33': ['One'],
     });
     // The rule has something to bite on: every picture is described in these
     // words, and nearly every bank prompt uses them.
     for (const q of inDrill) expect(q.words.match(SEEN), q.id).toBeTruthy();
-    expect(inDrill.filter((q) => question(q.id).prompt.match(SEEN)).length).toBeGreaterThan(70);
+    expect(inDrill.filter((q) => question(q.id).prompt.match(SEEN)).length).toBeGreaterThan(60);
   });
 
   it('with the description, tell every question in a drill from the others', () => {
@@ -352,18 +348,18 @@ describe('practice', () => {
 
   it('Focus on weak ones asks them first, weakest first, and still fills the run', () => {
     const items = {
-      'nl-30': { answered: 4, correct: 1 },
-      'nl-22': { answered: 4, correct: 0 },
-      'nl-25': { answered: 4, correct: 4 },
-      'nl-01': { answered: 4, correct: 0 }, // weak, but not in the drill
+      'ds-10': { answered: 4, correct: 1 },
+      'ds-03': { answered: 4, correct: 0 },
+      'vt-02': { answered: 4, correct: 4 },
+      'ds-12': { answered: 4, correct: 0 }, // weak, but not in the drill
     };
     const ledger = JSON.stringify({ version: 2, cats: {}, items, days: [] });
-    for (const [questions, length] of [['10', 10], ['all', 13], ['endless', 13]] as const) {
+    for (const [questions, length] of [['10', 10], ['all', 12], ['endless', 12]] as const) {
       localStorage.setItem(LEDGER, ledger);
-      open('pic-lights', { questions, weak: 'on' });
+      open('pic-shapes', { questions, weak: 'on' });
       click('Start practice');
       const ids = run(length);
-      expect(ids.slice(0, 2), questions).toEqual(['nl-22', 'nl-30']);
+      expect(ids.slice(0, 2), questions).toEqual(['ds-03', 'ds-10']);
       expect(new Set(ids).size, questions).toBe(length);
       cleanup();
     }
@@ -430,7 +426,7 @@ describe('the ledger', () => {
 });
 
 describe('axe', () => {
-  it.each(['pic-lights', 'pic-marks', 'pic-distress'] as const)('finds nothing on the %s menu, a question and its answer', async (id) => {
+  it.each(['pic-shapes', 'pic-marks', 'pic-distress'] as const)('finds nothing on the %s menu, a question and its answer', async (id) => {
     vi.useRealTimers();
     open(id, { clock: 'none', weak: 'on' });
     const violations = async () => (await axe.run(document.body)).violations.map((v) => v.id);

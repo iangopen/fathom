@@ -282,10 +282,10 @@ describe('the stored paper', () => {
 });
 
 describe('links to drills', () => {
-  it('each topic with a picture drill links to it, and the rest to nothing', () => {
+  it('each topic with a drill links to it, and the rest to nothing', () => {
     expect(Object.fromEntries(QUIZ_TOPICS.map((t) => [t, drillForTopic(t)?.id]))).toEqual({
       hierarchy: undefined,
-      lights: 'pic-lights',
+      lights: 'night-lights',
       types: 'pic-shapes',
       shapes: 'pic-shapes',
       sound: 'pic-sounds',
