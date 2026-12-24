@@ -3123,7 +3123,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     ],
     correctAnswer: 'A Type I offshore life jacket',
     explanation:
-      'Life-saving equipment: The deep collar is the offshore jacket. It carries the most buoyancy of the wearable types, 22 pounds for an adult, and it is built to turn most unconscious wearers face-up - the collar is the part doing that work. It is the device for open water where rescue may be hours away.',
+      'Life-saving equipment: The deep collar is the offshore jacket. It carries the most buoyancy of the older wearable types, 22 pounds for an adult in foam, and it is built to turn most unconscious wearers face-up - the collar is the part doing that work. It is the older label for open water where rescue may be hours away. New designs are no longer approved as Type I; Level 100 has replaced it.',
   },
   {
     id: 'pf-02',
@@ -3178,7 +3178,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     category: 'pfd-types',
     level: 1,
     prompt:
-      'This device is worn flat and deflated, with suspender straps, a small gas cylinder and a pull tab. Under the older labelling, what is it?',
+      'This device is worn flat and deflated, with suspender straps, a small gas cylinder and a pull tab. Its older label says it counts only while it is worn. What is it?',
     options: [
       'A Type V special-use device',
       'A Type I offshore life jacket',
@@ -3187,7 +3187,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     ],
     correctAnswer: 'A Type V special-use device',
     explanation:
-      'Life-saving equipment: An inflatable is a special-use device. It is comfortable enough to be worn all day, which is its whole argument, and once inflated many of them give more buoyancy than a foam jacket. The catch is on its own label: a special-use device only counts toward the boat\'s requirement when it is worn as that label says.',
+      'Life-saving equipment: Inflatables were also approved as Types I, II and III, so the shape alone does not settle it; the label does. A Type V is approved with conditions, and "only when worn" is the usual one on an inflatable. It is comfortable enough to be worn all day, which is its whole argument, and once inflated many of them give more buoyancy than a foam jacket.',
   },
   {
     id: 'pf-06',
@@ -3196,30 +3196,31 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     prompt: 'Which of the wearable types is designed to turn most unconscious wearers face-up?',
     options: [
       'Type I',
+      'Type II',
       'Type III',
-      'Type IV',
       'None of them will turn an unconscious wearer',
     ],
     correctAnswer: 'Type I',
     explanation:
-      'Life-saving equipment: Turning an unconscious wearer face-up is what separates the offshore jacket from the rest. A Type II will turn some wearers, though not as reliably; a Type III is not designed to and generally will not. It is the difference between a device that keeps you alive while you are conscious and one that keeps you alive when you are not.',
+      'Life-saving equipment: Turning most unconscious wearers face-up is what separates the offshore jacket from the rest. A Type II is intended to turn only some wearers; a Type III is not required to turn anyone. It is the difference between a device that keeps you alive while you are conscious and one that keeps you alive when you are not.',
   },
   {
     id: 'pf-07',
     category: 'pfd-types',
     level: 3,
-    prompt: 'What is the minimum buoyancy of an adult Type I offshore life jacket?',
+    prompt:
+      'What is the minimum buoyancy of an adult Type I offshore life jacket filled with foam?',
     options: ['22 pounds', '15.5 pounds', '7 pounds', '35 pounds'],
     correctAnswer: '22 pounds',
     explanation:
-      'Life-saving equipment: 22 pounds for an adult offshore jacket, against 15.5 for a near-shore vest or a flotation aid. The extra buoyancy is what floats a person high enough for the collar to do its work, and it is most of the reason the offshore jacket is as bulky as it is.',
+      'Life-saving equipment: 22 pounds for an adult offshore jacket in foam, against 15.5 for a near-shore vest or a flotation aid. The extra buoyancy is what floats a person high enough for the collar to do its work, and it is most of the reason the offshore jacket is as bulky as it is. An inflatable Type I has to give more, 34 pounds.',
   },
   {
     id: 'pf-08',
     category: 'pfd-types',
     level: 1,
     prompt:
-      'Which wearable type is intended for calm inland water where a quick rescue is likely, and carries 15.5 pounds of buoyancy for an adult?',
+      'Which wearable type is intended for calm inland water where a quick rescue is likely, and carries 15.5 pounds of buoyancy for an adult in foam?',
     options: [
       'Type II - the near-shore vest',
       'Type I - the offshore life jacket',
@@ -3236,13 +3237,12 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'Why can a Type IV device never be counted as one of the wearable PFDs a boat carries?',
     options: [
-      'It is designed to be thrown to a person in the water, not worn, so it does nothing for someone who is knocked overboard unconscious',
+      'It is thrown to someone in the water rather than worn',
       'It has too little buoyancy to hold up an adult',
       'It is approved only for vessels under 16 feet',
-      'It is approved only for use on inland waters',
+      'It is made only to mark where a person went overboard',
     ],
-    correctAnswer:
-      'It is designed to be thrown to a person in the water, not worn, so it does nothing for someone who is knocked overboard unconscious',
+    correctAnswer: 'It is thrown to someone in the water rather than worn',
     explanation:
       'Life-saving equipment: A throwable has to be thrown by somebody who saw you go. Boats 16 feet and over carry at least one throwable IN ADDITION to a wearable device for every person aboard - it is an extra, not a substitute, and the two requirements are counted separately.',
   },
@@ -3252,14 +3252,14 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'Under what condition does a Type V special-use device satisfy the carriage requirement?',
     options: [
-      'Only when it is worn, and worn in the way its own label specifies',
+      'Only when it is used as its label says, worn if the label says so',
       'Only when it is stowed where it can be reached within 30 seconds',
-      'Only on vessels under 26 feet',
+      'Only when it is carried on a vessel under 26 feet',
       'It always satisfies it, the same as any other type',
     ],
-    correctAnswer: 'Only when it is worn, and worn in the way its own label specifies',
+    correctAnswer: 'Only when it is used as its label says, worn if the label says so',
     explanation:
-      'Life-saving equipment: A special-use device counts only while it is being worn as labelled - that condition is printed on the device itself, and the label is part of the approval. An inflatable in a cockpit locker is not a life jacket for legal purposes and is not one in practice either.',
+      'Life-saving equipment: A Type V is approved for restricted uses, and it counts only when used in accordance with its approval label (33 CFR 175.15). On an inflatable or a hybrid that usually means it must be worn; on a paddling vest it may name the activity. An inflatable marked "only when worn" and left in a locker does not count at all.',
   },
   {
     id: 'pf-11',
@@ -3268,14 +3268,14 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     prompt:
       'You are crossing offshore in cold water, hours from the nearest help, and you may end up in the water for a long time. Which device do you want?',
     options: [
-      'An offshore life jacket - Type I, or Level 150 under the new labelling',
+      'An offshore jacket - Type I, or Level 150 or higher',
       'A flotation aid - Type III, or Level 70',
       'A throwable cushion, kept within reach',
       'Any device, provided one is aboard for each person',
     ],
-    correctAnswer: 'An offshore life jacket - Type I, or Level 150 under the new labelling',
+    correctAnswer: 'An offshore jacket - Type I, or Level 150 or higher',
     explanation:
-      'Life-saving equipment: Offshore, cold, and a long wait is exactly the case the offshore jacket was designed for: the most buoyancy, the best chance of turning you face-up, and enough freeboard to keep your mouth clear in a sea. Comfort matters less on a passage where you are not wearing it to move around in.',
+      'Life-saving equipment: Offshore, cold, and a long wait is the case the offshore jacket was designed for: the most buoyancy, the best chance of turning you face-up, and enough freeboard to keep your mouth clear in a sea. On the new scale, Level 100 is described for waiting in sheltered water, Level 150 for general use and foul weather, and Level 275 for extreme conditions offshore.',
   },
   {
     id: 'pf-12',
@@ -3300,15 +3300,14 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     prompt:
       'The Coast Guard is retiring the Type I to Type V codes. What is replacing them on new labels?',
     options: [
-      'Performance levels - 50, 70, 100 and 150 - with the higher number meaning more performance in rougher water',
+      'Performance levels, such as 50, 70 and 100',
       'A pass or fail approval mark with no grading between devices',
       'A colour code, with orange for offshore and yellow for inland',
-      'The buoyancy in pounds, printed on its own with no other classification',
+      'The buoyancy in pounds, with no other classification',
     ],
-    correctAnswer:
-      'Performance levels - 50, 70, 100 and 150 - with the higher number meaning more performance in rougher water',
+    correctAnswer: 'Performance levels, such as 50, 70 and 100',
     explanation:
-      'Life-saving equipment: The new labels carry a performance level and a set of icons showing where the device should and should not be used. The numbers run 50, 70, 100 and 150, and they climb with buoyancy and with the ability to right and support a wearer. The scheme lines the United States up with the international one.',
+      'Life-saving equipment: The new labels carry a performance level and a set of icons showing where the device should and should not be used. The number is the least buoyancy in newtons, so Level 70 is about 16 pounds, and a higher number means more support in rougher water. Since 2025 new designs have been approved to Levels 50, 70 and 100, which lines the United States up with Canada and the international standard.',
   },
   {
     id: 'pf-14',
@@ -3319,7 +3318,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     options: ['Type I', 'Type III', 'Type IV', 'Type V'],
     correctAnswer: 'Type I',
     explanation:
-      'Life-saving equipment: Level 150 is the offshore end of the scale, where the Type I jacket sat - most buoyancy, best chance of turning an unconscious wearer. Level 70 sits roughly where the flotation aid was, and Level 50 covers the special-use devices for sheltered water and strong swimmers. The mapping is approximate, because the tests behind the two schemes are not identical.',
+      'Life-saving equipment: 150 newtons is about 34 pounds, what an adult inflatable Type I has to give, and a Level 150 turns an unconscious wearer without any help from them. Level 70 sits roughly where the flotation aid was, and Level 50 is for competent swimmers with help close by. The mapping is approximate, because the tests behind the two schemes are not identical, and Level 100 is the one that formally took over from Type I.',
   },
   {
     id: 'pf-15',
@@ -3328,15 +3327,14 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     prompt:
       'Your life jackets are labelled with the old type codes. Are they still acceptable now that performance levels are appearing?',
     options: [
-      'Yes - an approved device labelled with a type remains acceptable; the change is to how new devices are labelled',
+      'Yes - the change is to how new devices are approved and labelled',
       'No - every device must be relabelled or replaced before the boat may be used',
-      'Only for vessels under 26 feet',
+      'Only on vessels under 26 feet',
       'Only on inland waters, not offshore',
     ],
-    correctAnswer:
-      'Yes - an approved device labelled with a type remains acceptable; the change is to how new devices are labelled',
+    correctAnswer: 'Yes - the change is to how new devices are approved and labelled',
     explanation:
-      'Life-saving equipment: The transition is a labelling change, not a recall. Type-marked devices in good condition remain approved and remain legal, which is why both schemes are aboard boats at the same time and why a candidate has to be able to read either. What has always mattered more than the label is condition: a jacket with rotted webbing or a fired cylinder is no jacket at all.',
+      'Life-saving equipment: The transition is not a recall. A Type-marked device in good condition stays approved and stays legal, which is why both schemes are aboard boats at the same time and why a candidate has to be able to read either. What has always mattered more than the label is condition: a jacket with rotted webbing or a fired cylinder is no jacket at all.',
   },
   {
     id: 'pf-16',
@@ -3344,12 +3342,12 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     level: 3,
     prompt: 'What do the icons on a new performance-level label tell you?',
     options: [
-      'Where the device is suitable to use, and what it should not be relied on for',
-      'The date the device was manufactured and the date it expires',
+      'Where the device suits, and what it should not be used for',
+      'The date the device was made and the date it expires',
       'The name of the laboratory that tested the device',
       'The size of vessel the device may be carried aboard',
     ],
-    correctAnswer: 'Where the device is suitable to use, and what it should not be relied on for',
+    correctAnswer: 'Where the device suits, and what it should not be used for',
     explanation:
       'Life-saving equipment: The icon panel is the plain-language half of the new label - the water the device is meant for, whether it must be worn to count, whether it needs to be inflated, and warnings such as its not being intended to turn an unconscious wearer. It exists because "Type III" told a first-time buyer nothing at all.',
   },
@@ -3363,13 +3361,12 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     prompt:
       'Under the federal rule, when must a child under 13 aboard a recreational vessel be wearing a Coast Guard-approved PFD?',
     options: [
-      'Whenever the vessel is underway, unless the child is below decks or in an enclosed cabin',
-      'Only when the vessel is more than a mile from shore',
-      'Only on vessels under 16 feet',
+      'Whenever under way, unless below decks or in an enclosed cabin',
+      'Only when the vessel is under way more than a mile from shore',
+      'Only on vessels of less than 16 feet',
       'Only when the child cannot swim',
     ],
-    correctAnswer:
-      'Whenever the vessel is underway, unless the child is below decks or in an enclosed cabin',
+    correctAnswer: 'Whenever under way, unless below decks or in an enclosed cabin',
     explanation:
       'Life-saving equipment: A child under 13 must be wearing an appropriate approved PFD while the vessel is underway, unless below decks or in an enclosed cabin. Where a state has its own statute setting an age for children to wear one, the state\'s rule applies on its waters instead - so the age can differ from state to state, but the rule itself is everywhere.',
   },
@@ -3386,7 +3383,7 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     ],
     correctAnswer: 'Child - 30 to 50 pounds',
     explanation:
-      'Life-saving equipment: Children\'s devices are sized by weight, not age: infant under 30 pounds, child 30 to 50, youth 50 to 90, and adult above that. The weight range is printed on the label, which is where the fit requirement is read from - and on either labelling scheme, Type or Level.',
+      'Life-saving equipment: Children\'s devices are sized by weight, not age. The older labels run infant under 30 pounds, child 30 to 50, youth 50 to 90, and adult above that. The newer Level labels draw the lines a little differently, with child at 33 to 55 pounds and youth at 55 to 88, so read the range on the jacket itself. At 40 pounds it is a child\'s size on either.',
   },
   {
     id: 'pf-19',
@@ -3395,12 +3392,12 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     prompt:
       'An adult life jacket is put on a 45-pound child, with every strap cinched as tight as it goes. Does it meet the carriage requirement for that child?',
     options: [
-      'No - a PFD must be of an appropriate size and fit for the wearer, as marked on its label',
+      'No - it must be the right size for the wearer, as its label shows',
       'Yes - any approved wearable counts for any person aboard',
-      'Yes, provided the child is also wearing a whistle',
+      'Yes, as long as the straps hold it and the child has a whistle',
       'Only on inland waters',
     ],
-    correctAnswer: 'No - a PFD must be of an appropriate size and fit for the wearer, as marked on its label',
+    correctAnswer: 'No - it must be the right size for the wearer, as its label shows',
     explanation:
       'Life-saving equipment: Each required PFD has to be of an appropriate size and fit for the person it is meant for, as marked on the approval label. An adult jacket on a small child rides up over the face and the child can slip straight out of it, which is the exact failure the size rule is written against.',
   },
@@ -3411,12 +3408,12 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     prompt:
       'You have fastened a life jacket on someone. What is the quick check that it actually fits?',
     options: [
-      'Lift it by the shoulders - it should not ride up past the chin or ears',
+      'Lift it by the shoulders - it should not ride over the chin',
       'Check that you can fit a fist between the jacket and the chest',
       'Make sure the bottom edge reaches below the hips',
       'Have them take a deep breath and check the straps do not creak',
     ],
-    correctAnswer: 'Lift it by the shoulders - it should not ride up past the chin or ears',
+    correctAnswer: 'Lift it by the shoulders - it should not ride over the chin',
     explanation:
       'Life-saving equipment: Fastened and snug, a jacket lifted at the shoulders should stay put. If it slides up over the chin or the ears it is too big or too loose, and in the water it will do the same thing - float up round the head instead of holding the wearer\'s mouth clear.',
   },
@@ -3427,16 +3424,16 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     id: 'pf-21',
     category: 'pfd-types',
     level: 3,
-    prompt: 'Who are inflatable life jackets NOT approved for?',
+    prompt: 'Who are the older, Type-marked inflatable life jackets NOT approved for?',
     options: [
-      'Anyone under 16, or anyone weighing less than 80 pounds',
-      'Anyone over 60',
+      'Anyone under 16, or 80 pounds or lighter',
+      'Anyone who weighs more than 200 pounds',
       'Anyone on inland waters',
       'Anyone operating a vessel over 26 feet',
     ],
-    correctAnswer: 'Anyone under 16, or anyone weighing less than 80 pounds',
+    correctAnswer: 'Anyone under 16, or 80 pounds or lighter',
     explanation:
-      'Life-saving equipment: Inflatables are not approved for people under 16 or under 80 pounds. An inflatable needs its wearer to fire it or to rely on an automatic system, and a child in the water unexpectedly cannot be counted on for either - which is why every child\'s device is inherently buoyant foam.',
+      'Life-saving equipment: The older inflatables are approved for people of at least 16 who weigh more than 80 pounds, and they are not right for anyone who cannot swim. An inflatable needs its wearer to fire it, or to rely on an automatic system. The newer standard does allow some inflatables made for younger wearers, so the label on the jacket has the last word; for a child, foam is still the usual choice.',
   },
   {
     id: 'pf-22',
@@ -3444,13 +3441,12 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What is the difference between a manual and an automatic inflatable life jacket?',
     options: [
-      'A manual one inflates only when the wearer pulls the tab; an automatic one also fires by itself when it is immersed',
+      'A manual one needs its tab pulled; an automatic one also fires in water',
       'A manual one is inflated by mouth only; an automatic one uses a gas cylinder',
       'A manual one is for inland water and an automatic one is for offshore',
       'There is no difference except the colour of the pull tab',
     ],
-    correctAnswer:
-      'A manual one inflates only when the wearer pulls the tab; an automatic one also fires by itself when it is immersed',
+    correctAnswer: 'A manual one needs its tab pulled; an automatic one also fires in water',
     explanation:
       'Life-saving equipment: Both fire the same gas cylinder. A manual inflatable waits for the wearer to pull the tab, which a person knocked unconscious cannot do; an automatic one has a water-sensing mechanism that fires it on immersion, and can still be pulled by hand. Both carry an oral tube as the fallback.',
   },
@@ -3460,13 +3456,12 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'What must be true of an inflatable life jacket for it to be in serviceable condition?',
     options: [
-      'Its inflation system is armed with a full gas cylinder, its status indicators show it ready, and its oral tube and chamber are sound',
+      'It is armed with a full cylinder, and its indicators show ready',
       'It has been inflated at least once in the past season',
-      'It is stored inflated so that it is ready to wear',
-      'It has a manufacturer\'s receipt kept aboard',
+      'It is stored inflated, so that it is ready to be worn at once',
+      'It has a service certificate dated within the past year',
     ],
-    correctAnswer:
-      'Its inflation system is armed with a full gas cylinder, its status indicators show it ready, and its oral tube and chamber are sound',
+    correctAnswer: 'It is armed with a full cylinder, and its indicators show ready',
     explanation:
       'Life-saving equipment: An inflatable is only serviceable with a properly armed system and a full cylinder, working status indicators, a chamber that holds air, an unobstructed oral tube and a manual pull that can be reached. The status indicator - usually a green tab or window - is the part you check before every trip, because a fired or missing cylinder looks exactly like a good one from the outside.',
   },
@@ -3476,13 +3471,12 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'Your inflatable fired when you went over the side. What has to happen before it counts as a life jacket again?',
     options: [
-      'It must be rearmed with a new cylinder and fresh firing parts, then checked, before it is worn again',
+      'It must be rearmed with a new cylinder and firing parts',
       'Nothing - once dry it can be deflated and worn as before',
       'It must be sent to the Coast Guard for re-approval',
       'It can be worn as it is, inflated by mouth when needed',
     ],
-    correctAnswer:
-      'It must be rearmed with a new cylinder and fresh firing parts, then checked, before it is worn again',
+    correctAnswer: 'It must be rearmed with a new cylinder and firing parts',
     explanation:
       'Life-saving equipment: A fired cylinder is empty. Until the jacket is rearmed - a new cylinder, and on an automatic the water-sensing cartridge too - it is not properly armed and so not serviceable. Rearming kits are sold for exactly this, and carrying one aboard is how a jacket that saved you once is ready to do it again.',
   },
@@ -3492,13 +3486,12 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What is the oral inflation tube on an inflatable life jacket for?',
     options: [
-      'To inflate or top up the chamber by mouth if the cylinder fails, or to add air after it fires',
+      'To inflate or top up the chamber by mouth',
       'To let air out slowly so the jacket sinks for storage',
-      'To blow a distress signal, like a whistle',
+      'To blow a loud signal, in place of a whistle',
       'To test the gas cylinder before each trip',
     ],
-    correctAnswer:
-      'To inflate or top up the chamber by mouth if the cylinder fails, or to add air after it fires',
+    correctAnswer: 'To inflate or top up the chamber by mouth',
     explanation:
       'Life-saving equipment: The oral tube is the backup to the gas: it inflates the chamber by mouth if the cylinder does not fire, and tops it up if it has softened. It is also how the jacket is deflated after use - the cap reversed on the valve. That it must be unobstructed is part of the serviceability requirement.',
   },
@@ -3511,13 +3504,12 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     prompt:
       'An old foam jacket has a torn cover with foam showing, and the foam inside has gone hard. Does it still count toward the carriage requirement?',
     options: [
-      'No - a PFD with torn fabric that could let buoyant material escape, or hardened or waterlogged filling, is not serviceable',
+      'No - damage like that makes it unserviceable',
       'Yes - it is still Coast Guard approved, so it counts',
       'Yes, provided it is kept as a spare rather than worn',
       'Only if it is also marked with a performance level',
     ],
-    correctAnswer:
-      'No - a PFD with torn fabric that could let buoyant material escape, or hardened or waterlogged filling, is not serviceable',
+    correctAnswer: 'No - damage like that makes it unserviceable',
     explanation:
       'Life-saving equipment: Approval is not enough - a required PFD must be serviceable and legibly marked with its approval number. Tears that can let foam escape, filling that has hardened, shrunk or become waterlogged, rotten straps and broken buckles all take it out of the count, because each is lost buoyancy or a jacket that will not stay on.',
   },
@@ -3528,13 +3520,12 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     prompt:
       'The wearable life jackets are still in their plastic wrap, locked in a forward locker. What does the stowage rule require?',
     options: [
-      'Wearable PFDs must be readily accessible, and the throwable must be immediately available',
+      'They must be readily accessible, in reach in an emergency',
       'Any stowage is acceptable as long as the right number is aboard',
       'They must be kept in their original packaging to stay approved',
       'Only the throwable has a stowage requirement',
     ],
-    correctAnswer:
-      'Wearable PFDs must be readily accessible, and the throwable must be immediately available',
+    correctAnswer: 'They must be readily accessible, in reach in an emergency',
     explanation:
       'Life-saving equipment: The rule sets two standards. Wearables must be readily accessible - reachable in an emergency without digging, unwrapping or unlocking. The throwable must be immediately available, because it is useful only in the first few seconds after someone goes over. Jackets in shrink-wrap in a locked locker meet neither.',
   },
@@ -3544,13 +3535,12 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     level: 3,
     prompt: 'A 17-foot canoe carries a wearable PFD for each person. Does it also need a throwable?',
     options: [
-      'No - canoes and kayaks 16 feet or more are exempt from carrying the additional throwable',
+      'No - canoes and kayaks are exempt from the throwable',
       'Yes - every vessel 16 feet or more must carry a throwable',
       'Yes, but only on coastal waters',
       'No - canoes are exempt from carrying any PFD at all',
     ],
-    correctAnswer:
-      'No - canoes and kayaks 16 feet or more are exempt from carrying the additional throwable',
+    correctAnswer: 'No - canoes and kayaks are exempt from the throwable',
     explanation:
       'Life-saving equipment: The throwable is required on vessels 16 feet and over, with an exemption for canoes and kayaks of that length. The wearable for each person still applies to them - the exemption is from the throwable only, which is the whole of what it covers.',
   },
@@ -3573,11 +3563,17 @@ const pfdTypesQuestions: ColregsQuestion[] = [
     id: 'pf-30',
     category: 'pfd-types',
     level: 3,
-    prompt: 'A new life jacket is labelled Level 100. Which of the older type codes is it closest to?',
-    options: ['Type II', 'Type I', 'Type IV', 'Type V'],
-    correctAnswer: 'Type II',
+    prompt:
+      'A new life jacket is labelled Level 100. Which of the older type codes did that level replace?',
+    options: [
+      'Type I',
+      'Type III',
+      'Type IV',
+      'Type V',
+    ],
+    correctAnswer: 'Type I',
     explanation:
-      'Life-saving equipment: Level 100 sits between the flotation aid and the offshore jacket, where the Type II near-shore vest was: more support than a Level 70, and some ability to turn a wearer, without the full buoyancy of a Level 150. Both labels are current, and a boat may carry either, so the mapping has to be known in both directions.',
+      'Life-saving equipment: When the Coast Guard adopted the new standards, effective January 2025, Level 100 approval took the place of Type I approval, with the same basic requirements. 100 newtons is about 22 pounds, the buoyancy of an adult Type I in foam. Type I jackets already aboard still count while they are serviceable, so a boat may carry either label.',
   },
 ];
 
