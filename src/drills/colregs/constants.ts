@@ -3860,10 +3860,15 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
     level: 1,
     prompt:
       'What is the distance from the waterline up to the lowest point of the gunwale called?',
-    options: ['Freeboard', 'Draft', 'Beam', 'Trim'],
+    options: [
+      'Freeboard',
+      'Draft',
+      'Beam',
+      'Air draft',
+    ],
     correctAnswer: 'Freeboard',
     explanation:
-      'Hull and deck: Freeboard is how much boat there is between the sea and the deck edge - the margin before water comes aboard. Loading a boat down reduces it, which is why an overloaded boat is dangerous in a chop long before it is anywhere near sinking.',
+      'Hull and deck: Freeboard is how much boat there is between the sea and the deck edge - the margin before water comes aboard. Loading a boat down reduces it, which is why an overloaded boat is dangerous in a chop long before it is anywhere near sinking. Air draft is a different height, from the waterline to the highest point of the boat, and it is what has to fit under a bridge.',
   },
   {
     id: 'dk-07',
@@ -3883,7 +3888,7 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
     options: ['The rudder', 'The keel', 'The tiller', 'The transom'],
     correctAnswer: 'The rudder',
     explanation:
-      'Hull and deck: The rudder is the blade in the water. The tiller or the wheel is what the helmsman holds; the rudder is what it moves. A boat with no way on has no water flowing past the rudder, which is why steering does nothing until she is moving.',
+      'Hull and deck: The rudder is the blade in the water. The tiller or the wheel is what the helmsman holds; the rudder is what it moves. It works by turning the water that flows past it, which is why steering does little until the boat is moving or her propeller is pushing water over the blade.',
   },
   {
     id: 'dk-09',
@@ -3920,7 +3925,12 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
     category: 'deck-seamanship',
     level: 1,
     prompt: 'What is the middle part of a boat, along her length, called?',
-    options: ['Amidships', 'Abeam', 'Abaft', 'Aloft'],
+    options: [
+      'Amidships',
+      'Abeam',
+      'Abaft',
+      'Athwartships',
+    ],
     correctAnswer: 'Amidships',
     explanation:
       'Hull and deck: Amidships is the middle of the boat between bow and stern. The word turns up again at the helm, where "midships" means to bring the rudder back to the centreline rather than to go anywhere near the middle of the boat.',
@@ -3961,12 +3971,12 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What is a hitch?',
     options: [
-      'A knot that makes a rope fast to an object such as a ring, a rail or a spar',
+      'A knot that makes a rope fast to a ring, a rail or a spar',
       'A knot that joins two ropes of different sizes',
       'The free end of a rope, the end not in use',
       'A heavy rope used for towing or mooring',
     ],
-    correctAnswer: 'A knot that makes a rope fast to an object such as a ring, a rail or a spar',
+    correctAnswer: 'A knot that makes a rope fast to a ring, a rail or a spar',
     explanation:
       'Rigging: A hitch attaches a rope to something that is not another rope - a clove hitch round a piling, a rolling hitch on a spar. Most hitches depend on the object they are tied round; take that away and they fall apart, which is exactly what separates them from bends.',
   },
@@ -3976,14 +3986,14 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What is the bitter end of a rope?',
     options: [
-      'The free end - the last of the rope, the end not made fast or in use',
+      'The free end of the rope, the one not made fast',
       'The end permanently spliced to the anchor',
       'The middle of the rope, where it is doubled back',
-      'The end that has been whipped to stop it fraying',
+      'The end that has an eye spliced into it',
     ],
-    correctAnswer: 'The free end - the last of the rope, the end not made fast or in use',
+    correctAnswer: 'The free end of the rope, the one not made fast',
     explanation:
-      'Rigging: The bitter end is the tail - the end you are left holding. The phrase comes off the bitts an anchor cable was made fast to: run the cable out to the bitter end and there is nothing left to pay out, which is where the everyday saying comes from.',
+      'Rigging: The bitter end is the tail, the very last of the rope - the end you are left holding. The phrase comes off the bitts an anchor cable was made fast to: run the cable out to the bitter end and there is nothing left to pay out, which is where the everyday saying comes from.',
   },
   {
     id: 'dk-17',
@@ -3991,15 +4001,14 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What is the standing part of a rope?',
     options: [
-      'The part not being worked - the length between the working end and the bitter end',
-      'The part of the rope already made fast to a cleat',
+      'The long, inactive part that is not being worked',
       'The end being used to tie the knot',
+      'The short tail left over once a knot is tied',
       'A loop formed when the rope crosses itself',
     ],
-    correctAnswer:
-      'The part not being worked - the length between the working end and the bitter end',
+    correctAnswer: 'The long, inactive part that is not being worked',
     explanation:
-      'Rigging: The standing part is the inactive length, as against the working end that is doing the tying. Every knot description depends on the pair: "pass the working end round the standing part" is a sentence that means nothing unless both words are solid.',
+      'Rigging: The standing part is the long, inactive length of the rope, whether it lies loose or is already made fast, as against the working end that is doing the tying. Every knot description depends on the pair: "pass the working end round the standing part" is a sentence that means nothing unless both words are solid.',
   },
   {
     id: 'dk-18',
@@ -4007,12 +4016,12 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What is a bight?',
     options: [
-      'A curve or slack loop in a rope where the ends do not cross',
+      'A curve in a rope where the ends do not cross',
       'A loop where the rope crosses over itself',
       'The free end of the rope',
       'A knot tied in the middle of a rope',
     ],
-    correctAnswer: 'A curve or slack loop in a rope where the ends do not cross',
+    correctAnswer: 'A curve in a rope where the ends do not cross',
     explanation:
       'Rigging: A bight is a U in the rope - a curve with no crossing. Let the two parts cross and it becomes a loop, which is a different word doing different work in a knot. "Tied in the bight" means tied in the middle of the rope without using either end.',
   },
@@ -4022,14 +4031,14 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What does the lay of a rope refer to?',
     options: [
-      'The direction in which its strands are twisted together',
+      'The way its strands are twisted',
       'The way it is coiled down on deck',
       'The material the rope is made from',
       'The load the rope is rated to carry',
     ],
-    correctAnswer: 'The direction in which its strands are twisted together',
+    correctAnswer: 'The way its strands are twisted',
     explanation:
-      'Rigging: Lay is the twist. Most three-strand rope is right-hand laid, which is why it is coiled clockwise - coil it the other way and it fights you and puts kinks in. Braided rope has no lay in this sense, and coils either way.',
+      'Rigging: Lay is the direction of the twist. Most three-strand rope is right-hand laid, which is why it is coiled clockwise - coil it the other way and it fights you and puts kinks in. Braided rope has no lay in this sense, and coils either way.',
   },
   {
     id: 'dk-20',
@@ -4053,13 +4062,12 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
     prompt:
       'Why is nylon the usual choice for an anchor rode and for dock lines, rather than polyester or polypropylene?',
     options: [
-      'It stretches under load, absorbing shock loads that would otherwise come straight onto the boat',
+      'It stretches under load and absorbs the shock',
       'It floats, so it stays clear of the propeller',
-      'It has almost no stretch, so the boat is held exactly where she is put',
+      'It barely stretches, so the boat stays where she is put',
       'It is the only one of the three that resists sunlight',
     ],
-    correctAnswer:
-      'It stretches under load, absorbing shock loads that would otherwise come straight onto the boat',
+    correctAnswer: 'It stretches under load and absorbs the shock',
     explanation:
       'Rigging: Nylon\'s elasticity is the point - it takes the snatch out of a rode in a swell and out of dock lines in a wake. Polyester is chosen where stretch is the enemy, on halyards and sheets. Polypropylene floats, which makes it a heaving line or a ski rope, but it is weaker and it degrades in sunlight.',
   },
@@ -4069,13 +4077,12 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'Which rope floats, and what is that useful for?',
     options: [
-      'Polypropylene - it makes a heaving line or a rescue line that stays on the surface',
+      'Polypropylene - it makes a rescue line that stays on the surface',
       'Nylon - it makes an anchor rode that will not chafe on the bottom',
       'Polyester - it makes a mooring line that stays clear of the propeller',
       'Manila - it makes a towline that can be seen in the water',
     ],
-    correctAnswer:
-      'Polypropylene - it makes a heaving line or a rescue line that stays on the surface',
+    correctAnswer: 'Polypropylene - it makes a rescue line that stays on the surface',
     explanation:
       'Rigging: Polypropylene is the one that floats, which is exactly what you want in a line thrown to someone in the water and exactly what you do not want fouling a propeller. Its weaknesses are strength and sunlight: it is not the rope for a mooring left out all season.',
   },
@@ -4085,12 +4092,12 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'The order "midships" is given. What does the helmsman do?',
     options: [
-      'Bring the rudder to the centreline, so there is no rudder angle either way',
+      'Bring the rudder back to the centreline',
       'Steer for the middle of the channel',
+      'Ease the rudder to half the angle it has',
       'Take the boat to the middle of her turn and hold it',
-      'Move to the middle of the boat to trim her',
     ],
-    correctAnswer: 'Bring the rudder to the centreline, so there is no rudder angle either way',
+    correctAnswer: 'Bring the rudder back to the centreline',
     explanation:
       'Helm orders: Midships is an order about the rudder, not about position - take the angle off and leave the rudder fore and aft. The boat carries on swinging for a while afterwards, which is why the order is given before the heading you want, not when you reach it.',
   },
@@ -4100,15 +4107,14 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'The order "steady as she goes" is given. What does the helmsman do?',
     options: [
-      'Hold the heading the boat is on at the moment the order is given, and report that heading',
+      'Hold the heading the boat is on when the order is given',
       'Hold the rudder exactly where it is and change nothing',
       'Return to the heading the boat was on before the last order',
       'Reduce speed until the boat stops swinging',
     ],
-    correctAnswer:
-      'Hold the heading the boat is on at the moment the order is given, and report that heading',
+    correctAnswer: 'Hold the heading the boat is on when the order is given',
     explanation:
-      'Helm orders: Steady as she goes fixes the heading at the instant of the order - the helmsman notes what is under the lubber line, checks the swing, steers back to it and reports the course. It is an order about a heading; the rudder does whatever is needed to hold it.',
+      'Helm orders: Steady as she goes fixes the heading at the instant of the order - the helmsman notes what is under the lubber line, checks the swing, steers back to it and reports the course. It is an order about a heading; the rudder does whatever is needed to hold it. Some manuals print it as "steady as you go".',
   },
   {
     id: 'dk-25',
@@ -4116,12 +4122,12 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'The order "shift your rudder" is given. What does the helmsman do?',
     options: [
-      'Put on the same amount of rudder on the opposite side',
+      'Put on the same rudder angle on the opposite side',
       'Put the rudder hard over the other way',
       'Bring the rudder to the centreline and wait',
       'Ease the rudder by half and hold it there',
     ],
-    correctAnswer: 'Put on the same amount of rudder on the opposite side',
+    correctAnswer: 'Put on the same rudder angle on the opposite side',
     explanation:
       'Helm orders: Shift your rudder means the same angle, the other way - twenty degrees of right rudder becomes twenty degrees of left. It is a single, unambiguous order for a manoeuvre that would otherwise take two, and it does not mean hard over.',
   },
@@ -4131,14 +4137,14 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'The order "meet her" is given while the boat is swinging. What does the helmsman do?',
     options: [
-      'Use rudder the opposite way to check the swing, without turning the boat back',
+      'Use opposite rudder to slow the swing, without turning back',
       'Put the rudder hard over the opposite way to reverse the turn',
       'Centre the rudder and let the swing die out on its own',
       'Hold the present rudder angle until told otherwise',
     ],
-    correctAnswer: 'Use rudder the opposite way to check the swing, without turning the boat back',
+    correctAnswer: 'Use opposite rudder to slow the swing, without turning back',
     explanation:
-      'Helm orders: Meet her is enough opposite rudder to stop the swing where it is - the boat carries her turn after the rudder comes off, and this is the order that catches her before she goes past the heading wanted. Ease the rudder, by contrast, only reduces the angle you already have.',
+      'Helm orders: Meet her is enough opposite rudder to slow the swing without stopping it dead - the boat carries her turn after the rudder comes off, and this is the order that checks her before she goes past the heading wanted. Ease the rudder, by contrast, only reduces the angle you already have.',
   },
   {
     id: 'dk-27',
@@ -4146,13 +4152,12 @@ const deckSeamanshipQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'What does a helmsman do on receiving a helm order?',
     options: [
-      'Repeat the order back word for word, carry it out, and report when it has been carried out',
+      'Repeat it back, carry it out, and report that it is done',
       'Carry it out and say nothing unless there is a problem',
-      'Acknowledge with "aye" and report only if the order cannot be carried out',
-      'Repeat the order back only if it differs from the one before it',
+      'Acknowledge with "aye" and report only if it cannot be carried out',
+      'Repeat it back only if it differs from the order before it',
     ],
-    correctAnswer:
-      'Repeat the order back word for word, carry it out, and report when it has been carried out',
+    correctAnswer: 'Repeat it back, carry it out, and report that it is done',
     explanation:
       'Helm orders: The order is repeated back so that a mishearing is caught before the rudder moves, and the completion is reported so the conning officer knows the boat is doing what was asked without having to look. Silence at the helm is how a wrong rudder angle survives long enough to matter.',
   },
