@@ -3598,12 +3598,12 @@ const fireSafetyQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What burns in a Class A fire?',
     options: [
-      'Ordinary combustibles - wood, cloth, paper, canvas',
+      'Ordinary combustibles - wood, cloth, paper',
       'Flammable liquids - fuel, oil, grease',
-      'Energised electrical equipment',
+      'Energised electrical equipment - wiring, motors',
       'Cooking oils and fats',
     ],
-    correctAnswer: 'Ordinary combustibles - wood, cloth, paper, canvas',
+    correctAnswer: 'Ordinary combustibles - wood, cloth, paper',
     explanation:
       'Fire safety: Class A is ordinary combustible material - the bunk cushions, the charts, the woodwork. It is the one class that water is the right answer for, because water works by cooling and there is nothing here for it to spread or conduct.',
   },
@@ -3613,12 +3613,12 @@ const fireSafetyQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What burns in a Class B fire?',
     options: [
-      'Flammable liquids - petrol, diesel, oil, grease',
-      'Ordinary combustibles such as wood and cloth',
+      'Flammable liquids - fuel, oil, grease',
+      'Ordinary combustibles - wood, cloth, paper',
       'Energised electrical equipment',
       'Combustible metals',
     ],
-    correctAnswer: 'Flammable liquids - petrol, diesel, oil, grease',
+    correctAnswer: 'Flammable liquids - fuel, oil, grease',
     explanation:
       'Fire safety: Class B is flammable liquids, which on a boat means the fuel, the oil and everything in the engine space. It is the class most marine extinguishers are bought for, and the class water must never be used on.',
   },
@@ -3628,12 +3628,12 @@ const fireSafetyQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What burns in a Class C fire?',
     options: [
-      'Energised electrical equipment - wiring, panels, motors',
+      'Energised electrical equipment - wiring, motors',
       'Cooking oils and fats',
       'Combustible metals such as magnesium',
-      'Ordinary combustibles such as wood and cloth',
+      'Ordinary combustibles - wood, cloth, paper',
     ],
-    correctAnswer: 'Energised electrical equipment - wiring, panels, motors',
+    correctAnswer: 'Energised electrical equipment - wiring, motors',
     explanation:
       'Fire safety: Class C is a fire in equipment that is still live. The class is really about the electricity rather than the fuel: kill the power and what is left burning is a Class A or a Class B fire, and can be fought as one.',
   },
@@ -3643,12 +3643,12 @@ const fireSafetyQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What burns in a Class D fire?',
     options: [
-      'Combustible metals - magnesium, titanium, sodium',
+      'Combustible metals - magnesium, sodium',
       'Cooking oils and fats',
-      'Flammable liquids',
+      'Flammable liquids - fuel, oil, grease',
       'Energised electrical equipment',
     ],
-    correctAnswer: 'Combustible metals - magnesium, titanium, sodium',
+    correctAnswer: 'Combustible metals - magnesium, sodium',
     explanation:
       'Fire safety: Class D is burning metal, and it needs a dry powder agent made for the metal in question. Water is dangerous on it - a burning metal can strip water apart and take the oxygen out of it, feeding the fire with what was meant to smother it.',
   },
@@ -3665,7 +3665,7 @@ const fireSafetyQuestions: ColregsQuestion[] = [
     ],
     correctAnswer: 'Cooking oils and fats - put out with a wet chemical agent',
     explanation:
-      'Fire safety: Class K is the galley class - cooking oil and fat, burning far hotter than the flash point of the oil around it. A wet chemical agent turns the surface to a soapy crust and seals it. Water thrown into hot oil flashes to steam under the surface and throws burning oil across the galley.',
+      'Fire safety: Class K is the galley class - cooking oil and fat, which burn very hot and relight easily. A wet chemical agent turns the surface to a soapy crust and seals it. Water thrown into hot oil flashes to steam under the surface and throws burning oil across the galley.',
   },
   {
     id: 'fs-06',
@@ -3673,13 +3673,12 @@ const fireSafetyQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'Why must water never be used on a burning fuel spill?',
     options: [
-      'The fuel floats on the water and the fire is carried wherever the water runs',
+      'The fuel floats, and the fire goes wherever the water runs',
       'The water reacts chemically with the fuel and explodes',
       'The water cools the fuel below its flash point and it reignites later',
-      'It is permitted, provided the water is applied as a fine spray',
+      'The water turns to steam and smothers the crew, not the fire',
     ],
-    correctAnswer:
-      'The fuel floats on the water and the fire is carried wherever the water runs',
+    correctAnswer: 'The fuel floats, and the fire goes wherever the water runs',
     explanation:
       'Fire safety: Water sinks, the fuel floats, and the burning layer goes with it - down into the bilge, aft under the sole, wherever the water drains. A liquid fire is put out by smothering it: foam, dry chemical or carbon dioxide, cutting the flame off from the air.',
   },
@@ -3704,12 +3703,12 @@ const fireSafetyQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What do the four steps of PASS stand for when using a portable extinguisher?',
     options: [
-      'Pull the pin, Aim at the base, Squeeze the handle, Sweep side to side',
-      'Point the nozzle, Advance, Spray, Stand clear',
-      'Prepare, Approach, Sound the alarm, Spray',
-      'Pull the pin, Approach upwind, Squeeze, Stop',
+      'Pull, Aim, Squeeze, Sweep',
+      'Point, Advance, Spray, Stand clear',
+      'Prepare, Approach, Spray, Step back',
+      'Pull, Approach, Squeeze, Stop',
     ],
-    correctAnswer: 'Pull the pin, Aim at the base, Squeeze the handle, Sweep side to side',
+    correctAnswer: 'Pull, Aim, Squeeze, Sweep',
     explanation:
       'Fire safety: Pull, Aim, Squeeze, Sweep. The step people get wrong is the aim: a portable extinguisher holds only seconds of agent, and every second spent on the flames rather than on what is burning underneath them is wasted.',
   },
@@ -3735,13 +3734,12 @@ const fireSafetyQuestions: ColregsQuestion[] = [
     prompt:
       'You have a fire in the engine compartment and the boat is under way. What do you do before fighting it?',
     options: [
-      'Stop, shut off the fuel and the blowers, and turn the boat so the fire is downwind of the crew',
+      'Stop, shut off fuel and blowers, put the fire downwind of you',
       'Increase speed to blow the smoke clear of the cockpit',
       'Turn the boat so the wind carries the flames forward over the deck',
       'Open the hatch fully at once to see what is burning',
     ],
-    correctAnswer:
-      'Stop, shut off the fuel and the blowers, and turn the boat so the fire is downwind of the crew',
+    correctAnswer: 'Stop, shut off fuel and blowers, put the fire downwind of you',
     explanation:
       'Fire safety: Stopping ends the airflow that a moving boat forces into the compartment; shutting off fuel and blowers takes away the supply and the draught. Turning so the fire is downwind keeps the flame and the smoke off the people who have to fight it and off the way out.',
   },
@@ -3752,13 +3750,12 @@ const fireSafetyQuestions: ColregsQuestion[] = [
     prompt:
       'Why should you not throw open the engine hatch to fight a fire in the compartment?',
     options: [
-      'Opening it feeds the fire a rush of air - use the fire port, or open only enough to discharge into the space',
+      'Opening it feeds the fire air; use the fire port instead',
       'Opening it will let the extinguishing agent escape before it can work',
       'The hatch will warp and cannot be closed again',
       'It is only a problem on a diesel engine, not a petrol one',
     ],
-    correctAnswer:
-      'Opening it feeds the fire a rush of air - use the fire port, or open only enough to discharge into the space',
+    correctAnswer: 'Opening it feeds the fire air; use the fire port instead',
     explanation:
       'Fire safety: A fire in a closed space is already short of oxygen. Flinging the hatch back hands it a lungful and can put the flame straight into your face. That is what the small fire port in the hatch is for - the extinguisher goes through it and the space stays shut.',
   },
@@ -3766,16 +3763,16 @@ const fireSafetyQuestions: ColregsQuestion[] = [
     id: 'fs-12',
     category: 'fire-safety',
     level: 1,
-    prompt: 'What does the letter in an extinguisher rating such as B-I tell you?',
+    prompt: 'What does the letter in an extinguisher rating such as 5-B tell you?',
     options: [
-      'The class of fire the extinguisher is rated to fight',
-      'The year the extinguisher was manufactured',
-      'The pressure the extinguisher is charged to',
+      'The class of fire it is rated to fight',
+      'The year it was manufactured',
+      'The pressure it is charged to',
       'The size of vessel it may be carried aboard',
     ],
-    correctAnswer: 'The class of fire the extinguisher is rated to fight',
+    correctAnswer: 'The class of fire it is rated to fight',
     explanation:
-      'Fire safety: The letter is the class - a B rating is for flammable liquids - and the numeral that follows it is the size, with a larger numeral meaning more agent. Recent extinguishers carry numeric ratings such as 5-B and 20-B instead, but the letter means the same thing on both.',
+      'Fire safety: The letter is the class - a B rating is for flammable liquids - and the number is the size, so a 20-B fights a bigger fire than a 5-B. Older extinguishers are marked B-I or B-II, and only a boat of model year 2017 or earlier may still carry them, while they are in good working order. An extinguisher that cannot be recharged must be taken out of service 12 years after its date of manufacture.',
   },
 ];
 
