@@ -89,7 +89,7 @@ Each short prompt was read against its four options. Where a second option is ri
 | sf-09 | A vessel flies a yellow flag with a black disc in the centre. What is she telling you? | What does this flag mean? | I am altering my course to port |  |
 | sf-10 | A vessel flies a flag of blue and white squares in a chequer. What does it mean? | What does this flag mean? | Negative - no |  |
 | sf-11 | A vessel flies a flag divided corner to corner, red above and yellow below. What is she telling you? | What does this flag mean? | Man overboard |  |
-| sf-12 | A vessel in harbour flies a blue flag with a white rectangle in the centre. What is she telling her crew? | What does this flag mean? | All persons should report on board; the vessel is about to proceed to sea |  |
+| sf-12 | A vessel in harbour flies a blue flag with a white rectangle in the centre. What is she telling you? | What does this flag mean? | All persons should report on board; the vessel is about to sail |  |
 | sf-13 | A vessel newly arrived from abroad flies a plain yellow flag. What is she telling you? | What does this flag mean? | My vessel is healthy and I request free pratique |  |
 | sf-14 | A vessel flies a white flag with a blue rectangle in the centre. What is she telling you? | What does this flag mean? | I am operating astern propulsion |  |
 | sf-15 | A vessel flies a white flag with a red diagonal cross on it. What is she telling you? | What does this flag mean? | I require assistance |  |
@@ -108,7 +108,7 @@ The options change too: the right name and three of the other eight, drawn again
 | di-06 | A vessel has hoisted a plain square flag with a round black shape immediately above it. What does the pairing mean? | Which signal is this? | Square flag and ball |  |
 | di-07 | A person on a boat is slowly and repeatedly raising both outstretched arms to each side and lowering them again. What are they doing? | Which signal is this? | Arms raised and lowered |  |
 | di-08 | What does a vessel showing flames on board, as from a burning tar barrel, indicate? | Which signal is this? | Flames on the vessel |  |
-| di-20 | A vivid green-yellow stain is spreading across the water from a small packet. What is it, and where does it stand in Annex IV? | Which signal is this? | Dye marker |  |
+| di-20 | A vivid green-yellow stain is spreading across the water from a small packet. What is it, and is it on Annex IV's list of distress signals? | Which signal is this? | Dye marker |  |
 
 ## Parts of the boat (12)
 

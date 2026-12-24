@@ -1,6 +1,6 @@
 # Question review: rules and buoyage
 
-2026-12-24. The 114 questions in vessel hierarchy, navigation lights, vessel types, day shapes, sound signals and buoyage, each checked against the published text: the answer, every wrong option, the explanation and the citation. No question was added or removed, and every id, level and home card is unchanged. The other 206 questions are the next session.
+2026-12-24. The 114 questions in vessel hierarchy, navigation lights, vessel types, day shapes, sound signals and buoyage, each checked against the published text: the answer, every wrong option, the explanation and the citation. No question was added or removed, and every id, level and home card is unchanged. The other 206 are in `question-review-general.md`.
 
 ## For you to check
 
@@ -32,7 +32,7 @@ Players have history on these. Everything else kept its answer, though some are 
 | Right answer over 1.25 times the longest wrong one | 27 | 0 |
 | Score from always picking the longest | 42.5% | 29.8% |
 
-`src/__tests__/answerLength.test.ts` holds this for these six categories.
+`src/__tests__/answerLength.test.ts` holds this, now for all 320 questions.
 
 ## Sources
 

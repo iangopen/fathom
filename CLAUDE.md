@@ -234,19 +234,22 @@ same code, and an answer goes to the question's one ledger record.
   forward and one aft.
 
 ### Writing a question (2026-12-24)
-The 114 rules and buoyage questions were checked against the published text and
-rewritten for length: `docs/question-review-rules.md` has the source paragraph
-and result for each, what is unsure, and the four answers that changed meaning.
-**The other 206 (flags, distress, VHF, anchors, deck, PFDs, fire, weather,
-tides, chart) have not been.**
+All 320 questions have been checked against published sources and rewritten for
+length. `docs/question-review-rules.md` (114, rules and buoyage) and
+`docs/question-review-general.md` (the other 206) have the source and result for
+each, what is unsure or unchecked, and the ten answers that changed meaning.
 - **The length rule.** The right answer must not stand out by length. It is
   never over 1.25 times the longest wrong option, and across a category it is
   the single longest in about a quarter, never the rule and never avoided.
   Being the shortest every time is the same fault. Cut the right answer and put
   the detail in the explanation; lengthen a wrong option only where it reads
-  naturally. `answerLength.test.ts` holds the reviewed categories: 1.25, at
-  most 35% longest, at most 25% shortest. **Add a category to its `REVIEWED`
-  list when it is done.** Now 30 of 114 longest (26.3%, was 40.4%), 14 shortest.
+  naturally. `answerLength.test.ts` holds the whole bank and each category to
+  1.25, at most 35% longest and at most 25% shortest. Now 74 of 320 longest
+  (23.1%; it was 149, 46.6%, at the audit) and 46 shortest (14.4%).
+- **The word "distress" is in no option of a distress question, or in at least
+  two** (`distressWord.test.ts`). It used to mark the right answer in 11 of 24.
+- **A question stands alone.** A quiz draws them in any order, so no prompt or
+  explanation may lean on "those calls" or "the next question".
 - **One right answer.** Read every wrong option as if arguing for it. The usual
   traps are the small-vessel exceptions (under 7, 12, 20 and 50 metres), a "may"
   read as a "must", the Inland Rules differing, and one class being a kind of
@@ -259,6 +262,22 @@ tides, chart) have not been.**
   side by side, and constrained by her draft (International only) is a duty not
   to impede, 18(d), not a rung.
 - One spelling: manoeuvre, metres, colour, draft.
+- **Equipment rules that changed, as the bank now states them.** Life jackets:
+  new approvals are to Levels 50, 70 and 100 since January 2025, Level 100
+  replaced Type I (pf-30 used to say Type II), and serviceable Type-marked ones
+  still count. A Type V counts when used as its label says, not always "only when
+  worn". Under 16 is a limit of the older inflatables only. Extinguishers: 5-B
+  and 20-B; B-I and B-II only on boats of model year 2017 or earlier; a
+  non-rechargeable one goes 12 years after manufacture. Electric SOS lights meet
+  the night requirement only.
+- **Where the sources disagree** (the first list in the general review): the Sea
+  Scout Manual says the current stops exactly at high and low water, and Fathom
+  follows NOAA, which does not (ti-15). The Manual's "meet her" slows the swing
+  and does not stop it (dk-26).
+- **Open, unchecked:** ti-20 and wx-16 (no official page found), the flags against
+  a printing of Pub. 102 later than 2003, the FCC and Coast Guard radio pages
+  (47 CFR 80 was used instead), the exact 80-pound limit (pf-21), the CQR's
+  hinge (an-10) and a definition of thwart (dk-11).
 
 ### A question on more than one card
 A colregs question has one home, its `category`: the bucket it is written in
@@ -1350,7 +1369,7 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
   the 6 cross-listed, 6 sections; 20 cards on 2026-12-22). Recount when the bank changes.
-- Tests: 39 files / 1595 tests (2026-12-24, after the question review). Plain `npm test`, no flags, on
+- Tests: 40 files / 1628 tests (2026-12-24, after the second question review). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on
