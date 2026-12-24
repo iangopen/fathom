@@ -4863,13 +4863,13 @@ const signalFlagQuestions: ColregsQuestion[] = [
     prompt: 'A vessel flies a swallow-tailed flag, white at the hoist and blue at the fly. What is she telling you?',
     options: [
       'I have a diver down; keep well clear at slow speed',
-      'I am carrying dangerous cargo',
-      'I require a pilot',
+      'I am taking in, discharging or carrying dangerous goods',
+      'Keep clear of me; I am manoeuvring with difficulty',
       'I am altering my course to port',
     ],
     correctAnswer: 'I have a diver down; keep well clear at slow speed',
     explanation:
-      'International Code of Signals: Alpha - white at the hoist, blue at the fly, and swallow-tailed. It means a diver is in the water and the vessel cannot manoeuvre, so pass wide and slow. It is not the same as the red-and-white diagonal sport diver flag, which is a United States convention; Alpha is the international one and is the one that carries weight.',
+      'International Code of Signals: Alpha - white at the hoist, blue at the fly, and swallow-tailed. It means a diver is in the water, so pass wide and slow. It is not the same as the red flag with a white diagonal stripe, the sport diver flag, which many US states require round a diver. Alpha is the international one, and the one the Rules use for a vessel restricted in her movements by the diving.',
   },
   {
     id: 'sf-02',
@@ -4878,13 +4878,13 @@ const signalFlagQuestions: ColregsQuestion[] = [
     prompt: 'A vessel flies a plain red swallow-tailed flag. What is she telling you?',
     options: [
       'I am taking in, discharging or carrying dangerous goods',
-      'I am on fire and need assistance',
-      'My vessel is healthy',
+      'I am on fire and need assistance; keep well clear of me',
+      'My vessel is healthy and I request free pratique',
       'I am operating astern propulsion',
     ],
     correctAnswer: 'I am taking in, discharging or carrying dangerous goods',
     explanation:
-      'International Code of Signals: Bravo - a plain red swallowtail. It flies while explosives, fuel or other dangerous cargo are aboard or being worked, which is why you see it over a fuel dock. The two swallowtails in common use are Alpha and Bravo, and the notch is part of the signal: a solid red rectangle is a different flag entirely.',
+      'International Code of Signals: Bravo - a plain red swallowtail. It flies while explosives, fuel or other dangerous cargo are aboard or being worked, which is why you see it over a fuel dock. Alpha and Bravo are the only two letters with a swallowtail, and the notch is part of the signal: a solid red rectangle is a different flag entirely.',
   },
   {
     id: 'sf-03',
@@ -4903,9 +4903,9 @@ const signalFlagQuestions: ColregsQuestion[] = [
     prompt: 'A vessel flies a flag with a broad blue band between two yellow ones. What is she telling you?',
     options: [
       'Keep clear of me; I am manoeuvring with difficulty',
+      'I have a diver down; keep well clear at slow speed',
       'I am altering my course to starboard',
       'I have a pilot on board',
-      'All persons should report on board',
     ],
     correctAnswer: 'Keep clear of me; I am manoeuvring with difficulty',
     explanation:
@@ -4935,7 +4935,7 @@ const signalFlagQuestions: ColregsQuestion[] = [
       'I am disabled; communicate with me',
       'I require a pilot',
       'I am carrying dangerous goods',
-      'My vessel is healthy',
+      'My vessel is healthy and I request free pratique',
     ],
     correctAnswer: 'I am disabled; communicate with me',
     explanation:
@@ -5015,15 +5015,15 @@ const signalFlagQuestions: ColregsQuestion[] = [
     id: 'sf-12',
     category: 'signal-flags',
     level: 1,
-    prompt: 'A vessel in harbour flies a blue flag with a white rectangle in the centre. What is she telling her crew?',
+    prompt:
+      'A vessel in harbour flies a blue flag with a white rectangle in the centre. What is she telling you?',
     options: [
-      'All persons should report on board; the vessel is about to proceed to sea',
+      'All persons should report on board; the vessel is about to sail',
+      'All persons should remain ashore; the vessel is not sailing',
       'My vessel is healthy and I request free pratique',
-      'I have a pilot on board',
       'I am operating astern propulsion',
     ],
-    correctAnswer:
-      'All persons should report on board; the vessel is about to proceed to sea',
+    correctAnswer: 'All persons should report on board; the vessel is about to sail',
     explanation:
       'International Code of Signals: Papa - a white rectangle on blue - is the Blue Peter, and it is the signal to get everyone back aboard because she is sailing. That is the harbour meaning; at sea the same flag is used by a fishing vessel whose nets are fast on an obstruction.',
   },
@@ -5034,13 +5034,13 @@ const signalFlagQuestions: ColregsQuestion[] = [
     prompt: 'A vessel newly arrived from abroad flies a plain yellow flag. What is she telling you?',
     options: [
       'My vessel is healthy and I request free pratique',
-      'I am carrying dangerous goods',
+      'I have sickness on board; keep clear of me',
+      'I am taking in, discharging or carrying dangerous goods',
       'I require assistance',
-      'Negative - no',
     ],
     correctAnswer: 'My vessel is healthy and I request free pratique',
     explanation:
-      'International Code of Signals: Quebec - plain yellow. It is flown on arrival from abroad to declare no sickness aboard and ask for clearance to land. Free pratique is that clearance, and the flag comes down when it is granted.',
+      'International Code of Signals: Quebec - plain yellow. It is flown on arrival from abroad to declare no sickness aboard and ask for clearance to land. Free pratique is that clearance, and the flag comes down when it is granted. Yellow is remembered as the quarantine flag, but in today\'s Code it says the ship is healthy, not that she is sick.',
   },
   {
     id: 'sf-14',
@@ -5078,13 +5078,12 @@ const signalFlagQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What is the International Code of Signals for?',
     options: [
-      'Passing safety messages between vessels that share no common language',
+      'Passing messages between ships that share no language',
       'Identifying a vessel\'s nationality and home port',
-      'Recording the movements of a vessel in her log',
-      'Ranking vessels in order of responsibility to keep clear',
+      'Giving each ship a secret code for private messages',
+      'Ranking vessels by which of them must keep clear',
     ],
-    correctAnswer:
-      'Passing safety messages between vessels that share no common language',
+    correctAnswer: 'Passing messages between ships that share no language',
     explanation:
       'International Code of Signals: The Code exists so that a message about safety can pass between a Greek ship and a Japanese one without either crew speaking the other\'s language. Each signal has one meaning, published identically in every edition, and each edition prints it in its own language. Nationality is what an ensign shows, which is a different flag doing a different job.',
   },
@@ -5094,13 +5093,12 @@ const signalFlagQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What does it mean when a single letter flag is flown by itself?',
     options: [
-      'It carries a complete meaning of its own, and those meanings are the most urgent in the Code',
+      'It carries a complete meaning of its own',
       'It is the first letter of a longer signal still being hoisted',
       'It is the initial of the vessel\'s name',
       'It has no meaning until a second flag is hoisted under it',
     ],
-    correctAnswer:
-      'It carries a complete meaning of its own, and those meanings are the most urgent in the Code',
+    correctAnswer: 'It carries a complete meaning of its own',
     explanation:
       'International Code of Signals: The single-letter signals were chosen as the most urgent and the most common, precisely so that one flag can say the whole thing. Two-letter and three-letter groups exist for longer messages, but a lone flag is a finished signal, not the start of one.',
   },
