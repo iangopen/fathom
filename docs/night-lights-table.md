@@ -3,7 +3,7 @@
 Printed from `src/drills/lights/table.ts` by `lightsTable.test.ts`, which fails if the two differ. Do not edit it by hand.
 
 Checked against 33 CFR 83 and 84 (Inland Rules and Annex I, eCFR, 2026-12-22) and the International Rules as amended to
-Resolution A.1085(28). The International text is Wikisource's transcription, not an official printing.
+Resolution A.1085(28), as NOAA prints them in Coast Pilot 4, 58th edition (chapter 2; compared 2026-12-24).
 
 Fair views are counted every 5 degrees, out of 72. A view is fair when no other vessel here could show it from any side
 and all its lights can be counted. The lone white light at anchor is the exception.

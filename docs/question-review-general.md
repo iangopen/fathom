@@ -17,7 +17,7 @@
 
 - **ti-20** (wind against tide): no official page was found. It is ordinary seamanship.
 - **wx-16** (mackerel sky): only almanacs and general reference pages.
-- **sf-01 to sf-20:** checked against Pub. 102 as revised in 2003. The current printing could not be reached.
+- **sf-01 to sf-20:** compared again on 2026-12-24 with Pub. 102 as revised in 2020. All twenty agree with it.
 - **vf-01 to vf-17:** the FCC and Coast Guard radio pages refused every request. The FCC's own rules (47 CFR Part 80), the Sea Scout Manual and BoatUS were used instead.
 - **pf-21:** the Coast Guard says 80 pounds is "generally" the limit and sends you to the label. The age of 16 is firm.
 - **dk-11** (thwart): the Sea Scout Manual uses the word but does not define it.
@@ -59,7 +59,8 @@ All read as text on 2026-12-24.
 
 - **Distress signals:** Annex IV as printed in Coast Pilot 4 (NOAA, 20 Dec 2026), 33 CFR Part 87 and 33 CFR 175 Subpart C.
 - **VHF:** 47 CFR Part 80 (eCFR).
-- **Signal flags:** International Code of Signals, Pub. 102, 1969 edition, revised 2003.
+- **Signal flags:** International Code of Signals, Pub. 102, 1969 edition, revised 2020 (first checked
+  against the 2003 revision).
 - **Life jackets:** 33 CFR Part 175 (eCFR, 1 Dec 2026), 46 CFR Part 160, the final rule of 6 December 2024 (89 FR, document 2024-28264), the Coast Guard's boating page and life jacket brochure, and America's Boating Club's guide to the new labels.
 - **Fire:** 33 CFR 175 Subpart E and the Coast Guard's fire extinguisher page.
 - **Charts:** U.S. Chart No. 1 (NOAA and NGA). References are its section letter and number.
