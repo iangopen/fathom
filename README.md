@@ -13,8 +13,8 @@ Live at https://iangopen.github.io/fathom/
 
 ## What's in it
 
-The welcome page has eleven drills. Four are games: compass bearings, relative
-bearings, bells and time, and semaphore. Night lights
+The welcome page has twelve drills. Five are games: compass bearings, relative
+bearings, bells and time, semaphore, and flag hoists. Night lights
 shows a vessel's lights across dark water, from any side, and asks what she is.
 Six are picture drills, each on one skill: day shapes, sound signals, buoys and
 marks, signal flags, distress signals and parts of the boat. They use 73 of the
@@ -30,7 +30,7 @@ ask.
 
 The full syllabus, topic by topic with a mastery figure for each, is hidden
 until its library is finished. Its topics are below; every one is drilled by one
-of four drills.
+of five drills.
 
 The compass drill covers the 32-point rose and the relative bearing scale.
 Both are generated from a table of 32 points rather than a fixed question
@@ -46,6 +46,11 @@ at a set pace, or set the arms yourself. Its exam is one whole message with its
 procedure signals, scored on letters, procedure and time. The alphabet chart
 sits beside the game unless you turn it off.
 
+The flag hoists drill covers hoists of two and three code flags, with a short
+code book of 135 signals from Pub. 102 beside it: read a hoist, make one from a
+locker of forty flags, or find what one means. Its exam is the whole event, two
+messages sent and two received on one clock, with the event's penalties.
+
 Every other card draws on one fixed bank of 320 multiple-choice questions:
 
 | Section | Card | Questions |
@@ -60,6 +65,7 @@ Every other card draws on one fixed bank of 320 multiple-choice questions:
 | Signals and communication | Distress signals | 24 |
 | Signals and communication | VHF procedure | 17 |
 | Signals and communication | Signal flags | 20 |
+| Signals and communication | Flag hoists | 38 flags, generated |
 | Signals and communication | Semaphore | 52, generated |
 | Aids to navigation | Buoyage / IALA marks | 30 |
 | Aids to navigation | Chart symbols | 17 |

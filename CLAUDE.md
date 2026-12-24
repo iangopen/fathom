@@ -69,17 +69,17 @@ https://iangopen.github.io/fathom/
   scrolls and moves focus to those headings, which are `tabIndex={-1}`), a
   **Drills** panel and a **Quizzes** panel (see "Quizzes"). Only the quizzes
   depend on the competition, so its switch is in their panel.
-  - **Eleven tiles under four headings (2026-12-23)**: the four games, Night
+  - **Twelve tiles under four headings (2026-12-24)**: the five games, Night
     lights (its own section below) and the six picture drills (next section).
 
     | Heading (h3) | Tiles |
     |---|---|
     | Rules of the road | Night lights, Day shapes, Sound signals |
     | Navigation | Compass bearings, Relative bearings, Buoys and marks |
-    | Signals | Signal flags, Semaphore, Distress signals |
+    | Signals | Signal flags, Flag hoists, Semaphore, Distress signals |
     | Seamanship | Parts of the boat, Bells and time |
 
-  - **`src/lib/games.ts` holds them**: `GAMES` (the four games), `TILES` (every
+  - **`src/lib/games.ts` holds them**: `GAMES` (the five games), `TILES` (every
     tile, whose order is the order under each heading) and `FRONT_PAGE` (the
     tiles by `group`, headings from `FRONT_PAGE_GROUPS`). **To add a game:** an
     entry in `GAMES` (`id`, `title`, `description`, `group`, `drillId` from
@@ -87,7 +87,8 @@ https://iangopen.github.io/fathom/
     its line in `TILES`. The tile, its heading and the trail follow.
   - **Layout** (`.ct-gamegrid`, one per heading, not `tileGridClass`): from
     620px of container a heading's tiles share one row in equal parts, so two or
-    three both fill it with no hole. Below that they are a list, picture left
+    three both fill it with no hole. **Four are two and two from 620px and one
+    row from 860px**, by a `:has()` rule that counts them. Below that they are a list, picture left
     and words right, with the blurb always visible.
   - **Pictures** sit on the instrument navy in both themes
     (`.ct-game-picture` fixes the night colours the simple ones use), and that
@@ -118,9 +119,9 @@ https://iangopen.github.io/fathom/
   the road, Signals and communication, Aids to navigation, Seamanship,
   Weather and tides — and `sections()` is what the hub and About both read,
   so adding a seventh to SECTION_ORDER adds a card and an About line with no
-  other edit. Nothing hardcodes the section count. (20 cards: 16 on the
-  question bank, 2 on the compass rose, 2 on games of their own (bells,
-  semaphore); counted 2026-12-22.)
+  other edit. Nothing hardcodes the section count. (21 cards: 16 on the
+  question bank, 2 on the compass rose, 3 on games of their own (bells,
+  semaphore, hoists); counted 2026-12-24.)
 - **Card status `'game'`** (it was `'bells'`): a card drilled by a game whose
   drill id is the card's own id. Its items come from `GAME_ITEMS` in
   syllabus.ts and its wording on the category screen from `GAME_COPY` in
@@ -271,7 +272,8 @@ Design: `design/night-lights-mockup.html`.
   her explanation says so. "Probably 50 metres or more" is deliberate, because a
   shorter vessel may show the second light. "Ordinary" keeps the power-driven
   names from being true of a tug. The International text was read on Wikisource,
-  not in an official printing.
+  then compared on 2026-12-24 with NOAA's Coast Pilot 4 (58th edition, ch. 2):
+  Rules 21 to 30 and Annex I sections 1 to 3 and 9 agree with the table.
 - **Nothing of the vessel is drawn before an answer** (`Scene.tsx`): sky, sea,
   lights and reflections only. `lightsGame.test.tsx` holds every vessel's
   drawing, lights taken away, to be identical.
@@ -330,8 +332,7 @@ each, what is unsure or unchecked, and the ten answers that changed meaning.
   Scout Manual says the current stops exactly at high and low water, and Fathom
   follows NOAA, which does not (ti-15). The Manual's "meet her" slows the swing
   and does not stop it (dk-26).
-- **Open, unchecked:** ti-20 and wx-16 (no official page found), the flags against
-  a printing of Pub. 102 later than 2003, the FCC and Coast Guard radio pages
+- **Open, unchecked:** ti-20 and wx-16 (no official page found), the FCC and Coast Guard radio pages
   (47 CFR 80 was used instead), the exact 80-pound limit (pf-21), the CQR's
   hinge (an-10) and a definition of thwart (dk-11).
 
@@ -394,7 +395,7 @@ Guide) and the Rendezvous (2025 Rendezvous Manual).
   | Categories | AMR | Rendezvous |
   |---|---|---|
   | hierarchy, lights, types, shapes, sound, buoyage | T-17 | T-13 |
-  | flags | T-18 | T-16 |
+  | flags, hoists | T-18 | T-16 |
   | semaphore | T-19 | not tested |
   | compass, relative | S-5 | S-4 |
   | vhf, distress | T-7 | T-3 |
@@ -453,6 +454,8 @@ Guide) and the Rendezvous (2025 Rendezvous Manual).
 - **Covered since 2026-12-21:** watches, bell time and the 24-hour clock (the
   bells game), for AMR S-3 and Rendezvous S-6.
 - **Covered since 2026-12-22:** semaphore, for AMR T-19 only.
+- **Covered since 2026-12-24:** the hoisting event itself, for T-18 and T-16
+  (Flag hoists). Only the handling of real flags is missing.
 - **Open:** category blurbs and "Covered" lists are the same under every
   choice, so under the Rendezvous Buoyage still mentions the ICW.
 
@@ -627,7 +630,7 @@ questions in their full wording.
   end, and is not a deck.
 
 ## The games: practice and exam (2026-12-23)
-One pattern for Compass, Relative, Bells and Semaphore, and for the picture
+One pattern for Compass, Relative, Bells, Semaphore and Flag hoists, and for the picture
 drills, whose own settings and keys are under "Picture drills". **Practice has settings
 the player edits; the exam is fixed.** There is no timed attack mode:
 `GameMode` is `'practice' | 'exam'`, and a time limit is a value of the Time
@@ -637,13 +640,15 @@ setting.
   `label`, `choices` (`id`, `label`, optional one-line `hint`), `initial`,
   and optionally `both` (it also decides the exam, so the menu puts it above
   the two blocks) and `shown` (leave it off while it would change nothing: Pace
-  when sending).
+  when sending). `first` puts a row above everything else on the menu (what Flag
+  hoists practises); the exam ignores it like any practice setting.
 
   | Game | Both blocks | Practice, default first |
   |---|---|---|
   | compass, relative | | Time 60s, Points 32, Rose fixed |
   | bells | Round | Time no limit |
   | semaphore | Direction, Chart | Letters or words, Pace 20, Time no limit |
+  | hoists | Chart | What to practise (first), Flags in a hoist, Time no limit, Focus on weak ones |
 
 - **`GameMenu` (`src/components/GameMenu.tsx`) is every game's first screen**:
   title, the `both` rows, the Practice block (rows, best, Start practice,
@@ -685,6 +690,7 @@ setting.
   | `best:semaphore:<way>:<content>:practice:<chart>`, `:timed:<chart>` | no limit, 60s, at pace 20 if the figure signals |
   | `best:semaphore:<way>:<content>:practice:<time>[:<pace>]:<chart>` | any other; no pace when sending |
   | `best:night-lights:practice:<questions>:<clock>:<weak>`, `best:night-lights:exam` | Night lights |
+  | `best:hoists:<skill>:practice:<time>:<flags>:<weak>:<chart>`, `best:hoists:exam:<chart>` | Flag hoists; the exam's is SECONDS, lower wins |
   | `...:exam` (semaphore `<way>:message:exam:<chart>`, and `:lpm`) | unchanged |
 
   Never rename `practice` or `timed` in these keys, and never change a choice's
@@ -863,9 +869,9 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
 - **No horizontal scroll, checked from 320px up: `npm run check:layout`.** Run
   it after any layout change. `scripts/check-layout.mjs` builds, serves the
   preview on port 4399 and walks every screen through the app's own buttons at
-  320, 375, 768 and 1280 in both themes (242 screens a pass, every question of
-  four papers and every Night lights vessel answered included, and 67 of Mastery
-  and its topics from a second build with `MASTERY_SHOWN` on; 2472 in all, about
+  320, 375, 768 and 1280 in both themes (274 screens a pass, every question of
+  four papers and every Night lights vessel answered included, and 69 of Mastery
+  and its topics from a second build with `MASTERY_SHOWN` on; 2746 in all, about
   45 seconds; 2026-12-24). It fails on
   `document.documentElement.scrollWidth > innerWidth` or a masthead past
   `.ct-sheet`. Sections and cards are found by walking the page; **a new game
@@ -994,6 +1000,57 @@ reason the `nauticalmaster` namespace does.
 - Left out on purpose: the Manual's IMI (repeat), eight E's (error) and
   NUMERAL. T-19 messages are letters only and the guide never scores them.
 - Screenshots: `docs/screenshots/semaphore-2026-12/`.
+
+## Flag hoists (the fifth game, 2026-12-24)
+`src/drills/hoists/`, drill id and syllabus id `hoists`, status `'game'`
+(Signals and communication). For AMR T-18 and Rendezvous T-16. The Signal flags
+drill (what one flag means) is separate.
+- **Source: Pub. 102, International Code of Signals, US edition, revised 2020.**
+  The dco.uscg.mil copy refuses automated requests; the one used is the same
+  edition at pprivermuseum.com/images/signalcode.pdf. `docs/flag-hoists.md`
+  lists the flags and the book, printed from the tables by
+  `hoistsTable.test.tsx` (after a change, run that file with `-u`).
+- **The flag table is `FLAGS` in `colregs/components/SignalFlagDisplay.tsx`**, all
+  forty, one row each: a `Field` (the pattern) and an `outline` (swallowtail,
+  pennant, triangle). The drawing and its words both read the row.
+  `FlagCloth` is a flag without its rigging. A hash in the test holds the 15
+  older drawings byte for byte. Our pennants are shorter than the plate's.
+  `flags.ts` gives each its id: `A` to `Z`, `0` to `9`, `sub1` to `sub3`, `answer`.
+- **The substitute rule is `hoistFor(code)` and `codeFrom(flags)`** in flags.ts,
+  and nowhere else (ch. 1 sec. 5, p. 8). A substitute counts from the top of the
+  class (letters or numerals) just before it, and a place filled by an earlier
+  substitute counts: 1100 is 1, 1st, 0, 3rd. Both return null for what one set
+  cannot make or what reads as nothing.
+- **The code book is `BOOK` in book.ts**, 135 signals word for word, US spelling
+  included, with the page. **To add one:** a line `[code, page, meaning]` in code
+  order under Pub. 102's own heading; no blanks to fill in, no tables, no meaning
+  twice; then the count in the tests, and `-u`. Search (`matches`) filters by the
+  start of a code or of a word, and never guesses.
+- **Practice**: Read, Hoist or Decode. `drawHoists` runs planQueue over the FLAGS
+  and gives each a code that flies it. From the topic, all three are mixed.
+- **The chart**: `prefs.games.hoists.chart`, also in Settings. Hidden, the locker
+  loses its letters AND its order, because A to Z would name every flag.
+- **Descriptions** give shape, colours and pattern from the hoist, never a name
+  or a use. In the locker each button is named by its description, with the
+  letter and name before it when the chart shows. The locker is one Tab stop,
+  with arrows, Home and End.
+- **The exam (`FlagEvent.tsx`, scored in `exam.ts`)** is the event: two messages
+  each way on one clock, taking turns, or both sends first when
+  `prefs.competition` is `rendezvous`. A wrong message is 2 minutes (once, however
+  wrong), a procedure error 1; 10:00 or less in all is satisfactory; it stops
+  at 20:00, where what is unfinished is wrong. Procedure errors: lowering before
+  the answering pennant is up (3 to 6 seconds), and no reply, or one that is
+  not the answering pennant or R. **Nothing on screen says a step is due.** An
+  empty code or meaning is a slip and is said; a missing reply is not.
+- **Ledger keys** are `hoist:<flag>`, 38 items on card `hoists`: letters,
+  numerals, `hoist:sub1`, `hoist:sub2`. A 3rd substitute needs four flags, so it
+  is only ever a wrong choice; it and the answering pennant are not recorded. Each
+  flag of a hoist is marked by its own place; a wrong Decode marks the places
+  where the chosen meaning's code differs. A timeout records nothing.
+- **Left out:** the single answering pennant a sender hoists after the last
+  hoist (sec. 5), which the event does not ask for. Pub. 102 prints Alfa; Fathom
+  says Alpha throughout.
+- Screenshots: `docs/screenshots/flag-hoists-2026-12/`.
 
 ## Drill Pattern
 Every drill follows this structure:
@@ -1426,8 +1483,8 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
   so. GitHub detects the repo as MIT.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
-  the 6 cross-listed, 6 sections; 20 cards on 2026-12-22). Recount when the bank changes.
-- Tests: 42 files / 1691 tests (2026-12-24, with Night lights). Plain `npm test`, no flags, on
+  the 6 cross-listed, 6 sections; 21 cards on 2026-12-24). Recount when the bank changes.
+- Tests: 44 files / 1778 tests (2026-12-24, with Flag hoists). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **The time limit per test is 20 seconds**, set in the `npm test` script
   (2026-12-24). About ten long tests take 3 to 4 seconds on an idle machine, so
