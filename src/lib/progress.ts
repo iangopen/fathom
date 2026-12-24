@@ -348,31 +348,34 @@ export function recordAnswer(
   itemId: string | null = null,
   now = Date.now()
 ): Progress {
+  return recordAnswers([{ categoryId, correct, itemId }], now);
+}
+
+export interface AnswerRecord {
+  categoryId: string;
+  correct: boolean;
+  itemId: string | null;
+}
+
+// Several answers in one write: a quiz paper, when it is handed in.
+export function recordAnswers(answers: readonly AnswerRecord[], now = Date.now()): Progress {
   // Re-read immediately before writing, never from a cached copy: another tab
   // may have recorded answers since this one last looked (see ledgerSafety).
   const loaded = load();
   const prev = loaded.progress;
-  const cur = prev.cats[categoryId] ?? { answered: 0, correct: 0, last: 0 };
+  if (answers.length === 0) return prev;
+  const cats = { ...prev.cats };
   const items = { ...prev.items };
-  if (itemId) {
-    const item = items[itemId] ?? { answered: 0, correct: 0 };
-    items[itemId] = {
-      answered: item.answered + 1,
-      correct: item.correct + (correct ? 1 : 0),
-    };
+  for (const { categoryId, correct, itemId } of answers) {
+    const right = correct ? 1 : 0;
+    const cur = cats[categoryId] ?? { answered: 0, correct: 0 };
+    cats[categoryId] = { answered: cur.answered + 1, correct: cur.correct + right, last: now };
+    if (itemId) {
+      const item = items[itemId] ?? { answered: 0, correct: 0 };
+      items[itemId] = { answered: item.answered + 1, correct: item.correct + right };
+    }
   }
-  const next: Progress = {
-    cats: {
-      ...prev.cats,
-      [categoryId]: {
-        answered: cur.answered + 1,
-        correct: cur.correct + (correct ? 1 : 0),
-        last: now,
-      },
-    },
-    items,
-    days: prev.days,
-  };
+  const next: Progress = { cats, items, days: prev.days };
 
   const today = isoDay(now);
   if (next.days[next.days.length - 1] !== today) {

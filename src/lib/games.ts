@@ -5,7 +5,8 @@ import { CompassPicture, RelativePicture } from '../drills/compass/GamePictures'
 import { GAME_BLURBS } from '../drills/compass/blurbs';
 import { SemaphorePicture } from '../drills/semaphore/Chart';
 import { SEMAPHORE_BLURB } from '../drills/semaphore/table';
-import { FRONT_PAGE_GROUPS, FrontPageGroup, PictureDrillId, pictureDrillById } from './pictureDrills';
+import { COLREGS_QUESTIONS } from '../drills/colregs/constants';
+import { FRONT_PAGE_GROUPS, FrontPageGroup, PICTURE_DRILLS, PictureDrillId, pictureDrillById } from './pictureDrills';
 import { categoryById } from './syllabus';
 
 // The welcome page: the four games, and the picture drills (./pictureDrills),
@@ -93,3 +94,12 @@ export const FRONT_PAGE = FRONT_PAGE_GROUPS.map((name) => ({
   name,
   tiles: TILES.filter((t) => t.group === name),
 }));
+
+// The picture drill that trains a topic, if there is one: the one whose
+// questions are that topic's. A quiz's result links to it.
+export function drillForTopic(topic: string): Tile | undefined {
+  const source = categoryById(topic)?.source;
+  const theirs = new Set(COLREGS_QUESTIONS.filter((q) => q.category === source).map((q) => q.id));
+  const drill = PICTURE_DRILLS.find((d) => d.questionIds.some((id) => theirs.has(id)));
+  return drill && TILES.find((t) => t.id === drill.id);
+}

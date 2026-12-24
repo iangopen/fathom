@@ -14,10 +14,10 @@ export function namespaced(key: string): string {
 }
 
 // Accessing window.localStorage is itself throwable, so it stays inside try.
-function getStorage(): Storage | null {
+function getStorage(kind: 'localStorage' | 'sessionStorage' = 'localStorage'): Storage | null {
   try {
     if (typeof window === 'undefined') return null;
-    return window.localStorage ?? null;
+    return window[kind] ?? null;
   } catch {
     return null;
   }
@@ -47,6 +47,26 @@ export function writeJSON(key: string, value: unknown): boolean {
   } catch {
     // Quota exceeded or storage disabled.
     return false;
+  }
+}
+
+// This tab only, and gone when it closes: the quiz paper in progress. null
+// clears it, and nothing stored or unreadable reads as null.
+export function readSession(key: string): unknown {
+  try {
+    return JSON.parse(getStorage('sessionStorage')?.getItem(namespaced(key)) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+
+export function writeSession(key: string, value: unknown): void {
+  try {
+    const storage = getStorage('sessionStorage');
+    if (value === null) storage?.removeItem(namespaced(key));
+    else storage?.setItem(namespaced(key), JSON.stringify(value));
+  } catch {
+    // Full or blocked: it still works until a reload.
   }
 }
 
