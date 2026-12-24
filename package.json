@@ -11,7 +11,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "vitest run --testTimeout=20000",
     "test:watch": "vitest",
     "check:layout": "node scripts/check-layout.mjs",
     "deploy": "gh-pages -d dist --nojekyll --remove \"{**/*,.!(git),.!(git)/**}\""

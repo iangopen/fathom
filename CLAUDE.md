@@ -1371,6 +1371,10 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
   the 6 cross-listed, 6 sections; 20 cards on 2026-12-22). Recount when the bank changes.
 - Tests: 40 files / 1628 tests (2026-12-24, after the second question review). Plain `npm test`, no flags, on
   any Node from 22 up.
+- **The time limit per test is 20 seconds**, set in the `npm test` script
+  (2026-12-24). About ten long tests take 3 to 4 seconds on an idle machine, so
+  Vitest's default of 5 failed one in CI and four on a busy PC. A bare
+  `npx vitest` still has the default: add `--testTimeout=20000`.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on
   Windows, with the npm script itself running on each version).
