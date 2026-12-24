@@ -34,7 +34,7 @@ Players have history on these. Everything else kept its answer, though many are 
 | pf-13 | Performance levels: 50, 70, 100 and 150 | Performance levels, such as 50, 70 and 100 | New approvals are to those three. |
 | pf-21 | Under 16, or under 80 pounds (any inflatable) | The same limits, for the older Type-marked ones only | The new standard allows some inflatables for younger wearers. |
 | dk-26 | Check the swing, without turning back | Slow the swing, without turning back | The Manual's definition. |
-| cs-16 | Reserved for what must not be missed, and readable under a red light | Used to make important features stand out | Only the second is in Chart No. 1. |
+| cs-16 | Reserved for what must not be missed, and readable under a red light | Used to make important features stand out | Chart No. 1 gives the reason on the right, and not the one on the left. |
 
 ## Length
 
