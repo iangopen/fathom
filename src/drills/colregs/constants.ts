@@ -2859,7 +2859,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
     id: 'vf-04',
     category: 'vhf-procedure',
     level: 1,
-    prompt: 'On which VHF channel are all three of those calls made?',
+    prompt: 'On which VHF channel are Mayday, Pan-Pan and Securite calls made?',
     options: ['Channel 16', 'Channel 13', 'Channel 22A', 'Channel 9'],
     correctAnswer: 'Channel 16',
     explanation:
@@ -2881,12 +2881,12 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'What immediately follows "Mayday, Mayday, Mayday" in a distress call?',
     options: [
-      '"This is" followed by the vessel\'s name, spoken three times',
+      '"This is", then the vessel\'s name three times',
       'Your position, given as latitude and longitude',
-      'The nature of the distress',
+      'The nature of the distress and the help you need',
       'The number of persons on board',
     ],
-    correctAnswer: '"This is" followed by the vessel\'s name, spoken three times',
+    correctAnswer: '"This is", then the vessel\'s name three times',
     explanation:
       'Radio procedure: "This is" and then the vessel\'s name three times, so that a station straining to hear gets three chances at who is calling. The call sign follows the name where the vessel has one. Everything else in the call comes after you have been identified.',
   },
@@ -2912,13 +2912,12 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'After the position, what else does a distress call have to carry?',
     options: [
-      'The nature of the distress, the assistance you want, and the number of persons on board',
+      'The nature of the distress, help wanted and persons on board',
       'The nature of the distress and your intended destination',
-      'The number of persons on board and the vessel\'s registration number',
-      'The name of your insurer and the vessel\'s home port',
+      'Persons on board and the vessel\'s registration number',
+      'The owner\'s name and the vessel\'s home port',
     ],
-    correctAnswer:
-      'The nature of the distress, the assistance you want, and the number of persons on board',
+    correctAnswer: 'The nature of the distress, help wanted and persons on board',
     explanation:
       'Radio procedure: Nature of the distress, assistance required, and persons on board - then anything else that would help, such as what the vessel looks like and whether she is being abandoned. The head count is what the search is still working from hours later, so it is never left out.',
   },
@@ -2928,7 +2927,12 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
     level: 2,
     prompt:
       'There is a fire in your engine compartment. It is spreading, you cannot control it, and you are preparing to abandon. Which call do you make?',
-    options: ['Mayday', 'Pan-Pan', 'Securite', 'A routine call to the marina on a working channel'],
+    options: [
+      'Mayday',
+      'Pan-Pan',
+      'Securite',
+      'Pan-Pan, changing to Mayday once you have left her',
+    ],
     correctAnswer: 'Mayday',
     explanation:
       'Radio procedure: A fire out of control on board, with the crew about to take to the water, is grave and imminent danger - Mayday, without hesitating over whether it is bad enough. A call made early can be downgraded later; one made late cannot be made earlier.',
@@ -2939,7 +2943,12 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
     level: 2,
     prompt:
       'Your engine has failed and you are drifting slowly toward a rocky shore about a mile downwind. Nobody is hurt and the boat is sound. Which call do you make?',
-    options: ['Pan-Pan', 'Mayday', 'Securite', 'No call - wait until you are closer to the rocks'],
+    options: [
+      'Pan-Pan',
+      'Mayday',
+      'Securite',
+      'No call - try to restart the engine first',
+    ],
     correctAnswer: 'Pan-Pan',
     explanation:
       'Radio procedure: This is the textbook urgency call - the vessel is in trouble and the trouble is getting worse, but nobody is yet in danger of their life. Pan-Pan now brings a tow before the situation turns into the Mayday it would otherwise become.',
@@ -2973,12 +2982,12 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
     prompt:
       'You hear a Mayday from a vessel some distance away. You are not in a position to help. What do you do?',
     options: [
-      'Keep silent on the channel, listen, and write down what you hear',
+      'Stay silent, listen, and write down what you hear',
       'Answer at once to say that you cannot help',
       'Switch off the radio so you do not add to the traffic',
       'Change to a working channel and carry on with your own business',
     ],
-    correctAnswer: 'Keep silent on the channel, listen, and write down what you hear',
+    correctAnswer: 'Stay silent, listen, and write down what you hear',
     explanation:
       'Radio procedure: Silence and a written note. If nobody nearer answers, what you wrote down may be all anyone has. The station in distress, or a station handling the traffic, can impose silence on the channel with "Seelonce Mayday", and that binds every set within range.',
   },
@@ -3004,14 +3013,14 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'You want to arrange a berth with a marina on VHF. How is the channel used?',
     options: [
-      'Call briefly on 16, agree a working channel, and pass the whole message there',
+      'Call on 16, agree a working channel, and pass your whole message there',
+      'Call on 16, and pass the message there if it is under a minute',
       'Pass the whole message on 16, since that is the calling channel',
-      'Call on 16 and wait there until the marina is ready to deal with you',
-      'Use 16 only if the marina does not answer on a working channel',
+      'Call on 16 and wait there until the marina is ready for you',
     ],
-    correctAnswer: 'Call briefly on 16, agree a working channel, and pass the whole message there',
+    correctAnswer: 'Call on 16, agree a working channel, and pass your whole message there',
     explanation:
-      'Radio procedure: 16 is for calling and for the three priority calls, not for conversation. Establish contact, agree a working channel, and go there - the boat whose Mayday comes thirty seconds later needs the channel you would otherwise be filling with a berthing chat.',
+      'Radio procedure: 16 is for calling and for the three priority calls, not for conversation. Establish contact, agree a working channel, and go there - the boat whose Mayday comes thirty seconds later needs the channel you would otherwise be filling with a berthing chat. In US waters channel 9 is also open to recreational boats for calling, and a marina that listens there, or on its own working channel, can be called without touching 16 at all.',
   },
   {
     id: 'vf-16',
@@ -3019,12 +3028,12 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What is the difference between "Over" and "Out"?',
     options: [
-      'Over invites a reply; Out ends the exchange, and the two are never said together',
+      'Over invites a reply; Out ends the exchange',
       'Over ends the exchange; Out invites a reply',
-      'They mean the same thing, and "Over and out" is the correct full form',
-      'Over is used on 16 and Out is used on working channels',
+      'They mean the same, so "Over and out" is correct',
+      'Over is for channel 16; Out is for working channels',
     ],
-    correctAnswer: 'Over invites a reply; Out ends the exchange, and the two are never said together',
+    correctAnswer: 'Over invites a reply; Out ends the exchange',
     explanation:
       'Radio procedure: Over hands the channel to the other station and expects an answer. Out says the exchange is finished and no answer is expected. "Over and out" is the two contradicting each other in one breath, which is why it exists in films and not on the water.',
   },
@@ -3035,7 +3044,7 @@ const vhfProcedureQuestions: ColregsQuestion[] = [
     prompt: 'You have sent a DSC distress alert from your radio. What do you do next?',
     options: [
       'Follow it immediately with a spoken Mayday call on Channel 16',
-      'Wait silently for an acknowledgement before transmitting anything',
+      'Wait for an acknowledgement before transmitting anything',
       'Send the alert again every minute until someone answers',
       'Switch to a working channel and call for help there',
     ],
