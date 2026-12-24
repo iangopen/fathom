@@ -35,6 +35,19 @@ describe('the welcome page and the trail', () => {
     expect(document.querySelectorAll('button.ct-game')).toHaveLength(TILES.length);
   });
 
+  it('links to its two panels, each to a heading that can take focus', () => {
+    render(<App />);
+    const links = [...document.querySelector('main section')!.querySelectorAll('a')];
+    expect(links.map((a) => a.textContent)).toEqual(['Drills', 'Quizzes']);
+    for (const a of links) {
+      const heading = document.getElementById(a.getAttribute('href')!.slice(1))!;
+      expect(heading.tagName).toBe('H2');
+      expect(heading.textContent).toBe(a.textContent);
+      expect(heading.tabIndex).toBe(-1);
+      expect(heading.hasAttribute('tabindex')).toBe(true);
+    }
+  });
+
   it('has the drills under four headings, in this order', () => {
     const main = document.querySelector('main')!;
     expect(

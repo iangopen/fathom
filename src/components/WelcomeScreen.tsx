@@ -40,10 +40,20 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onOpenTile, onOpen
           topics and works like the written test.
           {MASTERY_SHOWN && ' Mastery has the whole syllabus, topic by topic.'}
         </p>
+        {/* Real links to the headings below: the browser scrolls there and,
+            since a heading can hold focus, moves focus too. */}
+        <p className="ct-jumps">
+          <a className="ct-inline-link" href="#drills">
+            Drills
+          </a>
+          <a className="ct-inline-link" href="#quizzes">
+            Quizzes
+          </a>
+        </p>
       </section>
 
       <section className="ct-panel" style={{ marginTop: 14 }}>
-        <h2 className="ct-section-title" style={{ fontSize: 22 }}>
+        <h2 id="drills" tabIndex={-1} className="ct-section-title" style={{ fontSize: 22 }}>
           Drills
         </h2>
         <div className="ct-tilegrid-host">
@@ -73,7 +83,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onOpenTile, onOpen
       </section>
 
       <section className="ct-panel" style={{ marginTop: 14 }}>
-        <h2 className="ct-section-title" style={{ fontSize: 22 }}>
+        <h2 id="quizzes" tabIndex={-1} className="ct-section-title" style={{ fontSize: 22 }}>
           Quizzes
         </h2>
         <div style={{ margin: '14px 0 18px' }}>

@@ -504,6 +504,10 @@ a.ct-icon { text-decoration: none; }
   text-decoration-thickness: 2px; text-underline-offset: 3px;
 }
 .ct-inline-link:hover { text-decoration-color: currentColor; }
+/* The front page's links to its own panels, each a full 44px to press. */
+.ct-jumps { display: flex; flex-wrap: wrap; gap: 0 28px; margin: 10px 0 0; font-size: 17px; font-weight: 600; }
+.ct-jumps a { display: inline-flex; align-items: center; min-height: 44px; }
+.ct-section-title[id] { scroll-margin-top: 20px; } /* room for the focus ring */
 
 /* Answer options (design/components/AnswerOption) --------------------- */
 /* Two columns only when every option fits on one line. ScenarioCard adds
