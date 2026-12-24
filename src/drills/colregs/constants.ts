@@ -183,7 +183,7 @@ const navigationLightsQuestions: ColregsQuestion[] = [
     options: [
       'One all-round white light',
       'Two all-round red lights',
-      'Red over white all-round lights',
+      'Red over white lights',
       'Masthead light only',
     ],
     correctAnswer: 'One all-round white light',
@@ -263,12 +263,12 @@ const navigationLightsQuestions: ColregsQuestion[] = [
     options: [
       'Sidelights and a sternlight',
       'Sidelights, a sternlight and one masthead light',
-      'Two all-round red lights and sidelights',
-      'An all-round white light only',
+      'Masthead light and a sternlight',
+      'Sidelights and a masthead light',
     ],
     correctAnswer: 'Sidelights and a sternlight',
     explanation:
-      'Rule 25(a): A sailing vessel underway exhibits sidelights and a sternlight. She carries no masthead (steaming) light - that light marks a vessel under power.',
+      'Rule 25(a): A sailing vessel underway exhibits sidelights and a sternlight. She carries no masthead (steaming) light - that light marks a vessel under power. She may add an all-round red over an all-round green at the masthead, under Rule 25(c).',
   },
   {
     id: 'nl-12',
@@ -291,12 +291,12 @@ const navigationLightsQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'A sailing vessel of less than 20 metres may combine her sidelights and sternlight in what single fitting?',
     options: [
-      'One tricolour lantern at or near the top of the mast',
-      'One all-round white light at the masthead',
-      'One all-round red light at the masthead',
-      'A single combined lantern at the stemhead',
+      'A tricolour lantern near the top of the mast',
+      'A two-colour lantern at the stemhead',
+      'An all-round white light at the masthead',
+      'A tricolour lantern carried at the stern',
     ],
-    correctAnswer: 'One tricolour lantern at or near the top of the mast',
+    correctAnswer: 'A tricolour lantern near the top of the mast',
     explanation:
       'Rule 25(b): In a sailing vessel of less than 20 metres the sidelights and sternlight may be combined in one lantern carried at or near the top of the mast. An observer still sees the same three sectors - red, green and white.',
   },
@@ -349,12 +349,12 @@ const navigationLightsQuestions: ColregsQuestion[] = [
     id: 'nl-17',
     category: 'navigation-lights',
     level: 1,
-    prompt: 'What light does a towing vessel show above her sternlight?',
+    prompt: 'What light does a vessel towing astern show above her sternlight?',
     options: [
       'A yellow towing light',
       'A second white sternlight',
       'An all-round red light',
-      'A flashing blue light',
+      'A flashing yellow light',
     ],
     correctAnswer: 'A yellow towing light',
     explanation:
@@ -366,12 +366,12 @@ const navigationLightsQuestions: ColregsQuestion[] = [
     level: 3,
     prompt: 'A vessel at anchor of 50 metres or more in length displays how many anchor lights, and where?',
     options: [
-      'Two - one in the fore part and a lower one at or near the stern',
+      'Two - one forward and a lower one at or near the stern',
+      'Two - one forward and a higher one at or near the stern',
       'One - in the fore part only',
-      'Two - both at the masthead in a vertical line',
       'Three - in a vertical line at the masthead',
     ],
-    correctAnswer: 'Two - one in the fore part and a lower one at or near the stern',
+    correctAnswer: 'Two - one forward and a lower one at or near the stern',
     explanation:
       'Rule 30(a): A vessel at anchor exhibits an all-round white light in the fore part and, if 50 metres or more in length, a second all-round white light at or near the stern and lower than the forward one.',
   },
@@ -449,12 +449,12 @@ const navigationLightsQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'These two all-round red lights are the only lights a vessel is showing. What is she?',
     options: [
-      'A vessel not under command and not making way through the water',
+      'A vessel not under command, not making way',
       'A vessel constrained by her draft',
       'A vessel aground',
       'A vessel engaged in fishing other than trawling',
     ],
-    correctAnswer: 'A vessel not under command and not making way through the water',
+    correctAnswer: 'A vessel not under command, not making way',
     explanation:
       'Rule 27(a): Two all-round red lights in a vertical line is not under command. She adds sidelights and a sternlight when making way through the water, so two reds and nothing else says she is stopped as well as unable to manoeuvre. A vessel aground shows two reds as well, but with her anchor light or lights, under Rule 30(d).',
   },
@@ -496,12 +496,12 @@ const navigationLightsQuestions: ColregsQuestion[] = [
     level: 3,
     prompt: 'A vessel is showing an all-round white light and sidelights. What is she?',
     options: [
-      'A power-driven vessel of less than 12 metres in length, underway',
-      'A vessel at anchor with her deck lights on',
-      'A vessel engaged in trawling',
-      'A pilot vessel on station',
+      'A power-driven vessel under 12 metres, underway',
+      'A power-driven vessel over 50 metres, underway',
+      'A sailing vessel under 20 metres, underway',
+      'A vessel engaged in trawling, not making way',
     ],
-    correctAnswer: 'A power-driven vessel of less than 12 metres in length, underway',
+    correctAnswer: 'A power-driven vessel under 12 metres, underway',
     explanation:
       'Rule 23(d)(i): A power-driven vessel of less than 12 metres may show an all-round white light and sidelights in place of the masthead light, sidelights and sternlight. The all-round white is standing in for both the masthead light and the sternlight at once, which is why it is legal to have neither.',
   },
@@ -528,12 +528,12 @@ const navigationLightsQuestions: ColregsQuestion[] = [
     prompt:
       'These two lights - an all-round red over an all-round white - are the only lights a vessel is showing. What is she?',
     options: [
-      'A vessel engaged in fishing other than trawling, not making way',
-      'A vessel engaged in trawling',
+      'A vessel fishing other than by trawling, not making way',
+      'A vessel engaged in trawling, not making way',
       'A vessel engaged on pilotage duty',
       'A vessel not under command',
     ],
-    correctAnswer: 'A vessel engaged in fishing other than trawling, not making way',
+    correctAnswer: 'A vessel fishing other than by trawling, not making way',
     explanation:
       'Rule 26(c): Red over white is fishing other than trawling - "red over white, fishing at night". She shows sidelights and a sternlight in addition when making way, so this pair alone is a fishing vessel lying stopped to her gear.',
   },
@@ -544,12 +544,12 @@ const navigationLightsQuestions: ColregsQuestion[] = [
     prompt:
       'These three all-round lights - red, white, red in a vertical line - are the only lights a vessel is showing. What is she?',
     options: [
-      'A vessel restricted in her ability to manoeuvre, not making way',
-      'A vessel constrained by her draft',
+      'A vessel restricted in her ability to manoeuvre',
+      'A vessel constrained by her draft, not making way',
       'A vessel not under command',
       'A vessel aground',
     ],
-    correctAnswer: 'A vessel restricted in her ability to manoeuvre, not making way',
+    correctAnswer: 'A vessel restricted in her ability to manoeuvre',
     explanation:
       'Rule 27(b)(i): Red over white over red is restricted in her ability to manoeuvre - the white in the middle is what separates her from the three reds of a vessel constrained by her draft and from the two reds of one not under command. She adds a masthead light, sidelights and a sternlight when making way, so these three alone say she is not.',
   },
@@ -576,12 +576,12 @@ const navigationLightsQuestions: ColregsQuestion[] = [
     prompt:
       'A vessel is showing three masthead lights in a vertical line, sidelights, a sternlight, and a yellow light above that sternlight. What is she?',
     options: [
-      'A power-driven vessel towing, the length of the tow exceeding 200 metres',
-      'A power-driven vessel towing, the length of the tow 200 metres or less',
-      'A vessel not under command with way on',
+      'A power-driven vessel towing, the tow longer than 200 metres',
+      'A power-driven vessel towing, the tow not longer than 200 metres',
+      'A vessel not under command, making way',
       'A vessel engaged in dredging',
     ],
-    correctAnswer: 'A power-driven vessel towing, the length of the tow exceeding 200 metres',
+    correctAnswer: 'A power-driven vessel towing, the tow longer than 200 metres',
     explanation:
       'Rule 24(a)(i): Three masthead lights in a vertical line instead of two is the signal that the tow, measured from the stern of the towing vessel to the after end of the tow, exceeds 200 metres. Counting them warns you how far astern of her the tow may reach, so never pass close behind.',
   },
@@ -640,7 +640,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
       'I am altering my course to port',
       'I am altering my course to starboard',
       'I am operating astern propulsion',
-      'I doubt whether you are taking sufficient action to avoid collision',
+      'I doubt you are doing enough to avoid collision',
     ],
     correctAnswer: 'I am altering my course to starboard',
     explanation:
@@ -656,7 +656,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
       'I am altering my course to starboard',
       'I am operating astern propulsion',
       'I am altering my course to port',
-      'I doubt whether you are taking sufficient action to avoid collision',
+      'I doubt you are doing enough to avoid collision',
     ],
     correctAnswer: 'I am altering my course to port',
     explanation:
@@ -671,7 +671,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
     options: [
       'I am altering my course to starboard',
       'I am altering my course to port',
-      'I doubt whether you are taking sufficient action to avoid collision',
+      'I doubt you are doing enough to avoid collision',
       'I am operating astern propulsion',
     ],
     correctAnswer: 'I am operating astern propulsion',
@@ -702,11 +702,11 @@ const soundSignalsQuestions: ColregsQuestion[] = [
       'Under the International Rules, in fog, a vessel you cannot see sounds two prolonged blasts about 2 seconds apart, repeated at intervals of not more than 2 minutes. What is she?',
     options: [
       'A power-driven vessel making way through the water',
-      'A power-driven vessel underway but stopped and making no way',
+      'A power-driven vessel underway but stopped',
       'A vessel not under command',
       'A vessel at anchor',
     ],
-    correctAnswer: 'A power-driven vessel underway but stopped and making no way',
+    correctAnswer: 'A power-driven vessel underway but stopped',
     explanation:
       'Rule 35(b): A power-driven vessel underway but stopped and making no way through the water sounds two prolonged blasts in succession, about 2 seconds apart, at intervals of not more than 2 minutes. The second blast is the difference from Rule 35(a): one prolonged means she is making way.',
   },
@@ -752,14 +752,14 @@ const soundSignalsQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What does a signal of at least five short and rapid blasts mean?',
     options: [
-      'I doubt whether you are taking sufficient action to avoid collision',
-      'I am altering course to starboard',
-      'I am aground',
-      'I intend to overtake you',
+      'I doubt you are doing enough to avoid collision',
+      'I am altering my course to starboard',
+      'I agree to be overtaken',
+      'I intend to overtake you on your starboard side',
     ],
-    correctAnswer: 'I doubt whether you are taking sufficient action to avoid collision',
+    correctAnswer: 'I doubt you are doing enough to avoid collision',
     explanation:
-      'Rule 34(d): When vessels in sight of one another fail to understand each other\'s intentions, or one doubts whether sufficient action is being taken to avoid collision, she sounds at least five short and rapid blasts - the doubt or wake-up signal.',
+      'Rule 34(d): When vessels in sight of one another are approaching and one fails to understand the other\'s intentions or actions, or doubts whether the other is taking sufficient action to avoid collision, she sounds at least five short and rapid blasts - the doubt or wake-up signal.',
   },
   {
     id: 'ss-10',
@@ -769,11 +769,11 @@ const soundSignalsQuestions: ColregsQuestion[] = [
       'Under the International Rules, in clear weather, a vessel hidden from you behind a headland in a winding channel sounds one prolonged blast, once. What is she signalling?',
     options: [
       'She is altering her course to starboard',
-      'She is nearing a bend where vessels beyond it may be hidden from her',
-      'She doubts whether you are taking sufficient action to avoid collision',
+      'She is nearing a bend she cannot see round',
+      'She doubts you are doing enough to avoid collision',
       'She is a power-driven vessel stopped in the water',
     ],
-    correctAnswer: 'She is nearing a bend where vessels beyond it may be hidden from her',
+    correctAnswer: 'She is nearing a bend she cannot see round',
     explanation:
       'Rule 34(e): A vessel nearing a bend or an area of a channel or fairway where other vessels may be obscured by an intervening obstruction sounds one prolonged blast, and any approaching vessel within hearing around the bend answers with a prolonged blast. The same blast repeated every 2 minutes in fog would be a power-driven vessel making way under Rule 35(a) - clear weather and a single blast are what make it the bend signal.',
   },
@@ -785,7 +785,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
       'Under the International Rules, in a narrow channel, the vessel coming up astern of you sounds two prolonged blasts followed by one short blast. What does it mean?',
     options: [
       'I intend to overtake you on your port side',
-      'I agree to be overtaken',
+      'I doubt you are doing enough to avoid collision',
       'I intend to overtake you on your starboard side',
       'I am altering my course to starboard',
     ],
@@ -802,7 +802,7 @@ const soundSignalsQuestions: ColregsQuestion[] = [
     options: [
       'I intend to overtake you on your starboard side',
       'I intend to overtake you on your port side',
-      'I agree to be overtaken',
+      'I doubt you are doing enough to avoid collision',
       'I am altering my course to port',
     ],
     correctAnswer: 'I intend to overtake you on your port side',
@@ -816,12 +816,12 @@ const soundSignalsQuestions: ColregsQuestion[] = [
     prompt:
       'Under the International Rules, in a narrow channel, you have signalled that you intend to overtake. The vessel ahead answers with one prolonged, one short, one prolonged and one short blast. What does she mean?',
     options: [
-      'I doubt whether it is safe for you to overtake',
+      'I doubt it is safe for you to overtake',
       'I intend to overtake you on your port side',
       'I am operating astern propulsion',
-      'I agree to be overtaken',
+      'I agree to be overtaken on that side',
     ],
-    correctAnswer: 'I agree to be overtaken',
+    correctAnswer: 'I agree to be overtaken on that side',
     explanation:
       'Rule 34(c)(ii): The vessel about to be overtaken, if in agreement, sounds one prolonged, one short, one prolonged and one short blast, in that order. If she is in doubt she sounds at least five short and rapid blasts instead, under Rule 34(d) - anything other than this signal is not agreement.',
   },
@@ -914,12 +914,12 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
     prompt:
       'Two power-driven vessels are crossing, with risk of collision. Which one is the give-way vessel?',
     options: [
-      'The vessel on the starboard side is give-way',
-      'The vessel with the other on her starboard side is give-way',
-      'The faster vessel is give-way',
-      'The larger vessel is stand-on',
+      'The one with the other on her starboard side',
+      'The one with the other on her port side',
+      'The faster of the two, to port or to starboard',
+      'The smaller of the two',
     ],
-    correctAnswer: 'The vessel with the other on her starboard side is give-way',
+    correctAnswer: 'The one with the other on her starboard side',
     explanation:
       'Rule 15(a): When two power-driven vessels are crossing so as to involve risk of collision, the vessel which has the other on her own starboard side keeps out of the way. If the circumstances allow, she also avoids crossing ahead of the other.',
   },
@@ -929,10 +929,10 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'In a head-on situation between two power-driven vessels, what must each vessel do?',
     options: [
-      'The stand-on vessel maintains course; the give-way vessel turns to port',
+      'The stand-on vessel holds her course and the other turns to port',
       'Both vessels alter course to starboard',
-      'The smaller vessel gives way',
-      'The slower vessel gives way',
+      'Both vessels alter course to port',
+      'The smaller vessel gives way to the larger',
     ],
     correctAnswer: 'Both vessels alter course to starboard',
     explanation:
@@ -987,7 +987,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
     options: [
       'As soon as she finds that a risk of collision exists',
       'Once the give-way vessel is clearly not taking appropriate action',
-      'Only once the give-way vessel alone can no longer avoid collision',
+      'Only when the give-way vessel alone cannot avoid collision',
       'Only after sounding five short blasts and getting no reply',
     ],
     correctAnswer: 'Once the give-way vessel is clearly not taking appropriate action',
@@ -1042,8 +1042,8 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
     options: [
       'The vessel to windward',
       'The vessel to leeward',
-      'The vessel on the port tack',
-      'The overtaking vessel only',
+      'The vessel that tacked last',
+      'The faster of the two',
     ],
     correctAnswer: 'The vessel to windward',
     explanation:
@@ -1055,12 +1055,12 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'What is required of the vessel BEING overtaken?',
     options: [
-      'Maintain course and speed as the stand-on vessel',
+      'Keep her course and speed as the stand-on vessel',
       'Alter course to starboard to open the range',
       'Reduce speed to let the other vessel past',
       'Sound two short blasts and give way',
     ],
-    correctAnswer: 'Maintain course and speed as the stand-on vessel',
+    correctAnswer: 'Keep her course and speed as the stand-on vessel',
     explanation:
       'Rule 17(a)(i): The overtaking vessel keeps out of the way under Rule 13(a), so the vessel being overtaken is the stand-on vessel and keeps her course and speed. A later change of bearing does not relieve the overtaking vessel of that duty until she is past and clear.',
   },
@@ -1070,14 +1070,14 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'In a narrow channel, a vessel of less than 20 metres or a sailing vessel must not do what?',
     options: [
-      'Impede the passage of a vessel that can navigate only within the channel',
-      'Overtake any vessel under any circumstances',
+      'Impede a vessel that can use only the channel',
+      'Overtake another vessel, whatever the circumstances',
       'Anchor anywhere within five miles of the channel',
       'Cross the channel at any time',
     ],
-    correctAnswer: 'Impede the passage of a vessel that can navigate only within the channel',
+    correctAnswer: 'Impede a vessel that can use only the channel',
     explanation:
-      'Rule 9(b): A vessel of less than 20 metres in length or a sailing vessel shall not impede the passage of a vessel which can safely navigate only within a narrow channel or fairway.',
+      'Rule 9(b): A vessel of less than 20 metres in length or a sailing vessel shall not impede the passage of a vessel which can safely navigate only within a narrow channel or fairway. She may cross, under Rule 9(d), if she does not get in the way of such a vessel.',
   },
   {
     id: 'vh-15',
@@ -1101,7 +1101,7 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
     prompt: 'In a traffic separation scheme, a sailing vessel or a vessel of less than 20 metres must not impede whom?',
     options: [
       'A power-driven vessel following a traffic lane',
-      'Any vessel engaged in fishing',
+      'A vessel crossing the scheme at right angles',
       'Only vessels not under command',
       'Nobody - the scheme imposes no such duty',
     ],
@@ -1113,16 +1113,16 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
     id: 'vh-17',
     category: 'vessel-hierarchy',
     level: 2,
-    prompt: 'A power-driven vessel underway must keep out of the way of which of these?',
+    prompt: 'Which vessels must a power-driven vessel underway keep out of the way of?',
     options: [
-      'A vessel not under command, a RAM vessel, a fishing vessel and a sailing vessel',
-      'A sailing vessel only',
-      'A vessel not under command only',
+      'Vessels not under command, restricted, fishing or sailing',
+      'Vessels not under command or restricted, but not sailing',
+      'Sailing vessels, but not vessels engaged in fishing',
       'Any vessel larger than herself',
     ],
-    correctAnswer: 'A vessel not under command, a RAM vessel, a fishing vessel and a sailing vessel',
+    correctAnswer: 'Vessels not under command, restricted, fishing or sailing',
     explanation:
-      'Rule 18(a): A power-driven vessel underway keeps out of the way of a vessel not under command, a vessel restricted in her ability to manoeuvre, a vessel engaged in fishing, and a sailing vessel. She sits near the bottom of the order of responsibility.',
+      'Rule 18(a): A power-driven vessel underway keeps out of the way of a vessel not under command, a vessel restricted in her ability to manoeuvre, a vessel engaged in fishing, and a sailing vessel. Size has nothing to do with it. Rules 9, 10 and 13 come first: a sailing vessel overtaking her, for one, keeps out of her way.',
   },
   {
     id: 'vh-18',
@@ -1130,12 +1130,12 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'Which vessel is the stand-on vessel between two vessels NOT in sight of one another in restricted visibility?',
     options: [
-      'Neither - Rule 19 applies and there is no stand-on vessel',
+      'Neither - there is no stand-on vessel',
       'The vessel with the other on her port side',
       'The larger vessel',
       'The vessel making the slower speed',
     ],
-    correctAnswer: 'Neither - Rule 19 applies and there is no stand-on vessel',
+    correctAnswer: 'Neither - there is no stand-on vessel',
     explanation:
       'Rule 19: The rules that name a stand-on and a give-way vessel are for vessels in sight of one another. When they are not, in or near restricted visibility, every vessel goes at a safe speed. One that finds another by radar alone takes avoiding action in ample time under Rule 19(d), and one that hears a fog signal forward of her beam slows to the least speed that keeps her on course under Rule 19(e).',
   },
@@ -1145,12 +1145,12 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'What is required of a seaplane on the water?',
     options: [
-      'She shall keep well clear of all vessels and avoid impeding their navigation',
+      'She shall in general keep well clear of all vessels',
       'She is treated as a vessel not under command',
       'She has priority over power-driven vessels',
       'She is treated as a vessel restricted in her ability to manoeuvre',
     ],
-    correctAnswer: 'She shall keep well clear of all vessels and avoid impeding their navigation',
+    correctAnswer: 'She shall in general keep well clear of all vessels',
     explanation:
       'Rule 18(e): A seaplane on the water shall, in general, keep well clear of all vessels and avoid impeding their navigation. Where risk of collision does exist, she follows the steering and sailing rules like any other vessel.',
   },
@@ -1158,16 +1158,17 @@ const vesselHierarchyQuestions: ColregsQuestion[] = [
     id: 'vh-20',
     category: 'vessel-hierarchy',
     level: 1,
-    prompt: 'Risk of collision shall be deemed to exist if which of these is true?',
+    prompt:
+      'Risk of collision with an approaching vessel shall be deemed to exist if which of these is true?',
     options: [
-      'The compass bearing of an approaching vessel does not appreciably change',
-      'The other vessel is within two miles',
-      'The other vessel is closing at more than ten knots',
-      'The other vessel is fine on the starboard bow',
+      'Her compass bearing does not appreciably change',
+      'Her compass bearing is changing steadily',
+      'She is closing at more than ten knots',
+      'She is fine on your starboard bow',
     ],
-    correctAnswer: 'The compass bearing of an approaching vessel does not appreciably change',
+    correctAnswer: 'Her compass bearing does not appreciably change',
     explanation:
-      'Rule 7(d)(i): Risk of collision shall be deemed to exist if the compass bearing of an approaching vessel does not appreciably change. Rule 7(d)(ii) warns that risk may exist even with an appreciable bearing change, as with a very large vessel or a tow at close range.',
+      'Rule 7(d)(i): Risk of collision shall be deemed to exist if the compass bearing of an approaching vessel does not appreciably change. Rule 7(d)(ii) warns that risk may sometimes exist even when the bearing does change, as with a very large vessel, a tow, or any vessel at close range. If in doubt, treat the risk as real, under Rule 7(a).',
   },
 ];
 
@@ -1209,12 +1210,12 @@ const dayShapesQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'A vessel with her sails set is showing, forward, a single black cone with its apex downwards. What is she?',
     options: [
-      'A sailing vessel under sail alone',
-      'A vessel not under command',
-      'A vessel at anchor',
-      'A sailing vessel under sail and also propelled by machinery',
+      'A vessel under both sail and power',
+      'A vessel under sail alone',
+      'A sailing vessel being towed',
+      'A sailing vessel at anchor',
     ],
-    correctAnswer: 'A sailing vessel under sail and also propelled by machinery',
+    correctAnswer: 'A vessel under both sail and power',
     explanation:
       'Rule 25(e): A vessel proceeding under sail when also being propelled by machinery exhibits forward a conical shape, apex downwards. The cone says her engine is driving her, so she is a power-driven vessel for the purposes of the Rules. Under sail alone she shows no shape at all. The Inland Rules do not require the cone of a vessel of less than 12 metres.',
   },
@@ -1224,12 +1225,12 @@ const dayShapesQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'A single black diamond is the only shape a vessel is showing. What does it tell you?',
     options: [
-      'She is part of a tow - the towing vessel, or a vessel or object being towed',
+      'She is towing, or is being towed',
       'She is restricted in her ability to manoeuvre',
       'She is constrained by her draft',
       'She is at anchor',
     ],
-    correctAnswer: 'She is part of a tow - the towing vessel, or a vessel or object being towed',
+    correctAnswer: 'She is towing, or is being towed',
     explanation:
       'Rule 24(a)(v) and 24(e)(iii): When the length of the tow exceeds 200 metres, the towing vessel and the vessel being towed each display a diamond where it can best be seen, so the shape alone cannot tell you which end you are looking at - only that she is in a long tow. Rule 24(g) also puts a diamond on the last of a partly submerged tow. The ball-diamond-ball of a vessel restricted in her ability to manoeuvre has a diamond in it, but never on its own.',
   },
@@ -1272,13 +1273,13 @@ const dayShapesQuestions: ColregsQuestion[] = [
       'A vessel engaged in fishing, other than trawling, is showing her two cones and, in addition, the single cone above with its apex upwards. What does that extra cone tell you?',
     options: [
       'She is making way through the water',
-      'She is shooting or hauling her nets',
-      'Her outlying gear extends more than 150 metres horizontally, in that direction',
+      'She is shooting her nets out on that side',
+      'Her gear extends more than 150 metres that way',
       'She is at anchor',
     ],
-    correctAnswer: 'Her outlying gear extends more than 150 metres horizontally, in that direction',
+    correctAnswer: 'Her gear extends more than 150 metres that way',
     explanation:
-      'Rule 26(c)(ii): A vessel engaged in fishing other than trawling, with outlying gear extending more than 150 metres horizontally, exhibits a cone apex upwards in the direction of the gear - by night, an all-round white light. It tells you which side of her to keep off.',
+      'Rule 26(c)(ii): A vessel engaged in fishing other than trawling, with outlying gear extending more than 150 metres horizontally from her, exhibits a cone apex upwards in the direction of the gear - by night, an all-round white light. It tells you which side of her to keep off.',
   },
   {
     id: 'ds-12',
@@ -1286,14 +1287,14 @@ const dayShapesQuestions: ColregsQuestion[] = [
     level: 3,
     prompt: 'Which vessel at anchor is NOT required to exhibit the anchor ball?',
     options: [
-      'A vessel of less than 7 metres, not in or near a narrow channel, fairway or anchorage',
+      'One of less than 7 metres, clear of channels and traffic',
       'Any vessel of less than 20 metres, anywhere',
       'Any vessel of less than 50 metres, anywhere',
-      'Every vessel at anchor must exhibit it without exception',
+      'None - every vessel at anchor must exhibit it, without exception',
     ],
-    correctAnswer: 'A vessel of less than 7 metres, not in or near a narrow channel, fairway or anchorage',
+    correctAnswer: 'One of less than 7 metres, clear of channels and traffic',
     explanation:
-      'Rule 30(e): A vessel of less than 7 metres in length, when at anchor, not in or near a narrow channel, fairway or anchorage, or where other vessels normally navigate, is not required to exhibit the lights or shape prescribed in Rule 30(a) and (b). The International and Inland Rules say the same. The Inland Rules add 30(g), which excuses a vessel of less than 20 metres only when at anchor in a special anchorage area designated by the Coast Guard - never anywhere.',
+      'Rule 30(e): A vessel of less than 7 metres in length, at anchor but not in or near a narrow channel, fairway or anchorage, or where other vessels normally navigate, is not required to exhibit the lights or shape prescribed in Rule 30(a) and (b). The International and Inland Rules say the same. The Inland Rules add 30(g), which excuses a vessel of less than 20 metres only when at anchor in a special anchorage area designated by the Coast Guard - never anywhere.',
   },
   {
     id: 'ds-13',
@@ -1361,7 +1362,7 @@ const vesselTypesQuestions: ColregsQuestion[] = [
       'A vessel restricted in her ability to manoeuvre',
       'A vessel not under command',
       'A vessel constrained by her draft',
-      'A vessel engaged in fishing',
+      'A vessel engaged in fishing, with gear out',
     ],
     correctAnswer: 'A vessel restricted in her ability to manoeuvre',
     explanation:
@@ -1426,12 +1427,12 @@ const vesselTypesQuestions: ColregsQuestion[] = [
     alsoOn: ['day-shapes'],
     prompt: 'This vessel displays a single black diamond and has another vessel on a towline astern. What is she?',
     options: [
-      'A vessel towing, where the length of the tow exceeds 200 metres',
+      'A vessel towing, with a tow longer than 200 metres',
       'A vessel restricted in her ability to manoeuvre',
       'A vessel constrained by her draft',
       'A vessel engaged in fishing',
     ],
-    correctAnswer: 'A vessel towing, where the length of the tow exceeds 200 metres',
+    correctAnswer: 'A vessel towing, with a tow longer than 200 metres',
     explanation:
       'Rule 24(a)(v): When the length of the tow, measured from the stern of the towing vessel to the after end of the tow, exceeds 200 metres, a diamond shape is displayed. Rule 24(e)(iii) requires the towed vessel to display one as well.',
   },
@@ -1659,13 +1660,12 @@ const buoyageQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What does the phrase "red right returning" actually instruct you to do?',
     options: [
-      'Keep the red marks on your starboard side when returning from seaward toward a harbour or upstream',
-      'Keep the red marks on your starboard side whenever they are in sight, whichever way you are heading',
-      'Keep the red marks on your port side when returning from seaward',
-      'Keep the red marks on your starboard side only in the Intracoastal Waterway',
+      'Keep red marks on your starboard side when returning from seaward',
+      'Keep red marks on your starboard side whichever way you are heading',
+      'Keep red marks on your port side when returning from seaward',
+      'Keep red marks on your starboard side only on the Intracoastal Waterway',
     ],
-    correctAnswer:
-      'Keep the red marks on your starboard side when returning from seaward toward a harbour or upstream',
+    correctAnswer: 'Keep red marks on your starboard side when returning from seaward',
     explanation:
       'US ATON: The saying only works in the returning direction - coming in from sea, or going upstream. Head back out and every mark swaps sides, so the reds are then on your port side. That is why the conventional direction of buoyage is defined for a waterway rather than left to the helmsman to guess.',
   },
@@ -1770,13 +1770,12 @@ const buoyageQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What does an isolated danger mark tell you about the water around it?',
     options: [
-      'It is moored on or near a danger of limited extent that has navigable water all around it',
-      'It marks the outer edge of a large shoal that must be given a wide berth on one side',
-      'It marks the safe centre of a channel with danger on both sides',
-      'It marks a wreck that has not yet been surveyed and has no safe side',
+      'It sits on or near a danger that can be passed on any side',
+      'It marks the edge of a large shoal, safe on one side only',
+      'It marks the safe centre of a channel between two dangers',
+      'It marks a newly found wreck that has no safe side',
     ],
-    correctAnswer:
-      'It is moored on or near a danger of limited extent that has navigable water all around it',
+    correctAnswer: 'It sits on or near a danger that can be passed on any side',
     explanation:
       'IALA-B: The isolated danger mark is placed on or near a danger, such as a rock or a wreck, that has navigable water all round it, so you can pass on any side. It does not say how far the danger reaches or how close is safe. Check the chart, and do not go near without special caution.',
   },
@@ -1818,13 +1817,12 @@ const buoyageQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What is a special mark there to indicate?',
     options: [
-      'A special area or feature described in the chart or the Notices to Mariners, not a navigational channel side',
-      'A hazard that is dangerous on every side and must not be approached',
-      'The side of the channel you should pass on in a traffic separation scheme',
-      'The point at which one buoyage region ends and the other begins',
+      'An area or feature described on the chart, such as a cable',
+      'A hazard that is dangerous on every side',
+      'The side to pass on in a traffic separation scheme',
+      'The place where one buoyage region ends',
     ],
-    correctAnswer:
-      'A special area or feature described in the chart or the Notices to Mariners, not a navigational channel side',
+    correctAnswer: 'An area or feature described on the chart, such as a cable',
     explanation:
       'IALA-B: A special mark carries no navigational meaning of its own - it points at something written down elsewhere: a spoil ground, a cable or pipeline, a military exercise area, an anchorage, a recreation zone. The chart is what tells you which, so a special mark you cannot account for is a reason to look it up.',
   },
@@ -1884,13 +1882,12 @@ const buoyageQuestions: ColregsQuestion[] = [
     prompt:
       'You have chartered in Europe, which buoys under IALA Region A. What is different there from the system used in the United States?',
     options: [
-      'The lateral marks are reversed: red is left to port entering from seaward, and green to starboard',
-      'The cardinal marks are reversed, and the lateral marks are the same',
-      'The lateral marks are the same, but red and green lights swap meanings',
-      'Nothing is reversed - only the numbering of the marks runs the other way',
+      'The lateral marks are reversed, so red is left to port coming in',
+      'The cardinal marks are reversed, but not the lateral marks',
+      'The lateral marks are the same, but the light colours swap',
+      'Nothing is reversed - only the numbers run the other way',
     ],
-    correctAnswer:
-      'The lateral marks are reversed: red is left to port entering from seaward, and green to starboard',
+    correctAnswer: 'The lateral marks are reversed, so red is left to port coming in',
     explanation:
       'IALA-B: The LATERAL marks are the whole of the difference between the two regions. In Region A - Europe, Africa, the Gulf, Australia, New Zealand and part of Asia - red cans are left to port coming in and green cones to starboard, the exact reverse of the United States. The shapes keep their sides; only the colours change. "Red right returning" is a Region B saying and will put you on the bank in Region A.',
   },
@@ -1989,15 +1986,14 @@ const buoyageQuestions: ColregsQuestion[] = [
     prompt:
       'Why should you not treat a buoy\'s charted position as a fixed, exact position the way you can a daybeacon\'s?',
     options: [
-      'A buoy swings on its mooring and can be dragged, sunk or carried off station, while a beacon stands on a fixed structure',
-      'A buoy is only charted approximately, but it never moves from where it was laid',
-      'Buoys are repositioned every season, so the chart is always a year out of date',
-      'A buoy\'s charted position is exact; it is the daybeacon that may be moved',
+      'It swings on its mooring and can be moved, while a daybeacon is fixed',
+      'It is charted only approximately, but never moves from where it was laid',
+      'It is moved every season, so the chart is always a year out of date',
+      'Its charted position is exact; it is the daybeacon that may be moved',
     ],
-    correctAnswer:
-      'A buoy swings on its mooring and can be dragged, sunk or carried off station, while a beacon stands on a fixed structure',
+    correctAnswer: 'It swings on its mooring and can be moved, while a daybeacon is fixed',
     explanation:
-      'US ATON: A buoy rides at the end of a chain in a circle round its sinker, and ice, storms, current and collisions move it further. The Coast Guard\'s own guidance is not to rely on a floating aid alone for a fix - take it from something fixed ashore or a beacon on a pile, and treat the buoy as a warning of where the danger is.',
+      'US ATON: A buoy rides at the end of a chain in a circle round its sinker. Weather, the sea bed and collisions can shift it, drag it off station or sink it, and even its charted position is approximate. The Coast Guard\'s own guidance is not to rely on buoys alone for your position - take it from a beacon or a landmark, and treat the buoy as a warning of where the danger is.',
   },
 
   // Ranges. Two marks, the rear one farther away and higher, that put you on a
@@ -2009,12 +2005,12 @@ const buoyageQuestions: ColregsQuestion[] = [
     prompt:
       'Ahead you see two marks on shore, one behind and higher than the other, and as you come on course the rear one appears directly above the front one. What are they telling you?',
     options: [
-      'You are on the range line - the centreline of the channel they mark',
+      'You are on the range line, which leads along the channel',
       'You are at the entrance of a channel that divides behind them',
       'The water between you and the marks is a controlled area',
       'You should pass between the two marks',
     ],
-    correctAnswer: 'You are on the range line - the centreline of the channel they mark',
+    correctAnswer: 'You are on the range line, which leads along the channel',
     explanation:
       'US ATON: A range is a pair of marks set so that, seen one directly above the other, they put you on a line. The front mark is lower and nearer, the rear mark higher and farther, and keeping them in line is how you hold a straight course with no other reference. The chart says whether the line is the centreline of the channel, and which stretch of it is safe to follow.',
   },
@@ -2045,13 +2041,12 @@ const buoyageQuestions: ColregsQuestion[] = [
     prompt:
       'On the Western Rivers system, what do the numbers on lights and daybeacons tell you?',
     options: [
-      'Their distance in statute miles along the river from a fixed point - not which side to pass them',
-      'Which side to pass them on - odd numbers to port and even to starboard, as on the coast',
+      'Their distance in miles along the river from a fixed point',
+      'Which side to pass them on - odd to port and even to starboard, as on the coast',
       'The depth of water beside the mark, in feet',
       'The order they were laid in, counted from the river mouth',
     ],
-    correctAnswer:
-      'Their distance in statute miles along the river from a fixed point - not which side to pass them',
+    correctAnswer: 'Their distance in miles along the river from a fixed point',
     explanation:
       'US ATON: On the Western Rivers the buoys are not numbered at all, and the numbers on lights and daybeacons are miles from a fixed point, normally the river mouth, with no lateral meaning. Side is read from colour and shape alone - which is why a coastal habit of reading odd and even gets a boater nowhere there.',
   },
@@ -2062,12 +2057,12 @@ const buoyageQuestions: ColregsQuestion[] = [
     prompt:
       'On the Western Rivers, a DIAMOND-shaped daymark stands on the river bank. What is it telling you?',
     options: [
-      'The channel crosses from one side of the river to the other here',
+      'The channel crosses to the other bank here',
       'The channel runs close along this bank',
       'There is a danger in the water off this bank',
       'Boats must keep out of the water beside this bank',
     ],
-    correctAnswer: 'The channel crosses from one side of the river to the other here',
+    correctAnswer: 'The channel crosses to the other bank here',
     explanation:
       'US ATON: A crossing daymark is diamond-shaped, checkered red and white or green and white, and marks where the channel leaves one bank to cross to the other. It gives no side to pass on.',
   },
@@ -2083,7 +2078,7 @@ const buoyageQuestions: ColregsQuestion[] = [
     options: [
       'Danger - rocks, a wreck, a dam or some other hazard',
       'Exclusion - boats keep out',
-      'Controlled area - a speed limit or other restriction',
+      'Controlled area - a speed limit or restriction',
       'Information - directions or a place name',
     ],
     correctAnswer: 'Danger - rocks, a wreck, a dam or some other hazard',
@@ -2104,7 +2099,7 @@ const buoyageQuestions: ColregsQuestion[] = [
     ],
     correctAnswer: 'Boats keep out of the area it marks',
     explanation:
-      'US ATON: The cross inside the diamond turns "danger" into "exclusion": boats are not permitted in the area at all - a swimming beach, a dam spillway, a restricted zone. It is the strongest of the four regulatory shapes, and the only one that closes water rather than warning about it.',
+      'US ATON: The cross inside the diamond turns "danger" into "exclusion": boats are not permitted in the area at all - a swimming beach, a dam spillway, a restricted zone. It is the strongest of the four regulatory shapes, and the only one that closes the water completely.',
   },
   {
     id: 'by-30',
@@ -2113,13 +2108,12 @@ const buoyageQuestions: ColregsQuestion[] = [
     prompt:
       'A white buoy carries an orange CIRCLE. What category of regulatory mark is it?',
     options: [
-      'Controlled area - an operating restriction such as a speed limit or no wake',
+      'Controlled area - a limit on speed, wake or anchoring applies',
       'Danger - a hazard in the water nearby',
       'Exclusion - boats keep out',
       'Information - directions, distances or a place name',
     ],
-    correctAnswer:
-      'Controlled area - an operating restriction such as a speed limit or no wake',
+    correctAnswer: 'Controlled area - a limit on speed, wake or anchoring applies',
     explanation:
       'US ATON: The circle marks a controlled area - you may enter, but under a restriction, which is written inside it: 5 MPH, NO WAKE, NO ANCHORING. The fourth shape, an orange square or rectangle, carries information rather than a rule, such as directions or the name of a place.',
   },
