@@ -352,6 +352,70 @@ a.ct-icon { text-decoration: none; }
   .ct-game-text { padding: 0 6px 6px; }
 }
 
+/* The quizzes. A tile: title, one line, then its figures, under one another. */
+.ct-card.ct-quiz { gap: 6px; padding: 16px; }
+.ct-card.ct-quiz > .ct-label { padding-top: 6px; }
+.ct-quizfigures { display: flex; flex-wrap: wrap; gap: 18px 36px; margin: 22px 0 0; }
+.ct-quizfigures dd { margin: 0; }
+.ct-quizfigure {
+  margin-top: 4px; color: var(--ct-heading);
+  font-family: var(--ct-font-title); font-weight: 600; font-size: 24px; line-height: 1.2;
+}
+.ct-quizfigures .ct-quiznote { margin-top: 4px; max-width: 28ch; font-size: 14.5px; line-height: 1.45; }
+.ct-link.ct-tickall { min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+.ct-solid[aria-disabled='true'] { opacity: 0.6; cursor: default; }
+
+/* The paper: where you are and the clock, the question, the moves, the strip. */
+.ct-papertop { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; font-size: 15px; color: var(--ct-ink); }
+.ct-clock.is-low { color: var(--ct-port); }
+.ct-paperprompt { margin: 14px 0 0; max-width: 60ch; font-size: 22px; line-height: 1.35; }
+.ct-papermoves { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
+.ct-papermoves .ct-solid { margin-left: auto; }
+@media (max-width: 559px) { .ct-papermoves .ct-solid { margin-left: 0; } }
+.ct-ghost:disabled { opacity: 0.5; cursor: default; }
+.ct-ghost:disabled:hover { border-color: var(--ct-line); }
+.ct-flag { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.ct-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; padding: 0; list-style: none; }
+/* Answered has a tick, flagged a flag, and the one on screen is filled in. */
+.ct-seat {
+  position: relative; width: 44px; height: 44px; padding: 0;
+  background: transparent; color: var(--ct-ink);
+  border: var(--ct-outline-width) solid var(--ct-line); border-radius: var(--ct-radius-control);
+  font-family: var(--ct-font-mono); font-weight: 500; font-size: 15px; cursor: pointer;
+}
+.ct-seat:hover { border-color: var(--ct-selected); }
+.ct-seat[aria-current='true'] {
+  background: var(--ct-selected); border-color: var(--ct-selected); color: var(--ct-on-selected);
+}
+.ct-seatflag { position: absolute; top: 3px; left: 3px; }
+
+/* The result, and what was missed. */
+.ct-verdict {
+  margin: 10px 0 0; font-family: var(--ct-font-title); font-weight: 600;
+  font-size: 56px; line-height: 1; letter-spacing: -0.01em;
+}
+.ct-verdict.is-pass { color: var(--ct-stbd); }
+.ct-verdict.is-short { color: var(--ct-port); }
+.ct-topicscores { margin: 10px 0 0; padding: 0; max-width: 640px; list-style: none; font-size: 16px; color: var(--ct-ink); }
+.ct-topicscores li {
+  display: grid; grid-template-columns: minmax(0, 1fr) 74px 190px; align-items: center; gap: 0 18px; min-height: 44px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ct-line) 45%, transparent);
+}
+.ct-topicscores .ct-inline-link { min-height: 44px; text-align: left; }
+/* On a phone the drill goes under its topic. */
+@media (max-width: 559px) {
+  .ct-topicscores li { grid-template-columns: minmax(0, 1fr) 74px; }
+  .ct-topicscores .ct-inline-link { grid-column: 1 / -1; }
+}
+.ct-missed { margin-top: 24px; padding-top: 24px; border-top: 1px solid color-mix(in srgb, var(--ct-line) 45%, transparent); }
+.ct-missed > h3 { max-width: 60ch; line-height: 1.4; }
+.ct-missed .ct-quizbody { margin-top: 16px; }
+.ct-answers { margin: 0 0 16px; }
+.ct-answers dd { margin: 2px 0 12px; font-size: 16px; font-weight: 600; line-height: 1.4; }
+.ct-answers .is-wrong { color: var(--ct-port); }
+.ct-answers .is-correct { color: var(--ct-stbd); }
+.ct-missed .ct-explanation { margin-bottom: 12px; }
+
 /* The Mastery page's intro panel: text and figures left, the shortcut right,
    stacked under the text below 720px. */
 .ct-hub-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
@@ -517,7 +581,7 @@ a.ct-icon { text-decoration: none; }
    which is the case the headings need it for. */
 .ct-option:focus-visible, .ct-solid:focus-visible, .ct-ghost:focus-visible,
 .ct-link:focus-visible, .ct-icon:focus-visible, .ct-toggle:focus-visible, .ct-switch button:focus-visible,
-.ct-field:focus-visible, .ct-pick:has(:focus-visible),
+.ct-field:focus-visible, .ct-pick:has(:focus-visible), .ct-seat:focus-visible,
 .ct-card:focus-visible, .ct-crumb:focus-visible, .ct-creditlist a:focus-visible, .ct-inline-link:focus-visible,
 .ct-root header button:focus-visible, .ct-root [tabindex='-1']:focus-visible {
   outline: 3px solid var(--ct-focus); outline-offset: 2px;

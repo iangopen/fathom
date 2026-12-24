@@ -2,13 +2,17 @@
  * @vitest-environment jsdom
  */
 import React from 'react';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, screen, fireEvent, within } from '@testing-library/react';
 import App from '../App';
 import { TILES } from '../lib/games';
 import { DRILLS } from '../drills';
+import { QUIZZES } from '../lib/quizzes';
 import { sections } from '../lib/syllabus';
 import { COMPASS_POINTS, RELATIVE_POINTS } from '../drills/compass/constants';
+
+// Mastery is hidden for now (lib/features.ts); this file walks it.
+vi.mock('../lib/features', () => ({ MASTERY_SHOWN: true }));
 
 // The welcome page is the first screen; the syllabus lives on Mastery.
 
@@ -28,7 +32,7 @@ describe('the welcome page and the trail', () => {
   it('is the first screen, with one tile per drill and no trail', () => {
     expect(h1()).toBe('Welcome to Fathom');
     expect(screen.queryByRole('navigation')).toBeNull();
-    expect(document.querySelectorAll('button.ct-card')).toHaveLength(TILES.length);
+    expect(document.querySelectorAll('button.ct-game')).toHaveLength(TILES.length);
   });
 
   it('has the drills under four headings, in this order', () => {
@@ -60,11 +64,12 @@ describe('the welcome page and the trail', () => {
     expect(screen.queryByRole('navigation')).toBeNull();
   });
 
-  it('is the drills and nothing about mastery but the masthead button', () => {
+  it('is the drills, then the quizzes, and no mastery figures', () => {
     const main = document.querySelector('main')!;
-    expect([...main.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['Drills']);
+    expect([...main.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['Drills', 'Quizzes']);
     expect(main.querySelector('.ct-figure')).toBeNull();
-    expect(within(main).getAllByRole('button')).toHaveLength(TILES.length);
+    // The tiles, a tile for each quiz and the builder, and the switch's three.
+    expect(within(main).getAllByRole('button')).toHaveLength(TILES.length + QUIZZES.length + 1 + 3);
   });
 
   it.each(TILES)('$title has its own picture, and is named without it', (game) => {

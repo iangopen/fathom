@@ -2,12 +2,15 @@
  * @vitest-environment jsdom
  */
 import React from 'react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import App from '../App';
 import { COLREGS_QUESTIONS } from '../drills/colregs/constants';
 import { COMPETITIONS, competitionById } from '../lib/competitions';
 import { categoryById, sections } from '../lib/syllabus';
+
+// Mastery is hidden for now (lib/features.ts); this file walks it.
+vi.mock('../lib/features', () => ({ MASTERY_SHOWN: true }));
 
 const LEDGER = 'nauticalmaster:charttable:progress';
 

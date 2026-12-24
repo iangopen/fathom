@@ -17,6 +17,9 @@ interface ScenarioCardProps {
   // `selectedAnswer` because a timed question can finish with nothing picked -
   // the clock ran out - and the options must lock then too.
   locked: boolean;
+  // A quiz paper: the pick can be changed until the paper is handed in, so
+  // nothing locks, and each option says whether it is the one picked.
+  changeable?: boolean;
   colorblind: boolean;
   showCitations: boolean;
   onSelect: (answer: string) => void;
@@ -48,6 +51,7 @@ export const ScenarioCard: React.FC<ScenarioCardProps> = ({
   selectedAnswer,
   reveal,
   locked,
+  changeable = false,
   colorblind,
   showCitations,
   onSelect,
@@ -57,7 +61,7 @@ export const ScenarioCard: React.FC<ScenarioCardProps> = ({
   feedbackRef,
   nextRef,
 }) => {
-  const isAnswered = selectedAnswer !== null || locked;
+  const isAnswered = locked || (selectedAnswer !== null && !changeable);
   const isCorrect = selectedAnswer === question.correctAnswer;
   // Locked with nothing picked means the clock ran out. Calling that
   // "Incorrect" reads as a wrong answer the reader never gave.
@@ -119,6 +123,7 @@ export const ScenarioCard: React.FC<ScenarioCardProps> = ({
               key={option}
               className={`ct-option${stateClass}`}
               aria-disabled={isAnswered || undefined}
+              aria-pressed={changeable ? isPicked : undefined}
               onClick={() => !isAnswered && onSelect(option)}
             >
               {/* The keycap letter is position, not content: aria-hidden, so

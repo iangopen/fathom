@@ -9,6 +9,9 @@ import App from '../App';
 import { recordAnswer } from '../lib/progress';
 import { resetSaveNoticeForTests } from '../components/SaveNotice';
 
+// Mastery is hidden for now (lib/features.ts); this file walks it.
+vi.mock('../lib/features', () => ({ MASTERY_SHOWN: true }));
+
 // Audit F-04. Every route, through the real shell: one main, one h1 with text,
 // the masthead a banner, the trail a labelled nav, and nothing outside a
 // landmark.

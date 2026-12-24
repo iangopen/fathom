@@ -2,10 +2,13 @@
  * @vitest-environment jsdom
  */
 import React from 'react';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, cleanup, act } from '@testing-library/react';
 import App from '../App';
 import { readProgress, recordAnswer } from '../lib/progress';
+
+// Mastery is hidden for now (lib/features.ts); this file walks it.
+vi.mock('../lib/features', () => ({ MASTERY_SHOWN: true }));
 
 // Two open tabs share one localStorage. Tab A is this module and its
 // rendered App; tab B is simulated the way a browser delivers it: B's write

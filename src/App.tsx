@@ -16,6 +16,10 @@ import { PrefsProvider, usePrefs, withGameSettings } from './lib/prefs';
 import { themeName } from './lib/theme';
 import { Progress, clearProgress, isLedgerStorageEvent, readProgress } from './lib/progress';
 import { SaveNotice } from './components/SaveNotice';
+import { QuizScreen } from './components/QuizScreen';
+import { MASTERY_SHOWN } from './lib/features';
+import { quizTitle } from './lib/quizzes';
+import { usePaper } from './lib/usePaper';
 
 // One route at a time, and the drill route carries the syllabus category the
 // hub card was for, so a drill opens on that category instead of on its own
@@ -35,12 +39,31 @@ type Route =
   | { screen: 'category'; categoryId: string }
   // `from` is the category screen the run was launched from, so leaving the
   // drill goes back to where it started rather than all the way up. `game` is
-  // the title of the welcome-page tile it was opened from, if it was.
-  | { screen: 'drill'; drillId: string; focus: string; start?: DrillStart; from?: string; game?: string };
+  // the title of the welcome-page tile it was opened from, if it was, and
+  // `quiz` the quiz whose result sent the player there.
+  | {
+      screen: 'drill';
+      drillId: string;
+      focus: string;
+      start?: DrillStart;
+      from?: string;
+      game?: string;
+      quiz?: string;
+    }
+  // A quiz: its start page, its paper or its result, whichever there is.
+  | { screen: 'quiz'; quizId: string };
 
 function Shell() {
   const { prefs, savePrefs } = usePrefs();
-  const [route, setRoute] = useState<Route>({ screen: 'home' });
+  const desk = usePaper();
+  // A paper that was open when the page reloaded is what a load opens on.
+  const [route, setRoute] = useState<Route>(() =>
+    desk.paper ? { screen: 'quiz', quizId: desk.paper.quizId } : { screen: 'home' }
+  );
+  // Where the player asked to go with a paper in progress, until they say
+  // whether to leave it.
+  const [leaving, setLeaving] = useState<{ go: () => void } | null>(null);
+  const stay = useCallback(() => setLeaving(null), []);
   const [progress, setProgress] = useState<Progress>(readProgress);
   // Another open tab recorded answers (or reset): pick them up now, so this
   // tab's bars are current. Writes are safe either way - recordAnswer always
@@ -56,23 +79,43 @@ function Shell() {
   // Bumped every time a run is launched from a category screen - see runKey.
   const [runNonce, setRunNonce] = useState(0);
 
+  // Every way off a quiz but its links to drills. A paper in progress is asked
+  // about first; one handed in is put away.
+  const depart = (go: () => void) => {
+    if (desk.paper?.handedInAt === null) {
+      setLeaving({ go });
+      return;
+    }
+    desk.drop();
+    go();
+  };
+  const leavePaper = () => {
+    desk.drop();
+    setLeaving(null);
+    leaving?.go();
+  };
+
   // Drills write progress straight to storage as they go. Re-reading on the
   // way back is what puts those answers on the mastery figures, without
   // the drills having to know those screens exist.
-  const goHome = useCallback(() => {
-    setProgress(readProgress());
-    setRoute({ screen: 'home' });
-  }, []);
+  const goHome = () =>
+    depart(() => {
+      setProgress(readProgress());
+      setRoute({ screen: 'home' });
+    });
 
-  const goMastery = useCallback(() => {
-    setProgress(readProgress());
-    setRoute({ screen: 'mastery' });
-  }, []);
+  const goMastery = () =>
+    depart(() => {
+      setProgress(readProgress());
+      setRoute({ screen: 'mastery' });
+    });
 
-  // A tile opens its drill's own menu, unplanned.
-  const openTile = useCallback((tile: Tile) => {
-    setRoute({ screen: 'drill', drillId: tile.drillId, focus: tile.focus, game: tile.title });
+  // A tile opens its drill's own menu, unplanned. From a quiz's result, the
+  // trail leads back to that result.
+  const openTile = useCallback((tile: Tile, quiz?: string) => {
+    setRoute({ screen: 'drill', drillId: tile.drillId, focus: tile.focus, game: tile.title, quiz });
   }, []);
+  const openQuiz = useCallback((quizId: string) => setRoute({ screen: 'quiz', quizId }), []);
 
   const openDrill = useCallback((drillId: string, focus: string) => {
     setRoute({ screen: 'drill', drillId, focus });
@@ -208,7 +251,7 @@ function Shell() {
           {
             key: 'reset',
             label: 'Reset progress',
-            help: 'Clears mastery and drilled totals for every category. Cannot be undone.',
+            help: 'Clears the record of every answer. Cannot be undone.',
             ctrlLabel: 'Reset',
             tone: 'danger' as const,
             onActivate: () => {
@@ -219,7 +262,7 @@ function Shell() {
           {
             key: 'export',
             label: 'Export progress',
-            help: 'Download per-category answered, correct and mastery figures as CSV.',
+            help: 'Download how many you have answered and got right in each topic, as CSV.',
             ctrlLabel: 'Export',
             tone: 'off' as const,
             onActivate: exportProgress,
@@ -229,7 +272,7 @@ function Shell() {
     ];
   }, [exportProgress, prefs, savePrefs]);
 
-  const homeBody = <WelcomeScreen onOpenTile={openTile} />;
+  const homeBody = <WelcomeScreen onOpenTile={(tile) => openTile(tile)} onOpenQuiz={openQuiz} />;
 
   // Every screen below a section repeats the section as a clickable step, so
   // the trail reads Fathom / Mastery / Section / Category / Drill and each
@@ -303,6 +346,21 @@ function Shell() {
     ) : (
       homeBody
     );
+  } else if (route.screen === 'quiz') {
+    const { quizId } = route;
+    trail = [{ label: quizTitle(quizId)! }];
+    body = (
+      <QuizScreen
+        key={quizId}
+        quizId={quizId}
+        desk={desk}
+        leaving={leaving !== null}
+        onLeave={leavePaper}
+        onStay={stay}
+        onHome={goHome}
+        onOpenTile={(tile) => openTile(tile, quizId)}
+      />
+    );
   } else if (route.screen === 'drill') {
     const drill = DRILLS.find((d) => d.id === route.drillId);
     if (drill) {
@@ -316,7 +374,10 @@ function Shell() {
             { label: drill.title },
           ]
         : route.game
-          ? [{ label: route.game }]
+          ? [
+              ...(route.quiz ? [{ label: quizTitle(route.quiz)!, onClick: () => openQuiz(route.quiz!) }] : []),
+              { label: route.game },
+            ]
           : [masteryStep, { label: drill.title }];
       // Keyed on the focus as well as the drill, so picking a different
       // category restarts the drill on it rather than leaving the
@@ -344,9 +405,9 @@ function Shell() {
     <ChartFrame
       theme={prefs.theme}
       onGoHome={goHome}
-      onGoMastery={goMastery}
-      onGoSettings={() => setRoute({ screen: 'settings' })}
-      onGoAbout={() => setRoute({ screen: 'about' })}
+      onGoMastery={MASTERY_SHOWN ? goMastery : undefined}
+      onGoSettings={() => depart(() => setRoute({ screen: 'settings' }))}
+      onGoAbout={() => depart(() => setRoute({ screen: 'about' }))}
       current={current}
       trail={trail}
     >

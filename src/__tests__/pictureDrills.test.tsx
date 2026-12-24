@@ -17,6 +17,9 @@ import { readProgress } from '../lib/progress';
 import { DEFAULT_PLAN } from '../lib/session';
 import { CATEGORIES, cardMasteryPct, categoryBySource, poolFor } from '../lib/syllabus';
 
+// Mastery is hidden for now (lib/features.ts); this file walks it.
+vi.mock('../lib/features', () => ({ MASTERY_SHOWN: true }));
+
 // A picture drill is a hand-written list of bank questions, run on the
 // question screen.
 

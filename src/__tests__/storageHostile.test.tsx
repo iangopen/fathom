@@ -2,11 +2,14 @@
  * @vitest-environment jsdom
  */
 import React from 'react';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, screen, fireEvent } from '@testing-library/react';
 import App from '../App';
 import { readProgress, recordAnswer, weakSpots, masteryPct } from '../lib/progress';
 import { readPrefs, DEFAULT_PREFS } from '../lib/prefs';
+
+// Mastery is hidden for now (lib/features.ts); this file walks it.
+vi.mock('../lib/features', () => ({ MASTERY_SHOWN: true }));
 
 // Security session (2026-12): localStorage is the only input this app reads
 // that a person (or another script on the origin) can hand-craft. Whatever is

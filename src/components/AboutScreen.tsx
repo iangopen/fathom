@@ -66,7 +66,7 @@ export const AboutScreen: React.FC<AboutScreenProps> = ({ onOpenCredits }) => {
         What it covers
       </h2>
       <p className="ct-measure" style={prose}>
-        {all.length} sections of the syllabus:
+        {all.length} sections, each with its topics:
       </p>
       <ul
         className="ct-measure"
@@ -80,10 +80,9 @@ export const AboutScreen: React.FC<AboutScreenProps> = ({ onOpenCredits }) => {
         ))}
       </ul>
       <p className="ct-measure" style={prose}>
-        Some topics are drilled from a written question bank, some against the
-        compass rose, the ship&rsquo;s bell or the semaphore flags, and some are on the syllabus with their questions still to
-        be written. Each card says which it is rather than leaving you to find
-        out by opening it.
+        The compass, bells and semaphore are games. The rest is a written
+        question bank: the quizzes ask from all of it, and the picture drills
+        from the questions that show a picture and ask what it is.
       </p>
 
       <h2 className="ct-section-title" style={heading}>

@@ -18,6 +18,9 @@ import { readPrefs } from '../lib/prefs';
 import { COMPASS_POINTS } from '../drills/compass/constants';
 import { ALPHABET, LETTERS, describePose } from '../drills/semaphore/table';
 
+// Mastery is hidden for now (lib/features.ts); this file walks it.
+vi.mock('../lib/features', () => ({ MASTERY_SHOWN: true }));
+
 // The practice and exam pattern every game follows: practice is what the
 // player set, the exam is fixed, and the best shown is the one those settings
 // earned.
