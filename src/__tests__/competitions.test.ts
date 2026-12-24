@@ -166,11 +166,11 @@ describe.each(CHOICES)('under %s, the pool, the missing list and the bar agree',
         : itemsForCategory(c).length;
       p.cats[c.id] = { answered: home, correct: home, last: 1 };
     }
-    // 264 or 320 questions, the two roses' 64 points, the bells game's 144
-    // and, outside the Rendezvous, semaphore's 52.
+    // 264 or 320 questions, the two roses' 64 points, the bells game's 144,
+    // the 38 flags of the hoists game and, outside the Rendezvous, semaphore's 52.
     expect(masteryTotals(p, choice)).toEqual({
       pct: 100,
-      answered: (choice === 'rendezvous' ? 264 : 320 + 52) + 64 + 144,
+      answered: (choice === 'rendezvous' ? 264 : 320 + 52) + 64 + 144 + 38,
     });
   });
 });

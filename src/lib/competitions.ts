@@ -98,9 +98,10 @@ export const COMPETITIONS: Competition[] = [
       {
         code: 'T-18',
         name: 'International Code Flags',
-        format: null,
-        references: [],
-        categories: ['flags'],
+        format: 'Two teams · each sends two messages and receives two · 10 min or less, penalties included',
+        references: ['Pub. 102, International Code of Signals'],
+        categories: ['flags', 'hoists'],
+        missing: 'handling flags on a halyard',
       },
       {
         code: 'T-19',
@@ -173,9 +174,10 @@ export const COMPETITIONS: Competition[] = [
       {
         code: 'T-16',
         name: 'International Code Flags',
-        format: null,
-        references: [],
-        categories: ['flags'],
+        format: 'Two teams · each sends two messages and receives two · 10 min or less, penalties included',
+        references: ['Pub. 102, International Code of Signals'],
+        categories: ['flags', 'hoists'],
+        missing: 'handling flags on a halyard',
       },
     ],
     uncovered: [

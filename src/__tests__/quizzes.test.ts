@@ -301,7 +301,7 @@ describe('links to drills', () => {
       tides: undefined,
       chart: undefined,
     });
-    expect(TILES).toHaveLength(11);
+    expect(TILES).toHaveLength(12);
   });
 
   it('the bank is still 320 questions, and the builder’s choices are these', () => {

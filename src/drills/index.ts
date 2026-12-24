@@ -2,6 +2,7 @@ import { DrillConfig } from '../types';
 import CompassDrill from './compass';
 import BellsDrill from './bells';
 import SemaphoreDrill from './semaphore';
+import HoistsDrill from './hoists';
 import LightsDrill from './lights';
 import ColregsDrill from './colregs';
 
@@ -26,6 +27,12 @@ export const DRILLS: DrillConfig[] = [
     title: 'Sending and receiving',
     description: 'Flag semaphore, letter by letter and as a whole message.',
     component: SemaphoreDrill,
+  },
+  {
+    id: 'hoists',
+    title: 'Flag hoists',
+    description: 'Code flags in hoists of two and three, with the code book.',
+    component: HoistsDrill,
   },
   {
     id: 'lights',

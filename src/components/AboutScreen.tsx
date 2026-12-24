@@ -80,7 +80,7 @@ export const AboutScreen: React.FC<AboutScreenProps> = ({ onOpenCredits }) => {
         ))}
       </ul>
       <p className="ct-measure" style={prose}>
-        The compass, bells and semaphore are games. The rest is a written
+        The compass, bells, semaphore and flag hoists are games. The rest is a written
         question bank: the quizzes ask from all of it, and the picture drills
         from the questions that show a picture and ask what it is.
       </p>

@@ -2,6 +2,7 @@ import { PICTURE_DRILLS, PictureDrillId } from './pictureDrills';
 import { ROUNDS } from '../drills/bells/table';
 import { VESSELS } from '../drills/lights/table';
 import { DEFAULT_PACE, PACES, WAYS } from '../drills/semaphore/table';
+import { SKILLS } from '../drills/hoists/table';
 
 // What each game lets a player set before a practice run. This is the one
 // declaration: the menu draws its rows from it (components/GameMenu), prefs
@@ -24,6 +25,8 @@ export interface Setting {
   initial: string;
   // Also decides which exam is sat, so the menu puts it above both blocks.
   both?: true;
+  // What a run is on: the first row of the menu, above everything else.
+  first?: true;
   // Left off the menu while it would change nothing.
   shown?: (values: GameValues) => boolean;
 }
@@ -194,6 +197,37 @@ export const GAME_SETTINGS = {
       shown: (values) => values.direction === 'receive',
     },
     time('none'),
+  ],
+  hoists: [
+    { id: 'skill', label: 'What to practise', choices: SKILLS, initial: 'read', first: true },
+    {
+      id: 'chart',
+      label: 'Flag chart',
+      choices: [
+        { id: 'chart', label: 'Shown', hint: 'All forty flags with their names, as in the book at the event.' },
+        { id: 'nochart', label: 'Hidden', hint: 'From memory, and the locker loses its letters. Best scores are kept separately.' },
+      ],
+      initial: 'chart',
+      both: true,
+    },
+    {
+      id: 'flags',
+      label: 'Flags in a hoist',
+      choices: [
+        { id: '2', label: '2', hint: 'Two letters.' },
+        { id: '3', label: '3', hint: 'Two letters and a numeral, or three letters for a medical signal.' },
+        { id: 'both', label: 'Both' },
+      ],
+      initial: 'both',
+    },
+    time('none'),
+    {
+      ...PICTURE_SETTINGS[2],
+      choices: [
+        { id: 'off', label: 'Off', hint: 'Every flag comes up about as often as the others.' },
+        { id: 'on', label: 'On', hint: 'Hoists with the flags you miss most come first.' },
+      ],
+    },
   ],
 } as const satisfies Record<string, readonly Setting[]>;
 

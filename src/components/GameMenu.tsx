@@ -69,6 +69,7 @@ export const GameMenu: React.FC<GameMenuProps> = ({
   const practiceRef = useRef<HTMLHeadingElement>(null);
   const values: GameValues = settings;
   const shown = settingsFor(game).filter((s) => !s.shown || s.shown(values));
+  const first = shown.filter((s) => s.first);
   const both = shown.filter((s) => s.both);
   const rows = (list: readonly Setting[]) => (
     <SettingRows
@@ -89,6 +90,8 @@ export const GameMenu: React.FC<GameMenuProps> = ({
         {blurb}
       </p>
 
+      {first.length > 0 && rows(first)}
+
       {both.length > 0 && (
         <div className="ct-gameboth">
           <h2 className="ct-section-title">Practice and exam</h2>
@@ -101,7 +104,7 @@ export const GameMenu: React.FC<GameMenuProps> = ({
         <h2 ref={practiceRef} tabIndex={-1} className="ct-section-title">
           Practice
         </h2>
-        {rows(shown.filter((s) => !s.both))}
+        {rows(shown.filter((s) => !s.both && !s.first))}
         <p className="ct-label ct-bests">Best with these settings: {practiceBest ?? 'none yet'}</p>
         <div className="ct-gamestart">
           <button className="ct-solid" onClick={onPractice}>

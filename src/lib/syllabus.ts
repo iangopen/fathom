@@ -7,6 +7,7 @@ import {
 import { BELLS_ITEMS } from '../drills/bells/table';
 import { COMPASS_POINTS, RELATIVE_POINTS } from '../drills/compass/constants';
 import { SEMAPHORE_ITEMS } from '../drills/semaphore/table';
+import { HOIST_ITEMS } from '../drills/hoists/table';
 import { PICTURE_DRILLS, PictureDrillId } from './pictureDrills';
 import { CompetitionChoice, competitionById, competitionCovers, competitionDepth } from './competitions';
 import {
@@ -217,6 +218,22 @@ export const CATEGORIES: ChartCategory[] = [
       'Echo and India: altering course',
       'Golf and Hotel: the pilot',
       'Papa, the Blue Peter',
+    ],
+  },
+  {
+    id: 'hoists',
+    name: 'Flag hoists',
+    section: 'Signals and communication',
+    rule: 'Pub. 102',
+    status: 'game',
+    blurb:
+      'Hoists of two and three code flags, with the code book on the table: read one, make one, find what it means, then sit the whole event against the clock.',
+    topics: [
+      'All forty flags and pennants',
+      'The substitutes, for a repeated letter',
+      'Finding a signal by code or by word',
+      'The answering pennant',
+      'Two messages sent and two received',
     ],
   },
   {
@@ -569,6 +586,7 @@ export function itemIdForPoint(gameType: string, abbr: string): string {
 const GAME_ITEMS: Record<string, readonly SyllabusItem[]> = {
   bells: BELLS_ITEMS,
   semaphore: SEMAPHORE_ITEMS,
+  hoists: HOIST_ITEMS,
 };
 
 export function itemsForCategory(

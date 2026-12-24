@@ -190,7 +190,18 @@ function Shell() {
       onActivate: () => savePrefs({ ...prefs, [key]: !prefs[key] }),
     });
 
-    const chartShown = prefs.games.semaphore.chart === 'chart';
+    // The same settings as on the games' own menus.
+    const chartToggle = (game: 'semaphore' | 'hoists', label: string, help: string) => {
+      const shown = prefs.games[game].chart === 'chart';
+      return {
+        key: `${game}Chart`,
+        label,
+        help,
+        ctrlLabel: shown ? 'On' : 'Off',
+        tone: (shown ? 'on' : 'off') as 'on' | 'off',
+        onActivate: () => savePrefs(withGameSettings(prefs, game, { chart: shown ? 'nochart' : 'chart' })),
+      };
+    };
 
     return [
       {
@@ -228,16 +239,16 @@ function Shell() {
             'Rule citations',
             'Show the rule a question is drawn from beside the verdict.'
           ),
-          {
-            // The same setting as on the game's own menu.
-            key: 'semaphoreChart',
-            label: 'Show the semaphore chart',
-            help: 'Keeps the alphabet beside the semaphore game, as the event does. Turn it off to practise from memory; best scores are kept separately.',
-            ctrlLabel: chartShown ? 'On' : 'Off',
-            tone: (chartShown ? 'on' : 'off') as 'on' | 'off',
-            onActivate: () =>
-              savePrefs(withGameSettings(prefs, 'semaphore', { chart: chartShown ? 'nochart' : 'chart' })),
-          },
+          chartToggle(
+            'semaphore',
+            'Show the semaphore chart',
+            'Keeps the alphabet beside the semaphore game, as the event does. Turn it off to practise from memory; best scores are kept separately.'
+          ),
+          chartToggle(
+            'hoists',
+            'Show the flag chart',
+            'Keeps all forty flags beside the flag hoists game, as the code book does. Turn it off to practise from memory; best scores are kept separately.'
+          ),
           toggle(
             'haptics',
             'Haptic feedback',

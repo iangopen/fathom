@@ -54,7 +54,7 @@ describe('while Mastery is hidden', () => {
     };
     walk([]);
     // The front page, 11 drills, 4 quizzes, About and Settings, each opened.
-    expect(seen.size).toBe(18);
+    expect(seen.size).toBe(19);
     vi.restoreAllMocks();
   }, 120000);
 

@@ -58,7 +58,7 @@ describe('the welcome page and the trail', () => {
     ).toEqual([
       ['Rules of the road', ['Night lights', 'Day shapes', 'Sound signals']],
       ['Navigation', ['Compass bearings', 'Relative bearings', 'Buoys and marks']],
-      ['Signals', ['Signal flags', 'Semaphore', 'Distress signals']],
+      ['Signals', ['Signal flags', 'Flag hoists', 'Semaphore', 'Distress signals']],
       ['Seamanship', ['Parts of the boat', 'Bells and time']],
     ]);
   });

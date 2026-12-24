@@ -62,6 +62,14 @@ const GAME_COPY: Record<string, GameCopy> = {
         semaphore.chart === 'chart' ? 'shown' : 'hidden'
       }, as set on the game’s own menu. The exam is one message received and one sent, whatever these say.`,
   },
+  hoists: {
+    items: 'flags, reading, hoisting and decoding mixed',
+    exam: 'Exam · two messages each way',
+    note: ({ hoists }) =>
+      `${TIMED} The flag chart is ${
+        hoists.chart === 'chart' ? 'shown' : 'hidden'
+      }, as set on the game’s own menu. The exam is the whole event, whatever these say.`,
+  },
 };
 
 interface CategoryDetailProps {

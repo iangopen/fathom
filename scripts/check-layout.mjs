@@ -115,12 +115,52 @@ async function visit(page, check) {
     }
   }
 
-  // Every picture drill on the page, whatever they are: all but the four games.
+  // Flag hoists: each kind of practice, then one whole exam.
+  const openBook = () => page.evaluate(() => (document.querySelector('.ct-book').open = true));
+  for (const skill of ['Read', 'Hoist', 'Decode']) {
+    const name = `Flag hoists, ${skill}`;
+    await game('Flag hoists');
+    await pick(skill);
+    await check(`${name}, menu`);
+    await button('Start practice');
+    await check(`${name}, question`);
+    await openBook();
+    await check(`${name}, question, book open`);
+    if (skill === 'Read') await page.locator('#hoist-code').fill('W');
+    if (skill === 'Hoist') for (const n of [23, 1, 38, 40]) await click(`.ct-locker button:nth-child(${n})`);
+    await check(`${name}, half done`);
+    await click(skill === 'Decode' ? '.ct-option' : '.ct-semplay button[type="submit"]');
+    await check(`${name}, answered`);
+    await button('Finish');
+    await check(`${name}, result`);
+  }
+  for (const chart of ['Shown', 'Hidden']) {
+    const name = `Flag hoists, exam, chart ${chart.toLowerCase()}`;
+    await game('Flag hoists');
+    await pick(chart);
+    await button('Start exam');
+    for (let i = 1; i <= 4; i++) {
+      await check(`${name}, message ${i}`);
+      if (i % 2) {
+        for (const n of [23, 1, 38]) await click(`.ct-locker button:nth-child(${n})`);
+        await button('Hoist it');
+        await check(`${name}, message ${i} flying`);
+        await button('Lower the hoist');
+      } else {
+        await page.locator('#hoist-code').fill('WWW');
+        await click('.ct-option');
+        await button('Done with this message');
+      }
+    }
+    await check(`${name}, result`);
+  }
+
+  // Every picture drill on the page, whatever they are: all but the five games.
   await click('header button');
   const pictures = await page.evaluate(() =>
     [...document.querySelectorAll('.ct-game')]
       .map((t) => t.querySelector('.ct-section-title').textContent)
-      .filter((name) => !['Compass bearings', 'Relative bearings', 'Bells and time', 'Semaphore'].includes(name))
+      .filter((name) => !['Compass bearings', 'Relative bearings', 'Bells and time', 'Semaphore', 'Flag hoists'].includes(name))
   );
   for (const name of pictures) {
     await game(name);

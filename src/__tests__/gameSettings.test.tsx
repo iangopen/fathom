@@ -111,6 +111,7 @@ describe('the declarations', () => {
       relative: { time: '60', points: '32', rose: 'fixed' },
       bells: { round: 'toTime', time: 'none' },
       semaphore: { direction: 'receive', chart: 'chart', content: 'letters', pace: '20', time: 'none' },
+      hoists: { skill: 'read', chart: 'chart', flags: 'both', time: 'none', weak: 'off' },
     });
   });
 });
@@ -311,6 +312,23 @@ describe('the exam is fixed', () => {
         tick(500);
         if (i % 12 === 5) click(/^(Send K|Make this signal)$/);
       }
+    } else if (id === 'hoists') {
+      for (let i = 0; i < 4; i++) {
+        shoot();
+        if (buttons('Hoist it').length > 0) {
+          fireEvent.click(document.querySelector('.ct-locker button')!);
+          click('Hoist it');
+          tick(6000);
+          shoot();
+          click('Lower the hoist');
+        } else {
+          fireEvent.change(document.querySelector('#hoist-code')!, { target: { value: 'AB' } });
+          fireEvent.click(document.querySelector('.ct-option')!);
+          click('Done with this message');
+        }
+      }
+      shoot();
+      expect(document.querySelectorAll('.ct-hoistresults li')).toHaveLength(4);
     } else {
       const count = id === 'bells' ? 48 : 32;
       for (let i = 0; i < count; i++) {
@@ -335,6 +353,8 @@ describe('the exam is fixed', () => {
     ['bells', { round: 'toBells' }],
     ['semaphore', { direction: 'receive' }],
     ['semaphore', { direction: 'send', chart: 'nochart' }],
+    ['hoists', {}],
+    ['hoists', { chart: 'nochart' }],
   ];
   it.each(boths)('%s %j: the same exam with every practice setting changed', (id, both) => {
     const changed = Object.fromEntries(
@@ -353,7 +373,7 @@ describe('the exam is fixed', () => {
     const block = [...document.querySelectorAll('h2')].find((h) => h.textContent === 'Exam')!.parentElement!;
     expect(block.querySelectorAll('input, select, fieldset')).toHaveLength(0);
     expect([...block.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Start exam']);
-    expect(block.textContent).toMatch(/(All 32 points, 15 seconds each|48 questions, 20 seconds each|One T-19 message|All \d+ (pictures|vessels) once, 15 seconds each)/);
+    expect(block.textContent).toMatch(/(All 32 points, 15 seconds each|48 questions, 20 seconds each|One T-19 message|Two messages to send and two to take|All \d+ (pictures|vessels) once, 15 seconds each)/);
   });
 });
 
@@ -445,6 +465,7 @@ describe('from the topic screen', () => {
     [NAV, /^Relative bearings/, 'relative'],
     [/^Seamanship/, /^Bells and time/, 'bells'],
     [/^Signals/, /^Semaphore/, 'semaphore'],
+    [/^Signals/, /^Flag hoists/, 'hoists'],
   ] as const)('%s %s: the same Time, in place of a timed attack', (section, card, id) => {
     topic(section, card);
     expect(buttons(/timed attack/i)).toEqual([]);

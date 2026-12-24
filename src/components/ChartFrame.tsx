@@ -272,6 +272,57 @@ a.ct-icon { text-decoration: none; }
 @keyframes ct-sem-wave { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
 @media (prefers-reduced-motion: reduce) { .ct-sem-wave { animation: none; } }
 
+/* The flag hoists game. A flag is drawn at its own shape, so only its width is
+   set here. Flags fly on the navy instrument in both themes; in the locker and
+   on the chart they sit on the inset, with the outline they are drawn with. */
+.ct-flagcloth { display: block; width: 100%; height: auto; }
+.ct-halyard { width: 100%; max-width: 300px; }
+.ct-hoistline { display: grid; gap: 6px; width: 132px; padding-left: 8px; border-left: 3px solid #cbd5e1; }
+.ct-halyards { display: flex; flex-wrap: wrap; gap: 14px; width: 100%; }
+.ct-halyards > .ct-halyard { flex: 1 1 200px; }
+.ct-hoistbuild { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; width: 100%; }
+/* On a phone the halyard is above the locker. It keeps the room three flags
+   need, so that the locker does not move under a thumb. */
+.ct-hoistbuild .ct-hoistline { width: 72px; }
+.ct-hoistbuild .ct-halyard { max-width: none; min-height: 262px; }
+@media (min-width: 640px) { .ct-hoistbuild .ct-hoistline { width: 132px; } .ct-hoistbuild .ct-halyard { min-height: 0; } }
+@media (min-width: 640px) { .ct-hoistbuild { grid-template-columns: 210px minmax(0, 1fr); align-items: start; } }
+.ct-hoistbuild .ct-ghost { width: 100%; padding: 0 12px; }
+.ct-hoistbuild .ct-ghost[aria-disabled='true'], .ct-locker button[aria-disabled='true'] { cursor: default; }
+.ct-hoistbuild .ct-ghost[aria-disabled='true'] { color: var(--ct-muted); }
+.ct-hoistbuild .ct-ghost[aria-disabled='true']:hover { border-color: var(--ct-line); }
+.ct-locker { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 6px; margin-top: 8px; }
+.ct-locker button {
+  display: grid; align-content: center; gap: 3px; min-height: 48px; padding: 5px;
+  background: var(--ct-inset); color: var(--ct-ink);
+  border: var(--ct-outline-width) solid transparent; border-radius: var(--ct-radius-control);
+  font-family: var(--ct-font-mono); font-weight: 500; font-size: 14px; line-height: 1.1; cursor: pointer;
+}
+.ct-locker button:hover { border-color: var(--ct-selected); }
+/* Gone from the locker: the space it leaves, not only a paler flag. */
+.ct-locker button[aria-disabled='true'] { background: transparent; border: 2px dashed var(--ct-line); }
+.ct-locker button[aria-disabled='true'] > svg { opacity: 0.15; }
+.ct-hoisttold { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.ct-hoisttold li { display: flex; align-items: center; gap: 10px; }
+.ct-hoisttold svg { flex: none; width: 62px; }
+.ct-hoisttable { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ct-space-4); }
+.ct-flagchart ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 10px 8px; margin: 0; padding: 0; list-style: none; }
+.ct-flagchart li { font-size: 12.5px; line-height: 1.25; text-align: center; color: var(--ct-ink); }
+.ct-flagchart li > svg { margin-bottom: 3px; }
+.ct-book summary { min-height: 44px; display: list-item; padding: 10px 0; font-family: var(--ct-font-title); font-weight: 600; font-size: 18px; color: var(--ct-heading); cursor: pointer; }
+.ct-book .ct-field { max-width: none; font-family: var(--ct-font-sans); font-size: 17px; }
+.ct-booklist { max-height: min(60vh, 520px); overflow-y: auto; margin-top: 8px; padding: 0 12px 12px; background: var(--ct-inset); border-radius: var(--ct-radius-control); }
+.ct-booklist h3 { margin: 16px 0 0; font-family: var(--ct-font-title); font-weight: 600; font-size: 16px; line-height: 1.3; color: var(--ct-heading); }
+.ct-booklist h4 { margin: 10px 0 2px; font-weight: 600; font-size: 13px; color: var(--ct-muted); }
+.ct-booklist dl { margin: 0; }
+.ct-booklist dl > div { display: flex; gap: 12px; padding: 5px 0; font-size: 15px; line-height: 1.4; color: var(--ct-ink); }
+.ct-booklist dt { flex: none; width: 38px; font-family: var(--ct-font-mono); font-weight: 500; }
+.ct-booklist dd { margin: 0; min-width: 0; }
+.ct-hoistresults { display: grid; gap: 14px; margin: 14px 0 0; padding-left: 22px; font-size: 15.5px; line-height: 1.5; color: var(--ct-ink); }
+.ct-hoistresults li > * { display: block; }
+/* The tile: the halyard alone, small enough for three flags. */
+.ct-hoistpicture { width: 74px; gap: 4px; }
+
 /* Cards (design/components/TopicCard) --------------------------------- */
 /* A tile floats over the map: surface, card radius, the one shadow. The
    border is transparent at rest so the hover state does not shift layout. */
@@ -347,9 +398,15 @@ a.ct-icon { text-decoration: none; }
 .ct-drillpicture > div > div { max-width: none; padding: 0; border: 0; background: none; backdrop-filter: none; }
 @container (min-width: 620px) {
   .ct-gamegrid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  /* Four in a heading are two and two until there is room for one row, so
+     there is never three and one. */
+  .ct-gamegrid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ct-card.ct-game { flex-direction: column; align-items: stretch; gap: 10px; padding: 10px; }
   .ct-game-picture { width: auto; height: 164px; padding: 10px; }
   .ct-game-text { padding: 0 6px 6px; }
+}
+@container (min-width: 860px) {
+  .ct-gamegrid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 /* The quizzes. A tile: title, one line, then its figures, under one another. */
@@ -585,6 +642,7 @@ a.ct-icon { text-decoration: none; }
    which is the case the headings need it for. */
 .ct-option:focus-visible, .ct-solid:focus-visible, .ct-ghost:focus-visible,
 .ct-link:focus-visible, .ct-icon:focus-visible, .ct-toggle:focus-visible, .ct-switch button:focus-visible,
+.ct-locker button:focus-visible, .ct-booklist:focus-visible, .ct-book summary:focus-visible,
 .ct-field:focus-visible, .ct-pick:has(:focus-visible), .ct-seat:focus-visible,
 .ct-card:focus-visible, .ct-crumb:focus-visible, .ct-creditlist a:focus-visible, .ct-inline-link:focus-visible,
 .ct-root header button:focus-visible, .ct-root [tabindex='-1']:focus-visible {

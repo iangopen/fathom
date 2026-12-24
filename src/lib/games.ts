@@ -7,11 +7,13 @@ import { CompassPicture, RelativePicture } from '../drills/compass/GamePictures'
 import { GAME_BLURBS } from '../drills/compass/blurbs';
 import { SemaphorePicture } from '../drills/semaphore/Chart';
 import { SEMAPHORE_BLURB } from '../drills/semaphore/table';
+import { HoistPicture } from '../drills/hoists/Halyard';
+import { HOISTS_BLURB } from '../drills/hoists/table';
 import { COLREGS_QUESTIONS } from '../drills/colregs/constants';
 import { FRONT_PAGE_GROUPS, FrontPageGroup, PICTURE_DRILLS, PictureDrillId, pictureDrillById } from './pictureDrills';
 import { categoryById } from './syllabus';
 
-// The welcome page: the four games, Night lights and the picture drills
+// The welcome page: the five games, Night lights and the picture drills
 // (./pictureDrills), one tile each. `drillId` is an id in src/drills/index.ts, `focus` is what
 // that drill is opened on, `picture` is its tile's drawing (decorative, in the
 // --ct-* colours). To add a game, add an entry to GAMES and its line in TILES;
@@ -71,6 +73,14 @@ export const GAMES: Tile[] = [
     focus: 'semaphore',
     picture: SemaphorePicture,
   },
+  {
+    ...fromSyllabus('hoists'),
+    description: HOISTS_BLURB,
+    group: 'Signals',
+    drillId: 'hoists',
+    focus: 'hoists',
+    picture: HoistPicture,
+  },
 ];
 
 // Not one of GAMES: it has the picture drills' settings, not a run's Time, and
@@ -102,6 +112,7 @@ export const TILES: Tile[] = [
   game('relative'),
   picture('pic-marks'),
   picture('pic-flags'),
+  game('hoists'),
   game('semaphore'),
   picture('pic-distress'),
   picture('pic-boat'),
