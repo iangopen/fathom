@@ -64,7 +64,9 @@ https://iangopen.github.io/fathom/
     two clicks deep and fails on the words "mastery" or "syllabus", a topic card
     or a way there, then turns it on and finds the button, page and sentence.
 - **The welcome page is the first screen** (`{ screen: 'home' }`, the default
-  on load; `WelcomeScreen.tsx`, 2026-12-21): a "Welcome to Fathom" panel, a
+  on load; `WelcomeScreen.tsx`, 2026-12-21): a "Welcome to Fathom" panel, whose
+  "Drills" and "Quizzes" links (`href="#drills"`, `"#quizzes"`: the browser
+  scrolls and moves focus to those headings, which are `tabIndex={-1}`), a
   **Drills** panel and a **Quizzes** panel (see "Quizzes"). Only the quizzes
   depend on the competition, so its switch is in their panel.
   - **Eleven tiles under four headings (2026-12-23)**: the four games and the
@@ -187,8 +189,9 @@ same code, and an answer goes to the question's one ledger record.
   picture cannot show, each with its reason beside it. The bank's prompt is
   unchanged and is used everywhere else. Before a question joins a drill, read
   the short prompt against its four options: if a second one is right, put back
-  the least that fixes it. Ten needed that (nl-22, 25, 33, ds-08, 10, by-19,
-  dk-02, 03, 04, 11). All 86, old and new: `docs/picture-drill-prompts.md`.
+  the least that fixes it, or better, replace that option in the bank, as was
+  done for nl-22, nl-25 and ds-08 (2026-12-24). Seven still need it (nl-33,
+  ds-10, by-19, dk-02, 03, 04, 11). All 86, old and new: `docs/picture-drill-prompts.md`.
 - **`names` overrides the options.** Distress signals asks "Which signal is
   this?", and the options are the right name and three of the other eight,
   drawn again each time. The dye marker is one of the names, and its explanation
@@ -227,12 +230,35 @@ same code, and an answer goes to the question's one ledger record.
   (it has a Play button).
 - Screenshots: `docs/screenshots/picture-drills-2026-12/`.
   Prompts: `docs/screenshots/drill-prompts-2026-12/`.
-- **Open, in the bank's own wording (the quizzes use it):** nl-22 and nl-25 have a second option that
-  the Rules allow (a power-driven vessel under 7 metres, a vessel being towed),
-  and ds-08's "restricted in her ability to manoeuvre" is true of her too. The
-  drill's prompts rule them out; the topic screens' do not.
 - **Open:** nl-32 draws its two lights close together near the middle, not one
   forward and one aft.
+
+### Writing a question (2026-12-24)
+The 114 rules and buoyage questions were checked against the published text and
+rewritten for length: `docs/question-review-rules.md` has the source paragraph
+and result for each, what is unsure, and the four answers that changed meaning.
+**The other 206 (flags, distress, VHF, anchors, deck, PFDs, fire, weather,
+tides, chart) have not been.**
+- **The length rule.** The right answer must not stand out by length. It is
+  never over 1.25 times the longest wrong option, and across a category it is
+  the single longest in about a quarter, never the rule and never avoided.
+  Being the shortest every time is the same fault. Cut the right answer and put
+  the detail in the explanation; lengthen a wrong option only where it reads
+  naturally. `answerLength.test.ts` holds the reviewed categories: 1.25, at
+  most 35% longest, at most 25% shortest. **Add a category to its `REVIEWED`
+  list when it is done.** Now 30 of 114 longest (26.3%, was 40.4%), 14 shortest.
+- **One right answer.** Read every wrong option as if arguing for it. The usual
+  traps are the small-vessel exceptions (under 7, 12, 20 and 50 metres), a "may"
+  read as a "must", the Inland Rules differing, and one class being a kind of
+  another (constrained by draft is power-driven; mineclearance is restricted).
+  Fix it by replacing the option, not by adding a clue to the prompt, and keep
+  what the old option taught in the explanation.
+- **Read the text, not a summary of it.** The November audit's own correction of
+  vt-04 named the wrong paragraph: the cones are Rule 26(b)(i) and 26(c)(i).
+  Rule 18 lists not under command and restricted in her ability to manoeuvre
+  side by side, and constrained by her draft (International only) is a duty not
+  to impede, 18(d), not a rung.
+- One spelling: manoeuvre, metres, colour, draft.
 
 ### A question on more than one card
 A colregs question has one home, its `category`: the bucket it is written in
@@ -401,6 +427,13 @@ questions in their full wording.
   writes the ledger in one go (`recordAnswers`), the last value of each answer,
   under the question's id and home card. A blank counts as wrong and is not
   recorded. `handIn` does nothing the second time.
+- **A paper is recorded once, whichever tab hands it in (2026-12-24).** A
+  duplicated tab copies sessionStorage, so each paper has an `id` and
+  `claimPaper` keeps the last 200 recorded in localStorage (`quiz:recorded`).
+  The effect in `usePaper` is the only thing that records: it runs for any
+  paper that is handed in, so one whose tab closed too soon is recorded on
+  return. Two copies share a deadline, so it holds a Web Lock where there is
+  one. The first copy handed in counts; the other still shows its own result.
 - **The clock is `startedAt` plus the minutes**, never a stored remainder, so it
   runs through a reload, and a paper whose time ran out while the page was closed
   is handed in on return, dated at its deadline.
@@ -420,8 +453,8 @@ questions in their full wording.
 - Tests: `quizzes.test.ts` (200 papers per quiz and competition, the spread, the
   pass marks, the stored paper) and `quizPaper.test.tsx` (the paper through the
   app). Screenshots: `docs/screenshots/quizzes-2026-12/`.
-- **Open:** duplicating the browser tab copies sessionStorage, so the copy can
-  hand in the same paper again and count its answers twice.
+- An option whose wording changes drops any paper stored with the old one, so a
+  paper open across a deploy that edits its questions is lost.
 
 ## Sessions, plans and the ledger
 - `src/lib/progress.ts` is the one ledger. It keeps a per-category tally
@@ -1317,7 +1350,7 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
   the 6 cross-listed, 6 sections; 20 cards on 2026-12-22). Recount when the bank changes.
-- Tests: 38 files / 1585 tests (2026-12-23, after the quizzes). Plain `npm test`, no flags, on
+- Tests: 39 files / 1595 tests (2026-12-24, after the question review). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on
