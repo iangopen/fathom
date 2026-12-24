@@ -4180,13 +4180,12 @@ const weatherQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What does the Beaufort scale measure?',
     options: [
-      'Wind force, estimated from its observed effect on the sea and on shore',
+      'Wind force, judged by its effect on the sea and on land',
       'Wave height in feet, measured from trough to crest',
       'Barometric pressure, read off the ship\'s barometer',
       'The distance a wind has blown over open water',
     ],
-    correctAnswer:
-      'Wind force, estimated from its observed effect on the sea and on shore',
+    correctAnswer: 'Wind force, judged by its effect on the sea and on land',
     explanation:
       'Beaufort scale: It is an observation scale, not an instrument reading. Beaufort wrote it for men who had no anemometer and did have eyes, so every force is defined by what the sea is doing - the wind speeds beside the forces were fitted to those descriptions long afterwards.',
   },
@@ -4250,10 +4249,15 @@ const weatherQuestions: ColregsQuestion[] = [
     category: 'weather',
     level: 1,
     prompt: 'What is force 7 called?',
-    options: ['Near gale', 'Gale', 'Strong breeze', 'Moderate gale'],
+    options: [
+      'Near gale',
+      'Gale',
+      'Strong breeze',
+      'Strong gale',
+    ],
     correctAnswer: 'Near gale',
     explanation:
-      'Beaufort scale: Force 7 is a near gale - the sea heaps up and white foam begins to blow in streaks. It is the last force below gale strength, which is why its name keeps pointing at the one above it.',
+      'Beaufort scale: Force 7 is a near gale - the sea heaps up and white foam begins to blow in streaks. It is the last force below gale strength, which is why its name keeps pointing at the one above it. Older books call the same force a moderate gale.',
   },
   {
     id: 'wx-08',
@@ -4302,13 +4306,12 @@ const weatherQuestions: ColregsQuestion[] = [
     prompt:
       'Two published Beaufort tables give slightly different wind speeds for the same force. What explains this?',
     options: [
-      'The forces are defined by observed sea state, and the speeds beside them are fitted equivalents',
+      'The forces are defined by the sea, and the speeds are fitted to them',
       'One of the two tables contains an error and should not be used',
       'One table is in knots and the other is in nautical miles per hour',
       'The scale is revised each year and the older table has expired',
     ],
-    correctAnswer:
-      'The forces are defined by observed sea state, and the speeds beside them are fitted equivalents',
+    correctAnswer: 'The forces are defined by the sea, and the speeds are fitted to them',
     explanation:
       'Beaufort scale: The description is the definition and the speed is the gloss, so two tables that fit the equivalents a knot apart are both honest. Knots and nautical miles per hour are the same unit, which rules that answer out by itself. What it means in practice is that the sea is what you are reading, and a boundary knot is never the thing an answer turns on.',
   },
@@ -4319,13 +4322,12 @@ const weatherQuestions: ColregsQuestion[] = [
     prompt:
       'High, thin, wispy streaks of cloud with hooked tails - mares\' tails - appear. What do they foretell?',
     options: [
-      'A change in the weather in roughly 24 hours, but no rain from these clouds themselves',
+      'A change in the weather in about 24 hours',
       'Rain within the hour',
       'Settled fair weather for several days to come',
       'An immediate risk of squalls and lightning',
     ],
-    correctAnswer:
-      'A change in the weather in roughly 24 hours, but no rain from these clouds themselves',
+    correctAnswer: 'A change in the weather in about 24 hours',
     explanation:
       'Cloud reading: Cirrus is ice crystal cloud far too high to rain on anybody. It runs out ahead of an approaching system, so it is a warning with about a day\'s notice on it - useful exactly because nothing has happened yet when you see it.',
   },
@@ -4352,12 +4354,12 @@ const weatherQuestions: ColregsQuestion[] = [
     prompt:
       'A cloud has grown into a towering dark mass with a flattened, spreading top. What does it mean for a small boat?',
     options: [
-      'Immediate danger - squalls, lightning and violent wind shifts',
+      'Immediate danger from squalls and lightning',
       'A change of weather in about 24 hours',
       'Steady light rain for the rest of the day',
       'Fair weather with good visibility',
     ],
-    correctAnswer: 'Immediate danger - squalls, lightning and violent wind shifts',
+    correctAnswer: 'Immediate danger from squalls and lightning',
     explanation:
       'Cloud reading: That is cumulonimbus, and it is the one cloud form that is an emergency rather than a forecast. It carries lightning, hail, a squall front that can arrive ahead of the rain, and a wind that shifts hard and without warning. Get in, get sail off her, get life jackets on - do not wait to see what it does.',
   },
@@ -4383,12 +4385,12 @@ const weatherQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'A bright ring appears around the sun. What does it usually indicate?',
     options: [
-      'An approaching front, with a change of weather to follow',
+      'An approaching front and a change of weather',
       'Settled high pressure and continued fair weather',
       'That the wind is about to back suddenly',
       'Fog within the hour',
     ],
-    correctAnswer: 'An approaching front, with a change of weather to follow',
+    correctAnswer: 'An approaching front and a change of weather',
     explanation:
       'Cloud reading: A halo is light refracted through ice crystals in a high, thin veil of cloud, and that veil is the leading edge of a front spreading over you. The old saying carries the same observation about the moon - a ring around it means wet weather soon.',
   },
@@ -4424,13 +4426,12 @@ const weatherQuestions: ColregsQuestion[] = [
     prompt:
       'A tall storm cloud has spread out into a flat anvil shape at its top. What does the anvil tell you?',
     options: [
-      'The cloud has grown to its full height and the storm is at its most dangerous',
+      'The storm is mature and at its most dangerous',
       'The cloud is decaying and the danger has passed',
       'The cloud is too high to produce any weather at the surface',
       'The wind at the surface is about to drop away',
     ],
-    correctAnswer:
-      'The cloud has grown to its full height and the storm is at its most dangerous',
+    correctAnswer: 'The storm is mature and at its most dangerous',
     explanation:
       'Cloud reading: The anvil is the top of the thunderhead meeting stable air it cannot rise through and spreading sideways instead. It marks a mature storm, not a spent one, and the anvil usually leans out ahead of the storm in the direction it is travelling - which is a hint about where it is going.',
   },
@@ -4440,13 +4441,12 @@ const weatherQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What does "red sky at night, sailor\'s delight" traditionally mean?',
     options: [
-      'Fair weather is likely, because the clear air is to the west where the weather comes from',
+      'Fair weather is likely the next day',
       'A gale is likely before morning',
       'The wind will back overnight',
       'Fog is likely to form before dawn',
     ],
-    correctAnswer:
-      'Fair weather is likely, because the clear air is to the west where the weather comes from',
+    correctAnswer: 'Fair weather is likely the next day',
     explanation:
       'Weather lore: In middle latitudes weather generally travels west to east. A red sunset is the setting sun lighting departing cloud through clear air away to the westward - and that clear air is what is coming next. It is a rule of thumb, worth something and not worth a forecast.',
   },
@@ -4456,13 +4456,12 @@ const weatherQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What does "red sky at morning, sailors take warning" traditionally mean?',
     options: [
-      'Bad weather is likely, because the clear air is to the east and has already gone past',
+      'Bad weather is on its way from the west',
       'The day will be fair but unusually hot',
       'The tide will run harder than usual',
       'Visibility will be good all day',
     ],
-    correctAnswer:
-      'Bad weather is likely, because the clear air is to the east and has already gone past',
+    correctAnswer: 'Bad weather is on its way from the west',
     explanation:
       'Weather lore: The rising sun in the east lights cloud arriving from the west, and the clear gap it shines through is the good weather leaving astern of it. It is the evening saying run the other way round, off the same reasoning.',
   },
@@ -4472,13 +4471,12 @@ const weatherQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'The wind is backing. What is it doing, and what does it suggest?',
     options: [
-      'Shifting counterclockwise, suggesting a low pressure system approaching and worsening weather',
+      'Shifting counterclockwise, often with worse weather to come',
       'Shifting clockwise, suggesting high pressure and improving weather',
       'Dropping away steadily towards a calm',
       'Increasing in strength without changing direction',
     ],
-    correctAnswer:
-      'Shifting counterclockwise, suggesting a low pressure system approaching and worsening weather',
+    correctAnswer: 'Shifting counterclockwise, often with worse weather to come',
     explanation:
       'Weather lore: Backing is counterclockwise - southwest to south to southeast - and in the northern hemisphere it commonly means a low is coming your way. Read it against the barometer: a backing wind and a falling glass together are worth far more than either on its own.',
   },
@@ -4488,13 +4486,12 @@ const weatherQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'The wind is veering. What is it doing, and what does it suggest?',
     options: [
-      'Shifting clockwise, suggesting high pressure and generally improving weather',
+      'Shifting clockwise, often with better weather to come',
       'Shifting counterclockwise, suggesting a low approaching',
       'Blowing in gusts from no settled direction',
-      'Backing under another name',
+      'Rising in strength without changing direction, before a blow',
     ],
-    correctAnswer:
-      'Shifting clockwise, suggesting high pressure and generally improving weather',
+    correctAnswer: 'Shifting clockwise, often with better weather to come',
     explanation:
       'Weather lore: Veering is clockwise - south to southwest to west - and it is the shift that typically follows a front through, with the glass rising behind it. The pair is worth learning as opposites: backing counterclockwise and getting worse, veering clockwise and getting better.',
   },
@@ -4504,7 +4501,12 @@ const weatherQuestions: ColregsQuestion[] = [
     level: 2,
     prompt:
       'The wind has shifted from southwest round to west, and then to northwest. What has it done?',
-    options: ['Veered', 'Backed', 'Hauled aft', 'Freshened'],
+    options: [
+      'Veered',
+      'Backed',
+      'Freshened',
+      'Moderated',
+    ],
     correctAnswer: 'Veered',
     explanation:
       'Weather lore: Southwest to west to northwest is clockwise, so the wind has veered. The two words describe which way the shift turns and say nothing at all about strength - a wind can veer and drop, or back and freshen, and the two observations are read separately.',
