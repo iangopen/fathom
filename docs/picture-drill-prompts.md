@@ -4,7 +4,9 @@
 
 Each short prompt was read against its four options. Where a second option is right without something the picture cannot show, that is put back, and the last column says why. Seven need it. Three more did until 2026-12-24 (nl-22, nl-25 and ds-08), when the option that caused it was replaced instead.
 
-## Night lights (13)
+## Night lights (13, retired 2026-12-24)
+
+No drill asks these short prompts now. Night lights is a drill of its own (`src/drills/lights/`, `docs/night-lights-table.md`), and these 13 questions are asked in their full wording only, in the quizzes. That leaves 73 questions in six picture drills.
 
 | Id | Full prompt | In the drill | Right answer | Put back, and why |
 |---|---|---|---|---|

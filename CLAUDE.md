@@ -69,8 +69,8 @@ https://iangopen.github.io/fathom/
   scrolls and moves focus to those headings, which are `tabIndex={-1}`), a
   **Drills** panel and a **Quizzes** panel (see "Quizzes"). Only the quizzes
   depend on the competition, so its switch is in their panel.
-  - **Eleven tiles under four headings (2026-12-23)**: the four games and the
-    seven picture drills (next section).
+  - **Eleven tiles under four headings (2026-12-23)**: the four games, Night
+    lights (its own section below) and the six picture drills (next section).
 
     | Heading (h3) | Tiles |
     |---|---|
@@ -171,7 +171,6 @@ same code, and an answer goes to the question's one ledger record.
 
 | Drill | Id | Pictures |
 |---|---|---|
-| Night lights | `pic-lights` | 13: nl-21 to nl-33 |
 | Day shapes | `pic-shapes` | 12: ds-01, 03, 04, 07, 08, 10, vt-01 to vt-06 |
 | Sound signals | `pic-sounds` | 13: ss-01 to ss-15 but not ss-07 or ss-08 |
 | Buoys and marks | `pic-marks` | 12: all of QUESTION_BUOYS |
@@ -190,8 +189,9 @@ same code, and an answer goes to the question's one ledger record.
   unchanged and is used everywhere else. Before a question joins a drill, read
   the short prompt against its four options: if a second one is right, put back
   the least that fixes it, or better, replace that option in the bank, as was
-  done for nl-22, nl-25 and ds-08 (2026-12-24). Seven still need it (nl-33,
-  ds-10, by-19, dk-02, 03, 04, 11). All 86, old and new: `docs/picture-drill-prompts.md`.
+  done for nl-22, nl-25 and ds-08 (2026-12-24). Six still need it
+  (ds-10, by-19, dk-02, 03, 04, 11). All of them, old and new:
+  `docs/picture-drill-prompts.md`.
 - **`names` overrides the options.** Distress signals asks "Which signal is
   this?", and the options are the right name and three of the other eight,
   drawn again each time. The dye marker is one of the names, and its explanation
@@ -210,6 +210,8 @@ same code, and an answer goes to the question's one ledger record.
   minutes between ringings) and dk-13 (drawn after the answer). by-14, by-15 and
   by-19 are in: which side to pass a mark is what it means. Each question is in
   one drill at most. Anchors, PFDs and clouds have five pictures each, too few.
+- **`pic-lights` was retired on 2026-12-24** for the Night lights drill. Its best
+  scores are still in storage, so never use that id again.
 - An id must not be a bank category or a syllabus card (hence `pic-`) and must
   never change: settings and bests are stored under it.
 - **The pool is `poolFor(id)`, always the full list, whatever the competition**,
@@ -232,6 +234,60 @@ same code, and an answer goes to the question's one ledger record.
   Prompts: `docs/screenshots/drill-prompts-2026-12/`.
 - **Open:** nl-32 draws its two lights close together near the middle, not one
   forward and one aft.
+
+### Night lights (2026-12-24)
+`src/drills/lights/`, drill id `lights`, tile and settings id `night-lights`. A
+vessel across dark water, seen from any side, with only the lights in sight from
+there. The question is always "What is this vessel?". The bank's nl questions and
+their overhead drawings are separate, and stay as they are for the quizzes.
+Design: `design/night-lights-mockup.html`.
+- **`VESSELS` in table.ts is the one table**, 21 vessels. The scene, the diagram
+  from above, the list of lights, the description, the options and the
+  explanations are read from it. `docs/night-lights-table.md` is printed from it
+  by `lightsTable.test.ts`: after a change, run that file with `-u`.
+- **Sectors (Rule 21)** are in `KINDS`, once per kind: masthead 225, sidelights
+  112.5, sternlight and towing 135, all-round 360. A sidelight shows 1 degree
+  across the bow (Annex I 9(a)(i)), so both are in sight from right ahead.
+  Bearings are where the PLAYER is, clockwise from her bow, starboard positive.
+- **Positions (Annex I), held by tests for every vessel**: the after masthead
+  light higher than the forward one and at least half her length from it, the
+  forward one in her first quarter; lights in one line equally spaced; the lower
+  of a fishing vessel's pair at least twice as far above the sidelights as the
+  pair is apart; sidelights at most three quarters of the masthead light's
+  height; the towing light directly over the sternlight.
+- **A view is fair** when no other vessel in the table could show it from any side
+  (every 5 degrees) and no two of her lights run together. Two views are the same
+  when the colours, their order from top to bottom and which line up all match
+  (`viewFrom().signature`). `FAIR` is worked out from the table; a wrong option is
+  never a vessel in `couldShow()`. **The one exception** is the lone white light
+  at anchor: asked, but only against vessels that can never show one white light
+  alone, and its explanation says it may be a sternlight.
+- **To add a vessel:** one entry in `VESSEL_LIST` (an id that never changes, a
+  name that says no colour or light, her lights each with its Rule, and an
+  explanation that opens "Rule 23(a):"), then `also` for any vessel whose name is
+  true of her too. Run the tests: she needs a fair view, and she may take fair
+  views away from the others. Then her line in the tests' Rules list, and `-u`.
+- **Where the Rules differ**: constrained by her draft is International only, and
+  her explanation says so. "Probably 50 metres or more" is deliberate, because a
+  shorter vessel may show the second light. "Ordinary" keeps the power-driven
+  names from being true of a tug. The International text was read on Wikisource,
+  not in an official printing.
+- **Nothing of the vessel is drawn before an answer** (`Scene.tsx`): sky, sea,
+  lights and reflections only. `lightsGame.test.tsx` holds every vessel's
+  drawing, lights taken away, to be identical.
+- The yellow light flashes 120 times a minute (`.ct-flashing`). Under reduced
+  motion it is steady and the question adds "The yellow light is flashing."
+- Settings: Questions (10, 20, Endless), Time per question (None, 10s, 20s),
+  Focus on weak ones. The exam is all 21 once at 15s, and keeps every verdict for
+  the result, which lists what was missed.
+- **Ledger**: items `lights:<vessel>`, category `night-lights`, which is on no
+  syllabus card on purpose: the Navigation lights card counts the bank's
+  questions, and a tally there would move its bar without moving its list.
+- Not one of `GAMES` (those have a Time setting and are syllabus cards). Its tile
+  has `topic: 'lights'`, which is how a quiz's result finds it.
+- Its options, verdict and Describe button are the colregs drill's own:
+  `AnswerOptions` and `AnswerFeedback` in ScenarioCard, and `Describe.tsx`.
+- Screenshots: `docs/screenshots/night-lights-2026-12/`.
 
 ### Writing a question (2026-12-24)
 All 320 questions have been checked against published sources and rewritten for
@@ -461,8 +517,8 @@ questions in their full wording.
   the quiz screen must use `depart`.** The one exception is a result's link to a
   drill: the trail there is Fathom / quiz / drill and the quiz step goes back to
   the result.
-- `drillForTopic` (games.ts) finds a topic's drill from the picture drills'
-  question ids. Hierarchy, VHF, anchors, PFDs, fire, weather, tides and chart
+- `drillForTopic` (games.ts) finds a topic's drill: the tile that names the topic
+  (Night lights), or the picture drill whose question ids are the topic's. Hierarchy, VHF, anchors, PFDs, fire, weather, tides and chart
   symbols have none.
 - **Focus and speech:** every move focuses the question's `h2`, which starts with
   a hidden "Question 7."; a question asked in the page focuses its own heading;
@@ -628,6 +684,7 @@ setting.
   | `best:bells:<round>:practice:<time>` | 30s, 2 min |
   | `best:semaphore:<way>:<content>:practice:<chart>`, `:timed:<chart>` | no limit, 60s, at pace 20 if the figure signals |
   | `best:semaphore:<way>:<content>:practice:<time>[:<pace>]:<chart>` | any other; no pace when sending |
+  | `best:night-lights:practice:<questions>:<clock>:<weak>`, `best:night-lights:exam` | Night lights |
   | `...:exam` (semaphore `<way>:message:exam:<chart>`, and `:lpm`) | unchanged |
 
   Never rename `practice` or `timed` in these keys, and never change a choice's
@@ -806,9 +863,10 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
 - **No horizontal scroll, checked from 320px up: `npm run check:layout`.** Run
   it after any layout change. `scripts/check-layout.mjs` builds, serves the
   preview on port 4399 and walks every screen through the app's own buttons at
-  320, 375, 768 and 1280 in both themes (220 screens a pass, every question of
-  four papers included, and 67 of Mastery and its topics from a second build with
-  `MASTERY_SHOWN` on; 2296 in all, about 45 seconds; 2026-12-23). It fails on
+  320, 375, 768 and 1280 in both themes (242 screens a pass, every question of
+  four papers and every Night lights vessel answered included, and 67 of Mastery
+  and its topics from a second build with `MASTERY_SHOWN` on; 2472 in all, about
+  45 seconds; 2026-12-24). It fails on
   `document.documentElement.scrollWidth > innerWidth` or a masthead past
   `.ct-sheet`. Sections and cards are found by walking the page; **a new game
   or a new kind of screen needs its lines in `visit()`**. It needs a browser
@@ -1112,7 +1170,7 @@ palettes.
 
 ### Describe, and the one-node rule (2026-10-13)
 Every drawing with a description has a **Describe** button under it in
-VisualPanel: a real `<button type="button">` with `aria-expanded` and
+VisualPanel (`Describe.tsx`): a real `<button type="button">` with `aria-expanded` and
 `aria-controls`, labelled "Describe" closed and "Hide description" open,
 styled `.ct-describe` in ChartFrame (fixed gold on the navy panel, 44px
 minimum height, a fixed gold 3px focus ring). It matters most to red-green
@@ -1369,7 +1427,7 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
   the 6 cross-listed, 6 sections; 20 cards on 2026-12-22). Recount when the bank changes.
-- Tests: 40 files / 1628 tests (2026-12-24, after the second question review). Plain `npm test`, no flags, on
+- Tests: 42 files / 1691 tests (2026-12-24, with Night lights). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **The time limit per test is 20 seconds**, set in the `npm test` script
   (2026-12-24). About ten long tests take 3 to 4 seconds on an idle machine, so

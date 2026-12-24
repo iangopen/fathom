@@ -14,10 +14,11 @@ Live at https://iangopen.github.io/fathom/
 ## What's in it
 
 The welcome page has eleven drills. Four are games: compass bearings, relative
-bearings, bells and time, and semaphore. Seven are picture drills, each on one
-skill: night lights, day shapes, sound signals, buoys and marks, signal flags,
-distress signals and parts of the boat. They use 86 of the bank's questions,
-the ones that show a picture and ask what it is or means.
+bearings, bells and time, and semaphore. Night lights
+shows a vessel's lights across dark water, from any side, and asks what she is.
+Six are picture drills, each on one skill: day shapes, sound signals, buoys and
+marks, signal flags, distress signals and parts of the boat. They use 73 of the
+bank's questions, the ones that show a picture and ask what it is or means.
 
 Under the drills are the quizzes, which work like the written tests: a set
 number of questions, one clock for the whole paper, answers you can change until
