@@ -17,9 +17,19 @@ The welcome page has eleven drills. Four are games: compass bearings, relative
 bearings, bells and time, and semaphore. Seven are picture drills, each on one
 skill: night lights, day shapes, sound signals, buoys and marks, signal flags,
 distress signals and parts of the boat. They use 86 of the bank's questions,
-the ones that show a picture and ask what it is or means. The Mastery page
-lists six sections, and each section opens its own cards.
-Every card is drilled by one of four drills.
+the ones that show a picture and ask what it is or means.
+
+Under the drills are the quizzes, which work like the written tests: a set
+number of questions, one clock for the whole paper, answers you can change until
+you hand it in, and then a score, a pass or not, and a review of everything you
+missed. There are three set quizzes (rules of the road and aids to navigation,
+signals and distress, seamanship and safety) and one you build yourself. A
+switch says which competition you are preparing for, which decides what they
+ask.
+
+The full syllabus, topic by topic with a mastery figure for each, is hidden
+until its library is finished. Its topics are below; every one is drilled by one
+of four drills.
 
 The compass drill covers the 32-point rose and the relative bearing scale.
 Both are generated from a table of 32 points rather than a fixed question

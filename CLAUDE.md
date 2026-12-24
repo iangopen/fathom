@@ -51,10 +51,22 @@ https://iangopen.github.io/fathom/
   the masthead, the ruled ground and the theme are continuous across every
   screen. A `Route` picks between the welcome page, Mastery, a section, a
   category, one drill, About, Photo credits and Settings.
+- **The Mastery page is hidden for now (2026-12-23)**, with the section and
+  category screens under it, because the library is not finished.
+  `MASTERY_SHOWN` in `src/lib/features.ts` is the one constant: false takes away
+  the masthead button (ChartFrame gets no `onGoMastery`) and the front page's
+  sentence. **To bring it back, set it to true**, and expect
+  `masteryHidden.test.tsx` to fail until it is updated. The page, its routes,
+  the ledger and the figures all still work, and everything about them below is
+  still true. New text must not send anyone there while it is false.
+  - Seven test files walk those screens by mocking the constant to true.
+    `masteryHidden.test.tsx` uses the real one: it clicks through every screen
+    two clicks deep and fails on the words "mastery" or "syllabus", a topic card
+    or a way there, then turns it on and finds the button, page and sentence.
 - **The welcome page is the first screen** (`{ screen: 'home' }`, the default
-  on load; `WelcomeScreen.tsx`, 2026-12-21): a "Welcome to Fathom" panel and a
-  **Drills** panel. Nothing about mastery: its figure and the "Open Mastery"
-  button went, because Mastery has its own page and masthead button.
+  on load; `WelcomeScreen.tsx`, 2026-12-21): a "Welcome to Fathom" panel, a
+  **Drills** panel and a **Quizzes** panel (see "Quizzes"). Only the quizzes
+  depend on the competition, so its switch is in their panel.
   - **Eleven tiles under four headings (2026-12-23)**: the four games and the
     seven picture drills (next section).
 
@@ -133,8 +145,8 @@ https://iangopen.github.io/fathom/
   "click the wordmark" convention (the wordmark still works), so CategoryDetail
   and SettingsScreen take `onBack` as optional and the shell no longer passes
   one; only the retired chart table drill, which has no trail, still does.
-- The masthead carries a four-button group: Mastery, About, Settings,
-  Feedback. Below 640px the words drop and the icons carry it (it was 560px
+- The masthead carries a four-button group: Mastery (while it is shown), About,
+  Settings, Feedback. Below 640px the words drop and the icons carry it (it was 560px
   with three buttons; four labelled ones need about 600px). The
   feedback link is `FEEDBACK_FORM_URL` in `src/lib/links.ts` and nowhere else;
   while it still contains the PLACEHOLDER sentinel, `feedbackReady()` is false
@@ -215,14 +227,12 @@ same code, and an answer goes to the question's one ledger record.
   (it has a Play button).
 - Screenshots: `docs/screenshots/picture-drills-2026-12/`.
   Prompts: `docs/screenshots/drill-prompts-2026-12/`.
-- **Open, in the bank's own wording:** nl-22 and nl-25 have a second option that
+- **Open, in the bank's own wording (the quizzes use it):** nl-22 and nl-25 have a second option that
   the Rules allow (a power-driven vessel under 7 metres, a vessel being towed),
   and ds-08's "restricted in her ability to manoeuvre" is true of her too. The
   drill's prompts rule them out; the topic screens' do not.
 - **Open:** nl-32 draws its two lights close together near the middle, not one
   forward and one aft.
-- **Next, in this order:** mixed quizzes in the style of a real test, then
-  hiding the Mastery page. Mastery is unchanged until then.
 
 ### A question on more than one card
 A colregs question has one home, its `category`: the bucket it is written in
@@ -328,7 +338,8 @@ Guide) and the Rendezvous (2025 Rendezvous Manual).
   say which questions it was earned on. Best scores get a competition in their
   key only where the pool is narrowed. The CSV export is always All topics.
 - `prefs.competition` ('amr' | 'rendezvous' | 'all', default 'all'), read
-  defensively. `CompetitionSwitch` is on the Mastery page; its group is named
+  defensively. `CompetitionSwitch` is in the front page's Quizzes panel and on
+  the Mastery page; its group is named
   by label plus pressed button ("Preparing for Rendezvous"). With one chosen,
   Mastery lists `CategoryTile`s by event and the trail skips the section step.
 - **To add an event:** one entry in `events`, removed from `uncovered`. **To
@@ -343,6 +354,74 @@ Guide) and the Rendezvous (2025 Rendezvous Manual).
 - **Covered since 2026-12-22:** semaphore, for AMR T-19 only.
 - **Open:** category blurbs and "Covered" lists are the same under every
   choice, so under the Rendezvous Buoyage still mentions the ICW.
+
+## Quizzes (2026-12-23)
+Papers that work like the written tests: a set number of questions, one clock,
+no feedback until it is handed in, then a review. They ask the bank's 320
+questions in their full wording.
+- **`src/lib/quizzes.ts` is the declaration. To add a quiz:** one entry in
+  `QUIZZES` (id, title, blurb, topics, questions, minutes, and `events` if an
+  event gives figures). The tile, start page, paper, result and tests follow;
+  the tests that list the quizzes and the topics need the new one. Never change
+  an id: the last paper is stored under it.
+
+  | Quiz | Topics | Questions, time |
+  |---|---|---|
+  | `rules` | the six T-17 / T-13 categories | 25, 30 min |
+  | `signals` | flags, distress, vhf | 20, 20 min |
+  | `seamanship` | anchors, deck, pfd, fire, weather, tides, chart | 20, 20 min |
+  | `own` (the builder) | any on the bank | 10, 20 or 40; none, 10, 20, 30 or 45 min |
+
+- **Whose figures they are.** `events[id].from` quotes the event's document, by
+  code, and the start page prints it. Anything not in there prints "Our figure,
+  not an event's." Never fill one in without the document.
+
+  | Figure | AMR T-17 | Rendezvous T-13 | Everything else |
+  |---|---|---|---|
+  | 25 questions | theirs | theirs | ours |
+  | 30 minutes | **ours** | theirs | ours |
+  | To pass | theirs: 70%, so 18 of 25 | theirs: 112 of 150, so 19 of 25 | ours: 70% |
+
+  70% is rounded up (`toPass`), so 17 of 25 does not pass.
+- **Drawing** (`drawPaper`): every pool is `poolFor`, so the Rendezvous has no
+  weather and no level 3 rules questions. Each topic gets one question, then each
+  next one goes to the topic furthest below its share by size (`spread`). A
+  question on two topics (the vt ones) belongs to its home topic when that is on
+  the paper. The last paper HANDED IN of the same quiz (`quiz:last:<id>`,
+  localStorage) is avoided; a topic repeats one only when it has nothing else.
+  The builder never offers fewer questions than topics.
+- **The paper is one object** (`src/lib/paper.ts`), held by `usePaper` in the
+  shell and stored in sessionStorage (`quiz:paper`) at every change. States:
+  none, in progress, handed in. `readPaper` is all or nothing: one bad part and
+  there is no paper. A load with a paper stored opens on it.
+- **Rules of the paper.** Any answer can change until it is handed in
+  (`changeable` on ScenarioCard), and nothing shows right or wrong before that;
+  drawings in `QUESTION_VISUAL_AFTER_ANSWER` are left out until the review. Hand
+  in asks once, in the page, with the number unanswered. Handing in marks it and
+  writes the ledger in one go (`recordAnswers`), the last value of each answer,
+  under the question's id and home card. A blank counts as wrong and is not
+  recorded. `handIn` does nothing the second time.
+- **The clock is `startedAt` plus the minutes**, never a stored remainder, so it
+  runs through a reload, and a paper whose time ran out while the page was closed
+  is handed in on return, dated at its deadline.
+- **Leaving** goes through `depart` in App, whatever was clicked: with a paper in
+  progress QuizScreen asks first, and leaving records nothing. **A new way off
+  the quiz screen must use `depart`.** The one exception is a result's link to a
+  drill: the trail there is Fathom / quiz / drill and the quiz step goes back to
+  the result.
+- `drillForTopic` (games.ts) finds a topic's drill from the picture drills'
+  question ids. Hierarchy, VHF, anchors, PFDs, fire, weather, tides and chart
+  symbols have none.
+- **Focus and speech:** every move focuses the question's `h2`, which starts with
+  a hidden "Question 7."; a question asked in the page focuses its own heading;
+  the result focuses its `h1`. A strip button is named "Question 7, answered,
+  flagged". The live region is in QuizScreen, above paper and result, and only
+  says "Five minutes left.", "One minute left." and that time ran out.
+- Tests: `quizzes.test.ts` (200 papers per quiz and competition, the spread, the
+  pass marks, the stored paper) and `quizPaper.test.tsx` (the paper through the
+  app). Screenshots: `docs/screenshots/quizzes-2026-12/`.
+- **Open:** duplicating the browser tab copies sessionStorage, so the copy can
+  hand in the same paper again and count its answers twice.
 
 ## Sessions, plans and the ledger
 - `src/lib/progress.ts` is the one ledger. It keeps a per-category tally
@@ -675,8 +754,9 @@ every screen in both themes are in `docs/screenshots/restyle-2026-12/`.
 - **No horizontal scroll, checked from 320px up: `npm run check:layout`.** Run
   it after any layout change. `scripts/check-layout.mjs` builds, serves the
   preview on port 4399 and walks every screen through the app's own buttons at
-  320, 375, 768 and 1280 in both themes (155 screens a pass, 1240 in all, about
-  15 seconds; 2026-12-23). It fails on
+  320, 375, 768 and 1280 in both themes (220 screens a pass, every question of
+  four papers included, and 67 of Mastery and its topics from a second build with
+  `MASTERY_SHOWN` on; 2296 in all, about 45 seconds; 2026-12-23). It fails on
   `document.documentElement.scrollWidth > innerWidth` or a masthead past
   `.ct-sheet`. Sections and cards are found by walking the page; **a new game
   or a new kind of screen needs its lines in `visit()`**. It needs a browser
@@ -1237,7 +1317,7 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
 - README numbers come from a one-off count of the syllabus and bank, not
   from memory (2026-10-10: 320 questions, 16 bank cards summing to 326 with
   the 6 cross-listed, 6 sections; 20 cards on 2026-12-22). Recount when the bank changes.
-- Tests: 35 files / 1485 tests (2026-12-23, after the drill prompts). Plain `npm test`, no flags, on
+- Tests: 38 files / 1585 tests (2026-12-23, after the quizzes). Plain `npm test`, no flags, on
   any Node from 22 up.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on
