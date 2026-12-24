@@ -4563,7 +4563,7 @@ const tidesQuestions: ColregsQuestion[] = [
     ],
     correctAnswer: 'The outgoing tide, when the water level is falling',
     explanation:
-      'Tides: Ebb is the tide going out and the level falling, from high water down to low water. Flood and ebb are the two halves of the cycle, and between each of them is the pause the next question is about.',
+      'Tides: Ebb is the tide going out and the level falling, from high water down to low water. Flood and ebb are the two halves of the cycle, and between each of them comes a short pause.',
   },
   {
     id: 'ti-03',
@@ -4571,13 +4571,12 @@ const tidesQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What is slack water?',
     options: [
-      'The brief period around the turn when there is little or no current running',
+      'The short period near the turn when little current runs',
       'The deepest water in a channel at low tide',
       'Water sheltered from the wind by high ground',
       'The whole period between high water and low water',
     ],
-    correctAnswer:
-      'The brief period around the turn when there is little or no current running',
+    correctAnswer: 'The short period near the turn when little current runs',
     explanation:
       'Tides: Slack water is the short pause as the stream stops before running the other way. It is the easiest water to anchor in, to pick up a mooring in and to cross a busy channel in - and it is short, so it is planned for rather than waited for.',
   },
@@ -4662,13 +4661,12 @@ const tidesQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'Why do neap tides have the smallest range?',
     options: [
-      'The sun and moon are at right angles, so their pulls work against each other',
+      'The sun and moon are at right angles, so their pulls partly cancel',
       'The sun and moon are in line, so their pulls add together',
       'The moon is furthest from the earth at those times',
-      'There is no moon in the sky at all during neaps',
+      'The moon is new, so only the sun is pulling on the water',
     ],
-    correctAnswer:
-      'The sun and moon are at right angles, so their pulls work against each other',
+    correctAnswer: 'The sun and moon are at right angles, so their pulls partly cancel',
     explanation:
       'Tides: At the quarters the sun is pulling across the moon\'s line rather than along it, so it partly cancels what the moon is doing. The high water is lower and the low water higher, and the range can be roughly half what it is at springs.',
   },
@@ -4678,12 +4676,12 @@ const tidesQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What is a king tide?',
     options: [
-      'An especially high spring tide, well above the ordinary run of them',
+      'An especially high spring tide, above most others',
       'The highest tide ever recorded at a given place',
       'A tide raised by a storm surge rather than by the moon',
       'The first spring tide of the calendar year',
     ],
-    correctAnswer: 'An especially high spring tide, well above the ordinary run of them',
+    correctAnswer: 'An especially high spring tide, above most others',
     explanation:
       'Tides: King tide is a popular rather than a technical term for the highest of the spring tides, when the moon is both new or full and near its closest to the earth. It is still an ordinary predicted tide - what makes it worth a name is that it is the one that floods low-lying docks and ramps on a perfectly calm day.',
   },
@@ -4693,13 +4691,12 @@ const tidesQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What is the range of a tide?',
     options: [
-      'The difference in height between high water and the low water beside it',
-      'The distance the water moves horizontally up a beach',
+      'The height difference between high water and the next low',
+      'How far the water moves horizontally up a beach',
       'The height of high water above the charted depth',
       'How far up a river the tide can be felt',
     ],
-    correctAnswer:
-      'The difference in height between high water and the low water beside it',
+    correctAnswer: 'The height difference between high water and the next low',
     explanation:
       'Tides: Range is the vertical difference between a high water and the low water next to it. It is the figure that changes most between springs and neaps, and it is a height - the horizontal distance the water covers on a flat beach follows from it but is not the same thing.',
   },
@@ -4709,12 +4706,12 @@ const tidesQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'On most coasts of the United States, how many high tides are there in a day?',
     options: [
-      'Two, roughly every 12 hours and 25 minutes',
-      'One, roughly every 24 hours',
-      'Four, roughly every 6 hours',
-      'It varies daily with the weather',
+      'Two, about 12 hours and 25 minutes apart',
+      'One, about 24 hours and 50 minutes apart',
+      'Four, about 6 hours and 13 minutes apart',
+      'The number varies daily with the weather',
     ],
-    correctAnswer: 'Two, roughly every 12 hours and 25 minutes',
+    correctAnswer: 'Two, about 12 hours and 25 minutes apart',
     explanation:
       'Tides: Two highs and two lows a day is the semidiurnal pattern most of the country sees. The extra 25 minutes is why the tide comes later each day - the cycle follows the moon, not the clock. Parts of the Gulf coast run a single daily tide instead, which is why the tide table for the actual place is what you read.',
   },
@@ -4739,13 +4736,12 @@ const tidesQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What is the difference between a tide and a tidal current?',
     options: [
-      'A tide is the vertical rise and fall of the water; a tidal current is its horizontal movement',
+      'A tide is the rise and fall; a tidal current is the horizontal flow',
       'A tide is caused by the moon; a tidal current is caused by the wind',
       'A tide is measured in a harbour; a tidal current is measured at sea',
       'They are two names for the same thing',
     ],
-    correctAnswer:
-      'A tide is the vertical rise and fall of the water; a tidal current is its horizontal movement',
+    correctAnswer: 'A tide is the rise and fall; a tidal current is the horizontal flow',
     explanation:
       'Tidal currents: The tide goes up and down and the current goes sideways. One is a depth and the other is a speed and a direction, and they answer different questions - the tide tells you whether you will float over the bar, the current tells you where the boat is actually going while you steer.',
   },
@@ -4802,8 +4798,8 @@ const tidesQuestions: ColregsQuestion[] = [
     prompt: 'You must anchor in a narrow channel with a strong stream. Which moment is easiest?',
     options: [
       'Slack water, when there is little current to set the boat',
-      'The middle of the flood, when the current is at its strongest',
-      'The middle of the ebb, when the current is at its strongest',
+      'The middle of the flood, when the water is rising fastest',
+      'The middle of the ebb, when the current holds the boat straight',
       'It makes no difference to anchoring',
     ],
     correctAnswer: 'Slack water, when there is little current to set the boat',
@@ -4827,13 +4823,12 @@ const tidesQuestions: ColregsQuestion[] = [
     level: 2,
     prompt: 'Why is "wind against tide" a warning?',
     options: [
-      'Wind blowing against the current builds a short, steep and dangerous sea',
+      'It builds a short, steep and dangerous sea',
       'The two cancel out and leave the water dangerously still',
       'It makes the tide rise higher than predicted',
       'It stops a sailing boat from tacking',
     ],
-    correctAnswer:
-      'Wind blowing against the current builds a short, steep and dangerous sea',
+    correctAnswer: 'It builds a short, steep and dangerous sea',
     explanation:
       'Tidal currents: A stream running into the wind stacks the waves up shorter and steeper than the same wind would raise on still water, and the worst of it is over a bar or in an inlet where the stream runs hardest. The same wind with the tide under it can leave the water almost easy - the wind alone does not tell you what you will find.',
   },
