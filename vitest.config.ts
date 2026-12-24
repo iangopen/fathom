@@ -10,7 +10,8 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
     // Node 25+ has a global localStorage that hides jsdom's; this puts jsdom's
-    // back so `npm test` needs no flags on any Node. See the file.
-    setupFiles: ['src/__tests__/setup/jsdomStorage.ts'],
+    // back so `npm test` needs no flags on any Node. The other empties the style
+    // sheets jsdom leaves behind, which made long files slow. See the files.
+    setupFiles: ['src/__tests__/setup/jsdomStorage.ts', 'src/__tests__/setup/jsdomStyles.ts'],
   },
 });

@@ -1433,6 +1433,11 @@ icon/favicon workflow live in the `fathom-assets` skill, not here.
   (2026-12-24). About ten long tests take 3 to 4 seconds on an idle machine, so
   Vitest's default of 5 failed one in CI and four on a busy PC. A bare
   `npx vitest` still has the default: add `--testTimeout=20000`.
+- **`src/__tests__/setup/jsdomStyles.ts` empties leftover style sheets** after each
+  test (2026-12-24). jsdom keeps the sheet of every `<style>` that is taken away,
+  so a file slowed down with each render of the app, until the semaphore axe test
+  passed 20 seconds in CI. If long files get slow again, look at
+  `document.styleSheets.length` before raising the limit.
 - **Node versions.** CI runs Node 24; `.nvmrc` says 24 and `engines` says
   `>=22`. `npm test` passes unflagged on 22, 24, 25 and 26 (verified on
   Windows, with the npm script itself running on each version).
