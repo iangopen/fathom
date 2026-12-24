@@ -68,15 +68,8 @@ export const PICTURE_DRILLS = [
     ],
     prompt: 'What is this vessel?',
     prompts: {
-      // Rule 23(d)(ii): a power-driven vessel under 7 metres may show the same
-      // light, and "less than 12 metres underway" is an option.
-      'nl-22': 'This vessel is more than 12 metres in length. What is she?',
-      // Rule 24(e)(i): a vessel being towed shows the same lights, and is an
-      // option.
-      'nl-25': 'No other vessel is near her. What is this vessel?',
-      // A still picture cannot flash. The Rules are named because a submarine,
-      // an option, has a flashing light of her own that is not in them.
-      'nl-33': 'One of these lights is flashing. Under the International Rules, what is this vessel?',
+      // A still picture cannot flash.
+      'nl-33': 'One of these lights is flashing. What is this vessel?',
     },
   },
   {
@@ -93,9 +86,6 @@ export const PICTURE_DRILLS = [
     prompts: {
       // The answer is what it tells you, not one kind of vessel.
       'ds-04': 'What does this tell you about the vessel?',
-      // Rule 3(g)(v) counts her as restricted in her ability to manoeuvre too,
-      // which is an option.
-      'ds-08': 'What is this vessel? Choose the most exact answer.',
       // It means this only beside a fishing vessel's own signal, which is not
       // drawn.
       'ds-10': 'A vessel fishing, but not trawling, shows this as well as her usual signal. What does it tell you?',

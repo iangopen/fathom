@@ -1,18 +1,18 @@
 # Picture drill prompts
 
-2026-12-23. All 86 questions, with the prompt the bank has and the prompt the picture drill asks. The bank's is unchanged and is used everywhere else. The drill's are in `src/lib/pictureDrills.ts`; this page is a record and nothing reads it.
+2026-12-23, updated 2026-12-24. All 86 questions, with the prompt the bank has and the prompt the picture drill asks. The bank's is used everywhere else. The drill's are in `src/lib/pictureDrills.ts`; this page is a record and nothing reads it.
 
-Each short prompt was read against its four options. 10 needed something put back, because a second option was right without it. Those are marked in the last column.
+Each short prompt was read against its four options. Where a second option is right without something the picture cannot show, that is put back, and the last column says why. Seven need it. Three more did until 2026-12-24 (nl-22, nl-25 and ds-08), when the option that caused it was replaced instead.
 
 ## Night lights (13)
 
 | Id | Full prompt | In the drill | Right answer | Put back, and why |
 |---|---|---|---|---|
-| nl-21 | A vessel is showing the lights above. What is she? | What is this vessel? | A power-driven vessel underway and making way |  |
-| nl-22 | This single all-round white light is the only light a vessel is showing. What is she? | This vessel is more than 12 metres in length. What is she? | A vessel at anchor, less than 50 metres in length | A power-driven vessel under 7 metres may show the same light, and "less than 12 metres underway" is an option. Her length rules it out. |
+| nl-21 | A vessel is showing the lights above. What is she? | What is this vessel? | A power-driven vessel underway |  |
+| nl-22 | This single all-round white light is the only light a vessel is showing. What is she? | What is this vessel? | A vessel at anchor, less than 50 metres in length |  |
 | nl-23 | These two all-round red lights are the only lights a vessel is showing. What is she? | What is this vessel? | A vessel not under command and not making way through the water |  |
 | nl-24 | A vessel is showing an all-round white over an all-round red, with sidelights and a sternlight. What is she? | What is this vessel? | A vessel engaged on pilotage duty, underway |  |
-| nl-25 | A vessel is showing sidelights and a sternlight, and no masthead light at all. What is she? | No other vessel is near her. What is this vessel? | A sailing vessel underway | A vessel being towed shows the same lights, and is an option. Being alone rules it out. |
+| nl-25 | A vessel is showing sidelights and a sternlight, and no masthead light at all. What is she? | What is this vessel? | A sailing vessel underway |  |
 | nl-26 | A vessel is showing an all-round white light and sidelights. What is she? | What is this vessel? | A power-driven vessel of less than 12 metres in length, underway |  |
 | nl-27 | A vessel is showing an all-round green over an all-round white, with sidelights and a sternlight. What is she? | What is this vessel? | A vessel engaged in trawling, making way through the water |  |
 | nl-28 | These two lights - an all-round red over an all-round white - are the only lights a vessel is showing. What is she? | What is this vessel? | A vessel engaged in fishing other than trawling, not making way |  |
@@ -20,7 +20,7 @@ Each short prompt was read against its four options. 10 needed something put bac
 | nl-30 | A vessel is showing two masthead lights in a vertical line, sidelights, a sternlight, and a yellow light directly above that sternlight. What is she? | What is this vessel? | A power-driven vessel towing astern, the length of the tow 200 metres or less |  |
 | nl-31 | A vessel is showing three masthead lights in a vertical line, sidelights, a sternlight, and a yellow light above that sternlight. What is she? | What is this vessel? | A power-driven vessel towing, the length of the tow exceeding 200 metres |  |
 | nl-32 | A vessel is showing two all-round white lights, one in the fore part and a lower one at the after end, and nothing else. What is she? | What is this vessel? | A vessel at anchor, 50 metres or more in length |  |
-| nl-33 | A vessel is showing the lights of a power-driven vessel underway plus the all-round yellow light above, which is FLASHING. What is she? | One of these lights is flashing. Under the International Rules, what is this vessel? | An air-cushion vessel operating in the non-displacement mode | A still picture cannot flash. The International Rules are named because a surfaced submarine, an option, has a flashing light of her own outside them. |
+| nl-33 | A vessel is showing the lights of a power-driven vessel underway plus the all-round yellow light above, which is FLASHING. What is she? | One of these lights is flashing. What is this vessel? | An air-cushion vessel operating in the non-displacement mode | A still picture cannot flash. |
 
 ## Day shapes (12)
 
@@ -30,7 +30,7 @@ Each short prompt was read against its four options. 10 needed something put bac
 | ds-03 | A vessel with her sails set is showing, forward, a single black cone with its apex downwards. What is she? | What is this vessel? | A sailing vessel under sail and also propelled by machinery |  |
 | ds-04 | A single black diamond is the only shape a vessel is showing. What does it tell you? | What does this tell you about the vessel? | She is part of a tow - the towing vessel, or a vessel or object being towed |  |
 | ds-07 | A vessel is showing three black balls in a vertical line. What is she? | What is this vessel? | A vessel aground |  |
-| ds-08 | A vessel is showing three black balls: one near the foremast head and one at each end of the fore yard. What is she? | What is this vessel? Choose the most exact answer. | A vessel engaged in mineclearance operations | Rule 3(g) counts her as restricted in her ability to manoeuvre too, which is an option. |
+| ds-08 | A vessel is showing three black balls: one near the foremast head and one at each end of the fore yard. What is she? | What is this vessel? | A vessel engaged in mineclearance operations |  |
 | ds-10 | A vessel engaged in fishing, other than trawling, is showing her two cones and, in addition, the single cone above with its apex upwards. What does that extra cone tell you? | A vessel fishing, but not trawling, shows this as well as her usual signal. What does it tell you? | Her outlying gear extends more than 150 metres horizontally, in that direction | The signal means this only beside a fishing vessel's own, which is not drawn. |
 | vt-01 | This vessel is showing two black balls in a vertical line. What is she? | What is this vessel? | A vessel not under command |  |
 | vt-02 | This vessel displays a ball, a diamond and a ball in a vertical line. What is she? | What is this vessel? | A vessel restricted in her ability to manoeuvre |  |
@@ -48,7 +48,7 @@ Each short prompt was read against its four options. 10 needed something put bac
 | ss-03 | Under the International Rules, a power-driven vessel in sight of you sounds three short blasts. What does it mean? | In sight of one another, under the International Rules. What does this mean? | I am operating astern propulsion |  |
 | ss-04 | Under the International Rules, in fog, a vessel you cannot see sounds one prolonged blast, repeated at intervals of not more than 2 minutes. What is she? | In fog, you hear this from a vessel you cannot see. What is she? | A power-driven vessel making way through the water |  |
 | ss-05 | Under the International Rules, in fog, a vessel you cannot see sounds two prolonged blasts about 2 seconds apart, repeated at intervals of not more than 2 minutes. What is she? | In fog, you hear this from a vessel you cannot see. What is she? | A power-driven vessel underway but stopped and making no way |  |
-| ss-06 | Under the International Rules, in fog, you hear one prolonged blast followed by two short blasts, repeated at intervals of not more than 2 minutes. Which vessel could be sounding it? | In fog, you hear this from a vessel you cannot see. Which vessel could she be? | Any of: not under command, restricted in her ability to manoeuvre, constrained by her draft, sailing, fishing, or towing or pushing |  |
+| ss-06 | Under the International Rules, in fog, you hear one prolonged blast followed by two short blasts, repeated at intervals of not more than 2 minutes. Which vessel could be sounding it? | In fog, you hear this from a vessel you cannot see. Which vessel could she be? | A vessel sailing, fishing, towing or not under command |  |
 | ss-09 | What does a signal of at least five short and rapid blasts mean? | What does this mean? | I doubt whether you are taking sufficient action to avoid collision |  |
 | ss-10 | Under the International Rules, in clear weather, a vessel hidden from you behind a headland in a winding channel sounds one prolonged blast, once. What is she signalling? | In clear weather, under the International Rules, you hear this from a vessel you cannot see. What is she signalling? | She is nearing a bend where vessels beyond it may be hidden from her |  |
 | ss-11 | Under the International Rules, in a narrow channel, the vessel coming up astern of you sounds two prolonged blasts followed by one short blast. What does it mean? | In a narrow channel, under the International Rules. What does this mean? | I intend to overtake you on your starboard side |  |

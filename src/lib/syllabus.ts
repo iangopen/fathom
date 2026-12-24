@@ -92,7 +92,7 @@ export const CATEGORIES: ChartCategory[] = [
       'Rule 18 order of precedence',
       'Not under command',
       'Restricted in ability to manoeuvre',
-      'Constrained by draught',
+      'Constrained by draft',
       'Give-way and stand-on duties',
     ],
   },
