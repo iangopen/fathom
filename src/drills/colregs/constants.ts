@@ -1467,7 +1467,12 @@ const anchorTypesQuestions: ColregsQuestion[] = [
     level: 1,
     prompt:
       'This anchor carries a single plowshare on the end of its shank, two wings rising to either side of one point. What type is it?',
-    options: ['Plow anchor', 'Fluke anchor', 'Grapnel', 'Claw anchor'],
+    options: [
+      'Plow anchor',
+      'Fluke anchor',
+      'Grapnel anchor',
+      'Claw anchor',
+    ],
     correctAnswer: 'Plow anchor',
     explanation:
       'Ground tackle: The plow anchor is named for the plowshare on the end of the shank, which cuts in and buries the way a plough turns soil. The two long-running patterns are the CQR and the Delta; both are plows, and both are known by their trade names as often as by the generic one.',
@@ -1489,8 +1494,13 @@ const anchorTypesQuestions: ColregsQuestion[] = [
     level: 1,
     prompt:
       'This anchor has several thin hooked tines spaced around a long bare shaft. What type is it?',
-    options: ['Grapnel', 'Claw anchor', 'Fluke anchor', 'Plow anchor'],
-    correctAnswer: 'Grapnel',
+    options: [
+      'Grapnel anchor',
+      'Claw anchor',
+      'Fluke anchor',
+      'Plow anchor',
+    ],
+    correctAnswer: 'Grapnel anchor',
     explanation:
       'Ground tackle: The grapnel carries multiple curved tines around a central shaft and holds by hooking onto something rather than by burying itself. It is small-craft gear - dinghies, tenders and kayaks - and folding patterns are made to stow flat.',
   },
@@ -1500,7 +1510,12 @@ const anchorTypesQuestions: ColregsQuestion[] = [
     level: 1,
     prompt:
       'This anchor is an inverted bowl on a plain shank, with no fluke, point or tine anywhere on it. What type is it?',
-    options: ['Mushroom anchor', 'Claw anchor', 'Plow anchor', 'Grapnel'],
+    options: [
+      'Mushroom anchor',
+      'Claw anchor',
+      'Plow anchor',
+      'Grapnel anchor',
+    ],
     correctAnswer: 'Mushroom anchor',
     explanation:
       'Ground tackle: The mushroom anchor has nothing on it that can dig in. It holds by its own weight and by silting gradually into a soft bottom over weeks and months, which is why it is laid for permanent moorings rather than carried as working gear.',
@@ -1511,7 +1526,12 @@ const anchorTypesQuestions: ColregsQuestion[] = [
     level: 2,
     prompt:
       'You are anchoring on a firm sand bottom and want the most holding power you can get for the weight of gear you are able to handle. Which type is the strongest choice?',
-    options: ['Fluke anchor', 'Grapnel', 'Mushroom anchor', 'Claw anchor'],
+    options: [
+      'Fluke anchor',
+      'Grapnel anchor',
+      'Mushroom anchor',
+      'Claw anchor',
+    ],
     correctAnswer: 'Fluke anchor',
     explanation:
       'Holding ground: The fluke anchor (Danforth) gives the highest holding power for its weight of the common types in sand and mud, because once buried its two wide plates present a large area against the pull. That advantage belongs to bottoms it can dig into and nowhere else.',
@@ -1532,10 +1552,15 @@ const anchorTypesQuestions: ColregsQuestion[] = [
     level: 2,
     prompt:
       'You are lying to one anchor overnight and expect wind and tide to swing the boat right around. Which type is best known for resetting itself when the pull comes from a new direction?',
-    options: ['Plow anchor', 'Grapnel', 'Mushroom anchor', 'Fluke anchor'],
+    options: [
+      'Plow anchor',
+      'Grapnel anchor',
+      'Mushroom anchor',
+      'Fluke anchor',
+    ],
     correctAnswer: 'Plow anchor',
     explanation:
-      'Holding ground: The plow (CQR or Delta) is the type most trusted to reset through a shift: as the pull comes round, the share is dragged out and ploughs straight back in on the new heading. That behaviour, with good holding on most bottoms, is what makes it an all-round bower.',
+      'Holding ground: The plow (CQR or Delta) generally resets itself through a shift: as the pull comes round, the share is dragged out and ploughs back in on the new heading. A fluke anchor pulled right round is likely to break out, and has to catch again. Whatever is down there, check your position after the wind or tide has turned.',
   },
   {
     id: 'an-09',
@@ -1545,7 +1570,7 @@ const anchorTypesQuestions: ColregsQuestion[] = [
     options: ['Thick grass', 'Firm sand', 'Soft mud', 'Gravel'],
     correctAnswer: 'Thick grass',
     explanation:
-      'Holding ground: Thick grass and weed are where the plow struggles - the share skids over the mat of vegetation instead of cutting through to the holding ground underneath. The claw has the same difficulty in heavy grass.',
+      'Holding ground: Thick grass and weed are where the plow struggles - the share can skid over the mat of vegetation instead of cutting through to the holding ground underneath. Fluke and claw anchors do no better in it, and a heavy anchor does better than a light one.',
   },
   {
     id: 'an-10',
@@ -1567,11 +1592,16 @@ const anchorTypesQuestions: ColregsQuestion[] = [
     category: 'anchor-types',
     level: 2,
     prompt:
-      'Which type sets quickly at almost any angle of approach and is a dependable choice on rock and on mixed bottoms?',
-    options: ['Claw anchor', 'Fluke anchor', 'Mushroom anchor', 'Plow anchor'],
+      'Which type has no stock and no hinge, sets quickly at almost any angle of approach, and serves as a main anchor on mixed bottoms?',
+    options: [
+      'Claw anchor',
+      'Fluke anchor',
+      'Mushroom anchor',
+      'Grapnel anchor',
+    ],
     correctAnswer: 'Claw anchor',
     explanation:
-      'Holding ground: The claw (Bruce) sets fast and handles rock and mixed bottoms well, its tines finding purchase where a burying anchor has nothing to bury into. Its weakness is the plow\'s weakness too: thick grass, which it slides over.',
+      'Holding ground: The claw (Bruce) is one solid piece that rolls upright and sets fast on most bottoms. Published guides disagree about it on rock, where any anchor holds by catching rather than burying. They agree on its weakness, which is the plow\'s weakness too: thick grass, which it slides over.',
   },
   {
     id: 'an-12',
@@ -1579,10 +1609,15 @@ const anchorTypesQuestions: ColregsQuestion[] = [
     level: 2,
     prompt:
       'A dinghy needs to anchor over a rocky, debris-strewn bottom where the anchor has to catch in a crevice rather than bury itself. Which type is made for that?',
-    options: ['Grapnel', 'Fluke anchor', 'Mushroom anchor', 'Plow anchor'],
-    correctAnswer: 'Grapnel',
+    options: [
+      'Grapnel anchor',
+      'Fluke anchor',
+      'Mushroom anchor',
+      'Plow anchor',
+    ],
+    correctAnswer: 'Grapnel anchor',
     explanation:
-      'Holding ground: The grapnel is the hooking anchor - its tines catch on rock, coral and debris, and it is sized for small craft. In sand or mud it is a poor choice: there is nothing to hook, and thin tines have no area to hold with. A claw also works on rock, but on a larger boat and by burying as well as catching.',
+      'Holding ground: The grapnel is the hooking anchor - its tines catch on rock, coral and debris, and it is sized for small craft. In sand or mud it is a poor choice: there is nothing to hook, and thin tines have no area to hold with.',
   },
   {
     id: 'an-13',
@@ -1591,13 +1626,12 @@ const anchorTypesQuestions: ColregsQuestion[] = [
     prompt:
       'Why is a mushroom anchor unsuitable as the working anchor for an overnight stop?',
     options: [
-      'It holds by weight and by silting in slowly, so it has little grip on the night it is dropped',
+      'It holds only by its weight until it has silted in',
       'It sets so hard that it cannot be broken out again',
       'It can only be used on rock and coral bottoms',
       'It holds well but is too light to carry enough chain',
     ],
-    correctAnswer:
-      'It holds by weight and by silting in slowly, so it has little grip on the night it is dropped',
+    correctAnswer: 'It holds only by its weight until it has silted in',
     explanation:
       'Ground tackle: A mushroom develops its hold as it settles and silts into a soft bottom, a process measured in weeks. Dropped fresh it is doing nothing but lying on the bottom under its own weight, so it belongs on a permanent mooring and not in the anchor locker.',
   },
