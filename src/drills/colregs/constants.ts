@@ -2425,12 +2425,12 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     prompt:
       'You see a bright red light burning as it descends slowly beneath a small canopy. What are you looking at?',
     options: [
-      'A rocket parachute flare - a distress signal',
-      'A white anti-collision flare, warning you that you have not been seen',
-      'A flare used to mark a position for a helicopter, carrying no distress meaning',
-      'A signal that the vessel is engaged in fishing with gear out',
+      'A distress signal: a rocket parachute flare',
+      'A distress signal: a rocket throwing red stars',
+      'A flare marking a landing place for a helicopter',
+      'A line-throwing rocket passing a towline to another vessel',
     ],
-    correctAnswer: 'A rocket parachute flare - a distress signal',
+    correctAnswer: 'A distress signal: a rocket parachute flare',
     explanation:
       'Annex IV: A rocket parachute flare showing a red light is a listed distress signal. Fired to around 300 metres and hanging under its canopy for close to a minute, it is the signal meant to be seen from beyond the horizon, which is why it is the one fired first when help is not already in sight.',
   },
@@ -2441,12 +2441,12 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     prompt:
       'A person is holding up a burning red light at the end of a short case. What are they signalling?',
     options: [
-      'Distress - a hand flare showing a red light',
-      'That the vessel is under sail and about to alter course',
-      'That the vessel is on pilotage duty and has a pilot aboard',
-      'That the vessel is anchored and showing a temporary light',
+      'That they are in distress and need assistance',
+      'That they have seen your distress signal',
+      'That the vessel has a pilot aboard',
+      'That the vessel is at anchor and has no lights',
     ],
-    correctAnswer: 'Distress - a hand flare showing a red light',
+    correctAnswer: 'That they are in distress and need assistance',
     explanation:
       'Annex IV: A hand flare showing a red light is listed alongside the rocket parachute flare. It burns for about a minute and is seen only a few miles, so it is the one held back until a searching vessel or aircraft is close enough to fix your position by it.',
   },
@@ -2456,12 +2456,12 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'A dense orange plume is rising from a small canister floating on the water. What is it?',
     options: [
-      'A distress signal - a smoke signal giving off orange-coloured smoke',
-      'A marker showing the boundary of an area closed to navigation',
-      'A signal that the vessel nearby is engaged in dredging',
-      'A signal that the vessel nearby is carrying dangerous cargo',
+      'A distress signal, made for use by day',
+      'A distress signal, but only when a red flare follows it',
+      'A marker for the edge of an area closed to navigation',
+      'A sign that a vessel nearby is working underwater',
     ],
-    correctAnswer: 'A distress signal - a smoke signal giving off orange-coloured smoke',
+    correctAnswer: 'A distress signal, made for use by day',
     explanation:
       'Annex IV: Orange smoke is the daylight signal on the list. It shows up against sea and sky where a flare in sunshine will not, and it lies on the water long enough for an aircraft to run down on it, which is why it is carried alongside the flares rather than instead of them.',
   },
@@ -2472,13 +2472,12 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     prompt:
       'A rocket climbs from a vessel and bursts into several separate red stars. Fired again a short while later, what is it?',
     options: [
-      'A distress signal - rockets or shells throwing red stars, fired one at a time at short intervals',
+      'A distress signal on its own, with no other signal needed',
+      'A distress signal, but only if a parachute flare follows',
       'A line-throwing rocket, sent across to pass a towline',
-      'A signal that the vessel is about to alter course to starboard',
-      'A green star shell, used to acknowledge that a signal has been seen',
+      'An acknowledgement that a distress signal has been seen',
     ],
-    correctAnswer:
-      'A distress signal - rockets or shells throwing red stars, fired one at a time at short intervals',
+    correctAnswer: 'A distress signal on its own, with no other signal needed',
     explanation:
       'Annex IV: Rockets or shells throwing red stars, fired one at a time at short intervals, are a distress signal in their own right and separate from the parachute flare. Several stars from one burst, repeated, is what tells them apart at a distance from one light hanging under a canopy.',
   },
@@ -2489,13 +2488,12 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     prompt:
       'A vessel hoists two code flags on one halyard: a blue and white chequered flag above a flag of five horizontal stripes, blue, white, red, white, blue. What is she saying?',
     options: [
-      'She is in distress and requires assistance - the code signal November over Charlie',
-      'She requires a pilot',
-      'She is dragging her anchor',
-      'She is about to weigh anchor and get under way',
+      'She is in distress and requires assistance',
+      'She has a distress call to relay to you',
+      'She requires a pilot to enter harbour',
+      'She is dragging her anchor; keep clear',
     ],
-    correctAnswer:
-      'She is in distress and requires assistance - the code signal November over Charlie',
+    correctAnswer: 'She is in distress and requires assistance',
     explanation:
       'Annex IV: The International Code signal of distress is November over Charlie - the chequered flag above the five-striped one. It is on the list precisely because it needs no radio, no pyrotechnics and no power: two flags out of the locker, hoisted where they can be seen.',
   },
@@ -2506,13 +2504,12 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     prompt:
       'A vessel has hoisted a plain square flag with a round black shape immediately above it. What does the pairing mean?',
     options: [
-      'Distress - a square flag with a ball, or anything resembling a ball, above or below it',
+      'That she is in distress and requires assistance',
+      'That she has answered another vessel\'s distress signal',
       'That she is at anchor and has a second anchor down',
       'That she is not under command and cannot manoeuvre',
-      'That she has a pilot on board and is under his direction',
     ],
-    correctAnswer:
-      'Distress - a square flag with a ball, or anything resembling a ball, above or below it',
+    correctAnswer: 'That she is in distress and requires assistance',
     explanation:
       'Annex IV: A square flag with a ball above or below it is a distress signal, and "anything resembling a ball" is the wording - a fender, a bucket, a coiled warp. It is on the list as the improvised signal, for a vessel with nothing aboard that was made to be a signal.',
   },
@@ -2523,13 +2520,12 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     prompt:
       'A person on a boat is slowly and repeatedly raising both outstretched arms to each side and lowering them again. What are they doing?',
     options: [
-      'Making a distress signal - slowly and repeatedly raising and lowering arms outstretched to each side',
-      'Signalling that they have seen you and need no assistance',
+      'Signalling that they are in distress and need assistance',
+      'Signalling that they have seen your distress signal',
       'Signalling that their vessel is about to get under way',
-      'Waving a greeting, which carries no meaning under the Rules',
+      'Waving a greeting, which has no meaning under the Rules',
     ],
-    correctAnswer:
-      'Making a distress signal - slowly and repeatedly raising and lowering arms outstretched to each side',
+    correctAnswer: 'Signalling that they are in distress and need assistance',
     explanation:
       'Annex IV: Arms outstretched to each side, raised and lowered slowly and repeatedly, is a listed distress signal. The slowness and the repetition are the whole of it - one wave is a greeting, and reading it as one is a mistake made from a distance every season.',
   },
@@ -2539,12 +2535,12 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What does a vessel showing flames on board, as from a burning tar barrel, indicate?',
     options: [
-      'Distress - flames on the vessel are a listed distress signal',
+      'That she is in distress',
+      'That she is answering another vessel\'s distress signal',
       'That she is discharging or loading a flammable cargo',
-      'That she is engaged in mineclearance and others must keep clear',
-      'That she is burning waste and requires a wide berth',
+      'That she is burning waste and needs a wide berth',
     ],
-    correctAnswer: 'Distress - flames on the vessel are a listed distress signal',
+    correctAnswer: 'That she is in distress',
     explanation:
       'Annex IV: Flames on the vessel, as from a burning tar barrel or oil barrel, is on the list. It is one of the older entries and it survives for the same reason the square flag and the ball do: it can be made from what is aboard when everything manufactured for the purpose has been used up.',
   },
@@ -2570,12 +2566,12 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'What does a continuous sounding with any fog-signalling apparatus mean?',
     options: [
-      'Distress - it is a listed distress signal',
-      'That the vessel is under way in restricted visibility and making way',
-      'That the vessel doubts the intentions of another and is signalling so',
+      'That the vessel is in distress and requires assistance',
+      'That the vessel has heard a distress signal and is answering it',
+      'That the vessel doubts the intentions of another',
       'That the vessel is aground in restricted visibility',
     ],
-    correctAnswer: 'Distress - it is a listed distress signal',
+    correctAnswer: 'That the vessel is in distress and requires assistance',
     explanation:
       'Annex IV: A continuous sounding with any fog-signalling apparatus is a distress signal. Every other use of a fog signal is a rhythm of separated blasts with a gap between them, so a sound that simply does not stop is unmistakable even to someone who cannot see the vessel making it.',
   },
@@ -2586,13 +2582,12 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     prompt:
       'A signal is being made as three short, three long and three short, by flashing light. What is it, and how may it be sent?',
     options: [
-      'The group SOS - a distress signal, and it may be made by any signalling method',
-      'The group SOS - a distress signal, but valid only when sent by radiotelegraphy',
-      'The letter O repeated, a warning that a vessel is manoeuvring',
+      'The distress signal SOS, which may be sent by any signalling method',
+      'The distress signal SOS, which is valid only when sent by radio',
+      'A call to any station in sight, asking it to answer',
       'An acknowledgement that a distress signal has been received',
     ],
-    correctAnswer:
-      'The group SOS - a distress signal, and it may be made by any signalling method',
+    correctAnswer: 'The distress signal SOS, which may be sent by any signalling method',
     explanation:
       'Annex IV: The signal is the Morse group SOS, and it is listed as a distress signal made by any signalling method - a lamp, a torch, a mirror, a whistle, a hand on a hull. That is what makes it the last signal available to a vessel that has lost everything else.',
   },
@@ -2618,13 +2613,12 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     prompt:
       'A crew member activates the vessel\'s EPIRB. Is that a distress signal in the same sense as a flare?',
     options: [
-      'Yes - signals transmitted by emergency position-indicating radio beacons are on the same list',
-      'No - an EPIRB is a locating device and is not itself a distress signal',
-      'Yes, but only once it has been confirmed by a spoken distress call',
-      'No - an EPIRB signal counts as a distress signal only outside territorial waters',
+      'Yes - signals from emergency radio beacons are on the same list',
+      'No - an EPIRB only guides searchers who are already looking for you',
+      'Yes, but only once a spoken Mayday has confirmed it',
+      'No - an EPIRB signal counts only outside territorial waters',
     ],
-    correctAnswer:
-      'Yes - signals transmitted by emergency position-indicating radio beacons are on the same list',
+    correctAnswer: 'Yes - signals from emergency radio beacons are on the same list',
     explanation:
       'Annex IV: Signals transmitted by emergency position-indicating radio beacons are listed, as are approved signals transmitted by radiocommunication systems including survival craft radar transponders. The list was extended to them for exactly the reason it holds a burning tar barrel: it takes whatever the vessel actually has.',
   },
@@ -2635,13 +2629,12 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     prompt:
       'You would like to use a red parachute flare to attract the attention of a friend ashore. What does the Convention say?',
     options: [
-      'It is prohibited - these signals may not be used for anything except to indicate distress, nor may signals that could be confused with them',
-      'It is permitted, so long as no other vessel is in sight at the time',
-      'It is permitted, so long as the coastguard is informed beforehand',
-      'It is prohibited only for rockets, and hand flares may be used freely',
+      'It is prohibited; they may be used only to indicate distress',
+      'It is permitted if no vessel in distress is in sight',
+      'It is permitted if the coastguard is told beforehand',
+      'It is prohibited for rockets, but hand flares may be used',
     ],
-    correctAnswer:
-      'It is prohibited - these signals may not be used for anything except to indicate distress, nor may signals that could be confused with them',
+    correctAnswer: 'It is prohibited; they may be used only to indicate distress',
     explanation:
       'Annex IV: The use or exhibition of any of these signals except to indicate distress and need of assistance is prohibited, and so is the use of any signal that may be confused with them. The reason is the cost of the answer: a lifeboat launched, a helicopter flown and a crew put at risk for a flare fired to say hello.',
   },
@@ -2651,12 +2644,12 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     level: 3,
     prompt: 'What do the Rules require of a vessel in distress that requires assistance?',
     options: [
-      'That she use or exhibit the signals set out in the annex on distress signals',
-      'That she sound the manoeuvring and warning signals until answered',
-      'That she exhibit the lights and shapes of a vessel not under command',
-      'That she anchor and wait to be found, if she is able to anchor',
+      'That she use or exhibit the signals listed in Annex IV',
+      'That she sound the manoeuvring signals until she is answered',
+      'That she show the lights or shapes of a vessel not under command',
+      'That she anchor, if she is able to, and wait to be found',
     ],
-    correctAnswer: 'That she use or exhibit the signals set out in the annex on distress signals',
+    correctAnswer: 'That she use or exhibit the signals listed in Annex IV',
     explanation:
       'Rule 37 is one sentence: a vessel in distress and requiring assistance shall use or exhibit the signals described in Annex IV. The rule itself lists nothing - it points at the annex, which is why the annex and not the rule is what has to be learned signal by signal.',
   },
@@ -2666,14 +2659,14 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     level: 1,
     prompt: 'Which of these is NOT a distress signal?',
     options: [
-      'A white flare',
-      'A hand flare showing a red light',
-      'A smoke signal giving off orange-coloured smoke',
-      'The International Code signal November over Charlie',
+      'A white hand flare',
+      'A red hand flare',
+      'Orange-coloured smoke',
+      'The code flags November over Charlie',
     ],
-    correctAnswer: 'A white flare',
+    correctAnswer: 'A white hand flare',
     explanation:
-      'Annex IV: Every distress pyrotechnic on the list is red, or orange in the case of smoke. A white flare is not on it - white is used to say "I am here, I have seen you", most often to warn a vessel closing on a collision course that she has not been seen. Firing white where red was meant will be read as no distress at all.',
+      'Annex IV: Every flare and rocket on the list is red, and the smoke is orange. A white flare is not on it - white is used to say "I am here", most often to warn a vessel closing on a collision course that she has not seen you. Firing white where red was meant will be read as no distress at all.',
   },
 
   // The radio and electronic end of the list. Annex IV names each of these in
@@ -2696,13 +2689,12 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     prompt:
       'A ship triggers a distress alert through her Inmarsat satellite terminal rather than by radio. Is that on the list of distress signals?',
     options: [
-      'Yes - a ship-to-shore distress alert from the ship earth station of a mobile satellite service is listed',
-      'No - only signals that another vessel can see or hear are distress signals',
-      'Only if it is followed within a minute by a Mayday on channel 16',
+      'Yes - it goes straight to a rescue centre ashore, and is listed',
+      'No - only signals that another vessel can see or hear are listed',
+      'Only if a Mayday on channel 16 follows it within a minute',
       'Only outside the range of any coast radio station',
     ],
-    correctAnswer:
-      'Yes - a ship-to-shore distress alert from the ship earth station of a mobile satellite service is listed',
+    correctAnswer: 'Yes - it goes straight to a rescue centre ashore, and is listed',
     explanation:
       'Annex IV: The list names a ship-to-shore distress alert transmitted by the ship\'s Inmarsat or other mobile satellite service ship earth station. A distress signal does not have to be seen or heard by a neighbour - this one goes straight to a rescue coordination centre ashore.',
   },
@@ -2713,13 +2705,12 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     prompt:
       'On your X-band radar a line of twelve dots appears, running outward from one bearing. What is producing it?',
     options: [
-      'A search and rescue radar transponder - a survival craft signal on the distress list',
-      'A racon on a navigation mark, identifying the mark',
+      'A search and rescue transponder, as carried in a liferaft',
+      'A racon on a navigation mark, sending its identity in Morse',
       'Interference from another vessel\'s radar',
-      'A vessel engaged in towing, showing on radar',
+      'A vessel towing, with her tow in line astern',
     ],
-    correctAnswer:
-      'A search and rescue radar transponder - a survival craft signal on the distress list',
+    correctAnswer: 'A search and rescue transponder, as carried in a liferaft',
     explanation:
       'Annex IV: Signals transmitted by radiocommunication systems, including survival craft radar transponders, are on the list. A SART answers a searching radar with a line of twelve dots running outward from its position; the dot nearest the centre of the screen is where the survival craft is.',
   },
@@ -2732,15 +2723,14 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     category: 'distress-signals',
     level: 3,
     prompt:
-      'A vivid green-yellow stain is spreading across the water from a small packet. What is it, and where does it stand in Annex IV?',
+      'A vivid green-yellow stain is spreading across the water from a small packet. What is it, and is it on Annex IV\'s list of distress signals?',
     options: [
-      'A dye marker - Annex IV draws attention to it as a supplementary signal for being found, not as one of its listed distress signals',
-      'A dye marker - listed in Annex IV as a distress signal in its own right, the same as a red flare',
-      'A pollution marker, showing where a vessel has discharged fuel',
-      'A signal that divers are down in the area',
+      'A dye marker - not on the list, but an aid to being found',
+      'A dye marker - on the list, the same as a red flare',
+      'A pollution marker - not on the list, but must be reported',
+      'A diver\'s marker - not on the list, but keep well clear',
     ],
-    correctAnswer:
-      'A dye marker - Annex IV draws attention to it as a supplementary signal for being found, not as one of its listed distress signals',
+    correctAnswer: 'A dye marker - not on the list, but an aid to being found',
     explanation:
       'Annex IV: The dye marker appears in the annex\'s closing paragraph, where attention is drawn to it alongside the International Code of Signals and the search and rescue manual - not in the list of distress signals. Its job is to make a person or a raft visible from the air once a search is already on.',
   },
@@ -2751,13 +2741,12 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     prompt:
       'Survivors spread a sheet of orange canvas with a black square and a black circle on it. What is it for?',
     options: [
-      'Identification from the air - Annex IV draws attention to it as a signal for searching aircraft',
-      'To show that the survivors need medical assistance',
-      'To show that the survivors have water but no food',
-      'To mark the survivors\' landing site for a boat',
+      'To identify them to searching aircraft',
+      'To ask for medical assistance',
+      'To show that they have water but no food',
+      'To mark a landing place for a boat',
     ],
-    correctAnswer:
-      'Identification from the air - Annex IV draws attention to it as a signal for searching aircraft',
+    correctAnswer: 'To identify them to searching aircraft',
     explanation:
       'Annex IV: A piece of orange-coloured canvas with a black square and circle, or another appropriate symbol, is the second of the two signals the annex draws attention to "for identification from the air". Like the dye marker it helps a search already under way find you; it is not on the list of distress signals itself.',
   },
@@ -2771,15 +2760,14 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     prompt:
       'On US inland waters, a high-intensity white light is flashing from a small boat at about sixty times a minute. What does it mean?',
     options: [
-      'Distress - the Inland Rules\' Annex IV lists a high-intensity white light flashing 50 to 70 times a minute',
-      'Nothing - white lights are never distress signals',
-      'That the vessel is a law enforcement vessel',
-      'That the vessel is engaged in diving operations',
+      'That she is in distress, by the Inland Rules\' own Annex IV',
+      'Nothing, because a white light is never a distress signal',
+      'That she is a law enforcement vessel on patrol',
+      'That she has divers working in the water',
     ],
-    correctAnswer:
-      'Distress - the Inland Rules\' Annex IV lists a high-intensity white light flashing 50 to 70 times a minute',
+    correctAnswer: 'That she is in distress, by the Inland Rules\' own Annex IV',
     explanation:
-      'Annex IV: The Inland Rules add one signal the International list does not have - a high-intensity white light flashing at regular intervals from 50 to 70 times per minute. It is the exception to "white is never distress", and it applies on inland waters only.',
+      'Annex IV: The Inland Rules (33 CFR 87.01) add one signal the International list does not have - a high-intensity white light flashing at regular intervals from 50 to 70 times per minute. It is the exception to "white is never distress", and it applies on inland waters only. The electric lights sold in place of flares are a different thing: they flash SOS, and they meet the carriage requirement for a night signal but not for a day one.',
   },
   {
     id: 'di-23',
@@ -2788,13 +2776,12 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     prompt:
       'You are not in distress, but you need to get the attention of a vessel that is standing into danger. What do the Rules allow?',
     options: [
-      'Light or sound signals that cannot be mistaken for any signal authorised elsewhere, or a searchlight beam directed at the danger without embarrassing any vessel',
-      'Any of the distress signals, so long as you cancel them by radio afterwards',
-      'Five short blasts only, since that is the one signal meant for attention',
-      'Nothing - a vessel may only use the signals listed elsewhere in the Rules',
+      'Any light or sound that cannot be mistaken for another signal',
+      'A red flare, so long as you explain it by radio afterwards',
+      'Five short blasts only, the one signal meant for attention',
+      'No signal, unless the two vessels are already in sight',
     ],
-    correctAnswer:
-      'Light or sound signals that cannot be mistaken for any signal authorised elsewhere, or a searchlight beam directed at the danger without embarrassing any vessel',
+    correctAnswer: 'Any light or sound that cannot be mistaken for another signal',
     explanation:
       'Rule 36 is the rule for this case: any vessel may make light or sound signals that cannot be mistaken for a signal authorised elsewhere, or direct her searchlight in the direction of the danger so long as she does not embarrass another vessel. The distress signals are the one thing it cannot be - that is Annex IV\'s prohibition.',
   },
@@ -2805,12 +2792,12 @@ const distressSignalsQuestions: ColregsQuestion[] = [
     prompt:
       'Under the International Rules, what does Rule 36 say about using a strobe light to attract another vessel\'s attention?',
     options: [
-      'High-intensity intermittent or revolving lights, such as strobes, shall be avoided',
+      'Strobes and other high-intensity flashing lights shall be avoided',
       'A strobe is the recommended way to attract attention at night',
-      'A strobe may be used only when the other vessel is more than two miles off',
-      'A strobe is a distress signal everywhere, so it may never be used',
+      'A strobe may be used only when the other vessel is over two miles off',
+      'A strobe may be used only by a vessel of less than 12 metres',
     ],
-    correctAnswer: 'High-intensity intermittent or revolving lights, such as strobes, shall be avoided',
+    correctAnswer: 'Strobes and other high-intensity flashing lights shall be avoided',
     explanation:
       'Rule 36 of the International Rules ends by saying that high-intensity intermittent or revolving lights, such as strobe lights, shall be avoided, and that an attention light must not be mistakable for an aid to navigation. The Inland version of the rule has no such sentence - on inland waters a white light flashing 50 to 70 times a minute is a distress signal instead, which is exactly why the International rule keeps strobes out of ordinary use.',
   },
